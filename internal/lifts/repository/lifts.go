@@ -25,7 +25,15 @@ func scanLift(row pgx.Row) (model.LiftRecord, error) {
 }
 
 func ListByUser(ctx context.Context, pool *pgxpool.Pool, userID int) ([]model.LiftRecord, error) {
-	rows, err := pool.Query(ctx, queries.ListLiftsByUser, userID)
+	return listLifts(ctx, pool, queries.ListLiftsByUser, userID)
+}
+
+func ListVerifiedByUser(ctx context.Context, pool *pgxpool.Pool, userID int) ([]model.LiftRecord, error) {
+	return listLifts(ctx, pool, queries.ListVerifiedLiftsByUser, userID)
+}
+
+func listLifts(ctx context.Context, pool *pgxpool.Pool, query string, userID int) ([]model.LiftRecord, error) {
+	rows, err := pool.Query(ctx, query, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -42,8 +50,8 @@ func ListByUser(ctx context.Context, pool *pgxpool.Pool, userID int) ([]model.Li
 	return records, rows.Err()
 }
 
-func GetByID(ctx context.Context, pool *pgxpool.Pool, id int32) (model.LiftRecord, error) {
-	return scanLift(pool.QueryRow(ctx, queries.GetLiftByID, id))
+func GetByID(ctx context.Context, pool *pgxpool.Pool, id int32, viewerID int) (model.LiftRecord, error) {
+	return scanLift(pool.QueryRow(ctx, queries.GetLiftByID, id, viewerID))
 }
 
 func UpdateCaption(ctx context.Context, pool *pgxpool.Pool, id int32, userID int, caption string) (model.LiftRecord, error) {

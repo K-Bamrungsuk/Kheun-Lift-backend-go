@@ -121,7 +121,7 @@ func NewListByUserHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 		}
 		ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 		defer cancel()
-		records, err := repository.ListByUser(ctx, pool, int(id))
+		records, err := repository.ListVerifiedByUser(ctx, pool, int(id))
 		if err != nil {
 			respondError(c, err)
 			return
@@ -132,13 +132,17 @@ func NewListByUserHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 
 func NewGetLiftByIDHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 	return func(c *gin.Context) {
+		viewerID, ok := sessionUserID(c)
+		if !ok {
+			return
+		}
 		id, ok := middleware.ParseID(c, "id")
 		if !ok {
 			return
 		}
 		ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 		defer cancel()
-		record, err := repository.GetByID(ctx, pool, id)
+		record, err := repository.GetByID(ctx, pool, id, viewerID)
 		if err != nil {
 			respondError(c, err)
 			return

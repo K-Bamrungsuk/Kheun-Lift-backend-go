@@ -61,6 +61,7 @@ app.<domain> (Next, Vercel) ──► api.<domain> (Go, Railway) ──► Neon 
   - ทดสอบอัปรูปกับ bucket dev แล้ว เปิดลิงก์เห็นรูป; frontend ยังไม่ได้ทำ
 - [x] `DELETE /users/me/profile-image` ลบใน R2 ก่อนแล้วตั้ง `profileImage` = NULL, กดซ้ำได้ 200
   - ⚠ ยังไม่ได้ทดสอบกับ R2 จริง
+- [x] `GET /lifts/users/:id` ส่งเฉพาะ verified; `GET /lifts/:id` ที่ยังไม่ verified ให้เฉพาะเจ้าของ (คนอื่นได้ 404); เจ้าของดูทุกสถานะได้ที่ `/lifts/me`
 
 **เสร็จเมื่อ:** สมัคร → login → กรอกโปรไฟล์ → ส่ง lift ได้บน app.<domain>, logout แล้ว cookie หาย
 
@@ -77,6 +78,7 @@ app.<domain> (Next, Vercel) ──► api.<domain> (Go, Railway) ──► Neon 
   - เปลี่ยนได้เฉพาะ lift ที่ยัง pending (ไม่ใช่ → 409)
   - reject ต้องมี reason 1–300 ตัว, verify ห้ามมี reason
   - ทำใน service + transaction (Phase 7 จะเพิ่ม notification ตรงนี้)
+- [ ] ให้ admin ดู lift ที่ยังไม่ verified ผ่าน `GET /lifts/:id` ได้
 
 **เสร็จเมื่อ:** verify แล้ว lift ขึ้น leaderboard, reject แล้วเจ้าของเห็นเหตุผลใน `/lifts/me`
 
@@ -201,7 +203,3 @@ feed = lift ที่ verified เรียงใหม่สุดก่อน 
 6. Feed
 
 **ห้ามตัด:** Phase 1, Phase 2, README + บัญชี demo
-
-ต้องแก้ที่ Go (จดไว้ใน PLAN.md หัวข้อ "ต้องแก้ที่ Go" แล้ว)
-GET /lifts/:id ควรส่ง lift ที่ยังไม่ verified ให้เฉพาะเจ้าของและ admin คนอื่นควรได้ 404
-GET /lifts/users/:id ควรส่งให้คนอื่นเฉพาะ lift ที่ verified

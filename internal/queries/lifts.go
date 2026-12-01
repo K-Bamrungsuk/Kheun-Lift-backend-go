@@ -17,8 +17,14 @@ const ListLiftsByUser = liftColumns + `FROM "LiftRecord" l` + liftJoins + `
 	ORDER BY l."createdAt" DESC, l."id" DESC
 `
 
+const ListVerifiedLiftsByUser = liftColumns + `FROM "LiftRecord" l` + liftJoins + `
+	WHERE l."userId" = $1 AND l."status" = 'verified'
+	ORDER BY l."createdAt" DESC, l."id" DESC
+`
+
 const GetLiftByID = liftColumns + `FROM "LiftRecord" l` + liftJoins + `
 	WHERE l."id" = $1
+	  AND (l."status" = 'verified' OR l."userId" = $2)
 `
 
 const LockLiftUser = `
