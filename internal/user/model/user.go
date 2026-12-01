@@ -23,4 +23,8 @@ type UpdateUserInput struct {
 	Height       *float64
 	Gender       *string
 	DateOfBirth  *time.Time
+
+	// A nil pointer means "keep the old value", so clearing needs its own flag.
+	ClearHeight      bool
+	ClearDateOfBirth bool
 }

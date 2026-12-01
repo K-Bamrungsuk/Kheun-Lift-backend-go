@@ -42,6 +42,7 @@ func UpdateUser(
 		ctx, queries.UpdateUser, userID,
 		input.Username, input.BodyWeight, input.Height,
 		input.Gender, input.DateOfBirth, input.ProfileImage,
+		input.ClearHeight, input.ClearDateOfBirth,
 	).Scan(
 		&user.ID,
 		&user.Username,

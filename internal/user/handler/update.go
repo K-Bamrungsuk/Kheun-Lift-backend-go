@@ -52,14 +52,22 @@ func decodeUpdateUser(body io.Reader) (model.UpdateUserInput, error) {
 		}
 
 		if strings.TrimSpace(string(raw)) == "null" {
-			return input, fmt.Errorf("%s cannot be null.", field)
+			switch field {
+			case "height":
+				input.ClearHeight = true
+			case "dateOfBirth":
+				input.ClearDateOfBirth = true
+			default:
+				return input, fmt.Errorf("%s cannot be null.", field)
+			}
+			continue
 		}
 		if err := json.Unmarshal(raw, target); err != nil {
 			return input, fmt.Errorf("Invalid value for %s.", field)
 		}
 	}
 
-	if _, supplied := fields["dateOfBirth"]; supplied {
+	if _, supplied := fields["dateOfBirth"]; supplied && !input.ClearDateOfBirth {
 		date, err := time.Parse(time.DateOnly, dateOfBirth)
 		if err != nil {
 			date, err = time.Parse(time.RFC3339, dateOfBirth)

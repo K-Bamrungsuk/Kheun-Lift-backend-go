@@ -19,9 +19,9 @@ const UpdateUser = `
 	SET
 		"username" = COALESCE($2, "username"),
 		"bodyWeight" = COALESCE($3, "bodyWeight"),
-		"height" = COALESCE($4, "height"),
+		"height" = CASE WHEN $8::boolean THEN NULL ELSE COALESCE($4, "height") END,
 		"gender" = COALESCE($5, "gender"),
-		"dateOfBirth" = COALESCE($6, "dateOfBirth"),
+		"dateOfBirth" = CASE WHEN $9::boolean THEN NULL ELSE COALESCE($6, "dateOfBirth") END,
 		"profileImage" = COALESCE($7, "profileImage"),
 		"updatedAt" = CURRENT_TIMESTAMP
 	WHERE "id" = $1
