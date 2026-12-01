@@ -10,7 +10,8 @@
 
 ```
 app.<domain> (Next, Vercel) ──► api.<domain> (Go, Railway) ──► Neon Postgres (Singapore)
-                                          └──► Resend (email), Google OAuth, Claude API
+                                          ├──► Resend (email), Google OAuth
+                                          └──► queue (retry) ──► ai-verifier (service แยก, ไม่เปิด public) ──► AI
 ```
 
 - Session cookie `kheun_session` (httpOnly, SameSite=Lax, Domain=.<domain>) ไม่ใช้ JWT
@@ -19,17 +20,17 @@ app.<domain> (Next, Vercel) ──► api.<domain> (Go, Railway) ──► Neon 
 
 ## การตัดสินใจ
 
-| เรื่อง | เลือก | เหตุผล |
-|---|---|---|
-| เชื่อม Next กับ Go | domain ของตัวเอง แยก app. / api. | same-site, cookie ส่งข้ามได้ |
-| Host | Vercel / Railway Hobby / Neon prod ใหม่ | Railway ไม่หลับ (~$5/เดือน), region Singapore |
-| Domain + DNS | Cloudflare Registrar | ราคาทุน, DNS อยู่ที่เดียวกับ R2 |
-| Email | Resend ผ่าน `net/http` | ไม่ต้องลง SDK |
-| Repost | ไม่ทำ | ซับซ้อน แต่ไม่โชว์ฝีมือเพิ่ม |
-| Test | เฉพาะจุดเสี่ยง, ต้องอนุมัติ | auth, OTP, ranking |
-| Reject | ต้องมีเหตุผล | ผู้ใช้ต้องรู้ว่าทำไมไม่ผ่าน |
-| AI | ช่วย admin เท่านั้น ไม่ verify เอง | AI ตัดสินความลึก / lockout ไม่ได้ |
-| หน้าเว็บ | mobile first, ต้อง login ก่อนทุกหน้า | ผู้ใช้หลักเข้าจากมือถือ ไม่มีหน้า public |
+| เรื่อง             | เลือก                                   | เหตุผล                                        |
+| ------------------ | --------------------------------------- | --------------------------------------------- |
+| เชื่อม Next กับ Go | domain ของตัวเอง แยก app. / api.        | same-site, cookie ส่งข้ามได้                  |
+| Host               | Vercel / Railway Hobby / Neon prod ใหม่ | Railway ไม่หลับ (~$5/เดือน), region Singapore |
+| Domain + DNS       | Cloudflare Registrar                    | ราคาทุน, DNS อยู่ที่เดียวกับ R2               |
+| Email              | Resend ผ่าน `net/http`                  | ไม่ต้องลง SDK                                 |
+| Repost             | ไม่ทำ                                   | ซับซ้อน แต่ไม่โชว์ฝีมือเพิ่ม                  |
+| Test               | เฉพาะจุดเสี่ยง, ต้องอนุมัติ             | auth, OTP, ranking                            |
+| Reject             | ต้องมีเหตุผล                            | ผู้ใช้ต้องรู้ว่าทำไมไม่ผ่าน                   |
+| AI                 | ช่วย admin เท่านั้น ไม่ verify เอง      | AI ตัดสินความลึก / lockout ไม่ได้             |
+| หน้าเว็บ           | mobile first, ต้อง login ก่อนทุกหน้า    | ผู้ใช้หลักเข้าจากมือถือ ไม่มีหน้า public      |
 
 ## กติกาโค้ด Go
 
@@ -93,19 +94,29 @@ app.<domain> (Next, Vercel) ──► api.<domain> (Go, Railway) ──► Neon 
 - badge Podium / Champion นับทุกฤดูกาล (ได้แล้วไม่หาย)
 - ไม่ส่งเมลแจ้ง noti และไม่แจ้งตอนเริ่มฤดูกาลใหม่ (หน้าเว็บแสดงแถบเองจากวันที่) เมลใช้เฉพาะ forgot password
 
-## Phase 3 — AI ช่วยตรวจ lift
+## Phase 3 — AI ช่วยตรวจ lift (service แยก `ai-verifier`)
 
-ไม่ train model เอง ใช้ model สำเร็จรูปผ่าน API, admin กด verify เองเสมอ
+admin กด verify เองเสมอ AI แค่ติดธง + เขียนความเห็น ไม่ train model เองจนกว่าจะมี label จาก Phase 2 พอ
+แยกเฉพาะตัวนี้เป็น service เพราะช้า ใช้ทรัพยากรต่าง และล่มต้องไม่ลาก api ส่วนอื่นยังเป็น monolith (JOIN ข้าม domain แยกแล้วแย่ลง)
 
-- [ ] เช็กแบบไม่ใช้ AI ตอนสร้าง lift → ติดธง
+- [ ] เช็กแบบไม่ใช้ AI ใน api ตอนสร้าง lift → ติดธง (ทำก่อนได้ ไม่ต้องรอ service ใหม่)
   - วิดีโอมีอยู่จริง (YouTube oEmbed)
   - URL วิดีโอซ้ำกับ lift อื่น
   - น้ำหนักสูงผิดปกติเมื่อเทียบกับน้ำหนักตัว
-- [ ] ส่งภาพจากวิดีโอให้ Claude ถาม: ท่าตรงไหม, ยกคนเดียวไหม, แผ่นน้ำหนักสอดคล้องกับที่กรอกไหม → เก็บ `aiVerdict` + `aiNote` ส่งไปกับ `/admin/lifts`
-- ⚠ Claude รับรูป ไม่รับวิดีโอ, ดาวน์โหลดจาก YouTube ผิดเงื่อนไข → ต้องเลือก: ภาพปก YouTube หรือให้อัปโหลดไฟล์เอง
-- รันแบบ background ไม่ให้การส่ง lift ช้า, AI ล่มต้องไม่ทำให้ส่ง lift ไม่ได้
+- [ ] ตัดสินใจวิธีตรวจหลังมีคลิปจริง (ยังไม่เลือก)
+  - pose estimation สำเร็จรูป (MediaPipe / YOLO-pose) + กฎเอง (squat: สะโพกต่ำกว่าเข่า, bench: ศอกล็อก, deadlift: สะโพก+เข่าล็อก) → ต้องให้อัปโหลดคลิป, น่าจะเป็น Python
+  - หรือ LLM ดูภาพ (Claude รับรูป ไม่รับวิดีโอ) จากภาพปก YouTube หรือเฟรมจากคลิปที่อัปโหลด
+  - ⚠ ห้ามดาวน์โหลดจาก YouTube (ผิดเงื่อนไข)
+- [ ] `ai-verifier/` ใน repo นี้ (ภาษาตามวิธีที่เลือก) ไม่มี DB ของตัวเอง, ไม่เปิด public
+- [ ] migration `LiftRecord.aiVerdict`, `aiNote` (NULL = ยังไม่ตรวจ) ส่งไปกับ `/admin/lifts`
+- [ ] api: หลัง commit lift ส่งงาน `{liftId, videoUrl, exercise, weight, bodyweight}` เข้า queue ที่ retry ได้; ส่งไม่สำเร็จ → log แล้วตอบ 201 ตามเดิม
+- [ ] api: `POST /internal/lifts/:id/ai-verdict` รับผลจาก ai-verifier
+  - ⚠ ต้องเช็คว่ามาจาก ai-verifier เท่านั้น (ห้ามตัด) ไม่งั้นใครก็เขียนผลปลอมได้
+  - lift ถูกลบ → 404 ให้ task จบ, ไม่ใช่ pending → ไม่เขียนทับ, เรียกซ้ำ → เขียนทับได้
+- ⚠ queue และ auth ระหว่าง service ขึ้นกับ host (Cloud Run → Cloud Tasks + OIDC token)
+- ⚠ ถ้าใช้ Cloud Run: CPU ถูกจำกัดหลังตอบ response → ห้ามใช้ goroutine ทำงานต่อหลังตอบ ใช้ queue
 
-**เสร็จเมื่อ:** admin เห็นธงและความเห็นของ AI ในการ์ดแต่ละอัน
+**เสร็จเมื่อ:** admin เห็นธงและความเห็นของ AI ในการ์ดแต่ละอัน, ปิด ai-verifier แล้วยังส่ง lift ได้
 
 ## Phase 4 — Achievement
 
@@ -165,18 +176,18 @@ feed = lift ที่ verified เรียงใหม่สุดก่อน 
 
 ## Environment variables
 
-| ตัวแปร | dev | prod |
-|---|---|---|
-| `DATABASE_URL` / `DIRECT_DATABASE_URL` | Neon dev | Neon prod (pooled / direct) |
-| `PORT` | `3001` | host ตั้งให้ |
-| `COOKIE_SECURE` | `false` | ไม่ใส่ |
-| `COOKIE_DOMAIN` | ว่าง | `.<domain>` |
-| `APP_ORIGIN` | `http://localhost:3002` | `https://app.<domain>` |
-| `TRUSTED_PLATFORM_HEADER` | ว่าง | ตาม docs ของ host |
-| `RESEND_API_KEY`, `EMAIL_FROM` | key ทดสอบ | key จริง, `noreply@<domain>` |
-| `GOOGLE_CLIENT_ID` / `_SECRET` / `_REDIRECT_URL` | `http://localhost:3001/auth/google/callback` | `https://api.<domain>/auth/google/callback` |
-| `ANTHROPIC_API_KEY` | key ทดสอบ | key จริง |
-| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL` | bucket dev (ว่างได้ อัปรูปจะได้ 500) | bucket prod |
+| ตัวแปร                                                                                    | dev                                          | prod                                        |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------- |
+| `DATABASE_URL` / `DIRECT_DATABASE_URL`                                                    | Neon dev                                     | Neon prod (pooled / direct)                 |
+| `PORT`                                                                                    | `3001`                                       | host ตั้งให้                                |
+| `COOKIE_SECURE`                                                                           | `false`                                      | ไม่ใส่                                      |
+| `COOKIE_DOMAIN`                                                                           | ว่าง                                         | `.<domain>`                                 |
+| `APP_ORIGIN`                                                                              | `http://localhost:3002`                      | `https://app.<domain>`                      |
+| `TRUSTED_PLATFORM_HEADER`                                                                 | ว่าง                                         | ตาม docs ของ host                           |
+| `RESEND_API_KEY`, `EMAIL_FROM`                                                            | key ทดสอบ                                    | key จริง, `noreply@<domain>`                |
+| `GOOGLE_CLIENT_ID` / `_SECRET` / `_REDIRECT_URL`                                          | `http://localhost:3001/auth/google/callback` | `https://api.<domain>/auth/google/callback` |
+| `ANTHROPIC_API_KEY` (ai-verifier เท่านั้น, ถ้าใช้ LLM)                                    | key ทดสอบ                                    | key จริง                                    |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL` | bucket dev (ว่างได้ อัปรูปจะได้ 500)         | bucket prod                                 |
 
 ทุกตัวต้องอยู่ใน `.env.example` (ค่าว่าง) — ห้าม commit `.env`
 
