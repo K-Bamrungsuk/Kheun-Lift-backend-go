@@ -69,12 +69,16 @@ func NewCreateHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 		if !middleware.DecodeBody(c, &input) {
 			return
 		}
-		if input.ExerciseID <= 0 || input.Reps <= 0 || input.Weight <= 0 {
-			c.JSON(http.StatusBadRequest, gin.H{"message": "exerciseId and reps must be positive 32-bit integers; weight must be a positive finite number."})
+		if input.ExerciseID <= 0 || input.Reps <= 0 || input.Reps > 100 || input.Weight <= 0 || input.Weight > 1000 {
+			c.JSON(http.StatusBadRequest, gin.H{"message": "exerciseId must be a positive 32-bit integer; weight must be greater than 0 and at most 1000 kg; reps must be between 1 and 100."})
 			return
 		}
 		if input.VideoURL == nil {
 			c.JSON(http.StatusBadRequest, gin.H{"message": "videoUrl is required."})
+			return
+		}
+		if len(*input.VideoURL) > 2048 {
+			c.JSON(http.StatusBadRequest, gin.H{"message": "videoUrl must be at most 2048 bytes."})
 			return
 		}
 		videoURL, err := url.Parse(*input.VideoURL)
