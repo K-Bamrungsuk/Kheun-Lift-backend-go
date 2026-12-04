@@ -21,6 +21,12 @@ import (
 func Setup(router *gin.Engine, pool *pgxpool.Pool) {
 	// Env is read once here; handlers receive values.
 	appOrigin := os.Getenv("APP_ORIGIN")
+	if appOrigin == "" {
+		log.Fatal("APP_ORIGIN is required, e.g. http://localhost:3002")
+	}
+	if os.Getenv("R2_BUCKET") == "" {
+		log.Println("R2_BUCKET is not set: profile image upload and delete will fail")
+	}
 	cookie := appmiddleware.SessionCookie{
 		Secure: os.Getenv("COOKIE_SECURE") != "false",
 		Domain: os.Getenv("COOKIE_DOMAIN"),
@@ -55,10 +61,8 @@ func Setup(router *gin.Engine, pool *pgxpool.Pool) {
 	// Routes requiring a session
 	crossOrigin := http.NewCrossOriginProtection()
 	// Trust the Next app for writes; every other origin still gets 403.
-	if appOrigin != "" {
-		if err := crossOrigin.AddTrustedOrigin(appOrigin); err != nil {
-			log.Fatalf("invalid APP_ORIGIN: %v", err)
-		}
+	if err := crossOrigin.AddTrustedOrigin(appOrigin); err != nil {
+		log.Fatalf("invalid APP_ORIGIN: %v", err)
 	}
 
 	protected := router.Group("")

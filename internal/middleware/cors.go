@@ -11,7 +11,7 @@ func CORS(allowedOrigin string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		// Vary: Origin keeps caches from reusing one origin's CORS headers for another.
 		c.Header("Vary", "Origin")
-		if allowedOrigin != "" && c.GetHeader("Origin") == allowedOrigin {
+		if c.GetHeader("Origin") == allowedOrigin {
 			c.Header("Access-Control-Allow-Origin", allowedOrigin)
 			c.Header("Access-Control-Allow-Credentials", "true")
 			if c.Request.Method == http.MethodOptions { // preflight
