@@ -54,7 +54,8 @@ app.<domain> (Next, Vercel) ──► api.<domain> (Go, Railway) ──► Neon 
   - dev DB มี user ปลอม `password123` ห้ามใช้เป็น prod
 - [x] รวมโค้ดตั้ง cookie เป็นฟังก์ชันเดียว ใช้ทั้ง login / logout / ลบบัญชี + เพิ่ม `COOKIE_DOMAIN` (`internal/middleware/cookie.go`)
   - ⚠ ต้องตั้ง `COOKIE_DOMAIN=.<domain>` บน prod ไม่งั้น Next มองไม่เห็น cookie; ยังไม่ได้ทดสอบบน domain จริง
-- [ ] rate limit เห็น IP จริง: ตอนนี้ `SetTrustedProxies(nil)` → ตั้ง `TrustedPlatform` ตาม docs ของ Railway
+- [ ] rate limit เห็น IP จริง: โค้ดอ่าน `TRUSTED_PLATFORM_HEADER` แล้ว (`cmd/api/main.go`) → บน prod ตั้ง `X-Real-IP`
+  - ⚠ docs ของ Railway ไม่ได้บอกว่าเขียนทับ header ที่ client ส่งมา: หลัง deploy ลองส่ง `X-Real-IP` ปลอมแล้วดูว่า rate limit ยังนับ IP จริงไหม
 - [ ] deploy + `make migrate` กับ prod (ขออนุมัติก่อน, ห้าม `make seed`)
 - [ ] สร้าง bucket R2 prod + custom domain + ตั้ง env `R2_*` (bucket dev ใช้ r2.dev ทำแล้ว)
 - [x] `POST /users/me/profile-image` (multipart ช่อง `profileImage`, ≤ 2 MB, jpeg/png/webp ตรวจจากเนื้อไฟล์) เก็บที่ R2 key `profile-images/<userId>` เขียนทับรูปเดิม, ลบบัญชีแล้วลบรูปด้วย
@@ -64,6 +65,26 @@ app.<domain> (Next, Vercel) ──► api.<domain> (Go, Railway) ──► Neon 
 - [x] `GET /lifts/users/:id` ส่งเฉพาะ verified; `GET /lifts/:id` ที่ยังไม่ verified ให้เฉพาะเจ้าของ (คนอื่นได้ 404); เจ้าของดูทุกสถานะได้ที่ `/lifts/me`
 
 **เสร็จเมื่อ:** สมัคร → login → กรอกโปรไฟล์ → ส่ง lift ได้บน app.<domain>, logout แล้ว cookie หาย
+
+### ค้างจาก code review (2026-12-04)
+
+แก้แล้ว: rate limit อ่าน IP จาก header, อัปรูปขยาย timeout, อีเมลเป็นตัวเล็ก (+ migration `00008`), ลบ session หมดอายุตอน login, query รุ่นน้ำหนักใช้ร่วมกัน, ไม่มี `APP_ORIGIN` แล้ว server ไม่ยอมเริ่ม
+
+- [ ] รัน migration `00008` (อีเมลเป็นตัวเล็ก) กับ dev แล้วค่อย prod (ขออนุมัติก่อน)
+- [x] leaderboard ใส่ `LIMIT` ไหม (`internal/queries/leaderboards.go`) → top 100 + ต้อง login ถึงดู leaderboard ได้ (`/exercises` ยัง public เพราะ Next cache ไว้โดยไม่ส่ง cookie)
+- [x] test `verifyPassword` + `decodeUpdateUser` (Go ล้วน ไม่ใช้ DB) → เขียนแล้ว ยังไม่ได้รัน
+- [x] ตัวกรอง gender ของ leaderboard ใช้ gender ปัจจุบันของ user → เปลี่ยนไปใช้ gender ของรุ่นน้ำหนักที่ lift สังกัดแล้ว
+- [x] lift ที่ `rejected` ทำให้ส่งน้ำหนัก/reps เดิมซ้ำไม่ได้ (409, `LiftExists`) → `LiftExists` ไม่นับ lift ที่ rejected แล้ว
+- [x] leaderboard เปิดเผย `bodyWeight` → ตั้งใจให้เห็น ไม่แก้ (ตอนนี้ต้อง login ก่อนดู)
+- [x] login/register พร้อมกันคนที่ 3 ได้ 503 ทันที (`hashSlots`) → รอคิวแทน สูงสุด 5 วินาที แล้วค่อย 503
+- [x] graceful shutdown ใน `cmd/api/main.go` (deploy แล้ว request ที่ค้างโดนตัด) → ทำแล้ว รอ SIGTERM สูงสุด 10 วินาที
+- [ ] `make migrate` โหลด `.env` ทับ `DIRECT_DATABASE_URL` ที่ใส่หน้าคำสั่ง → กับ prod ใช้ `goose -dir migrations postgres "<prod url>" up` ตรงๆ หรือแก้ Makefile
+- [ ] ข้อความ 404 ผิด `"model.Exercise not found"` (`internal/exercises/handler/exercises.go`)
+- [ ] ลบ `type Exercise` ที่ไม่ได้ใช้ใน `internal/auth/model/auth.go`; โฟลเดอร์ว่าง `cmd/worker`, `internal/email`, `internal/mailjob`, `internal/verification`
+- [ ] comment ใน down ของ `seeds/00005_seed_mock_users.sql` ล้าสมัย: FK เป็น CASCADE แล้ว ลบ user ปลอมจะลบ lift ของเขาด้วย
+- [ ] ความสม่ำเสมอ: `PATCH /users/me` ไม่เช็ก `Content-Type`, ปน `gin.H` กับ `map[string]string`, register ไม่ตั้ง `Cache-Control: no-store`
+- [x] frontend: `/leaderboards/*` ต้อง login → frontend เรียกผ่าน `serverFetch` ที่ส่ง cookie อยู่แล้ว
+- [ ] Railway: เช็กว่ารอหลัง SIGTERM กี่วินาทีก่อน kill (ตัวแปร draining ใน docs) ให้ ≥ 10 วินาที ไม่งั้น graceful shutdown ไม่มีผล
 
 ## Phase 2 — Admin ตรวจ lift (ห้ามตัด)
 
@@ -86,7 +107,7 @@ app.<domain> (Next, Vercel) ──► api.<domain> (Go, Railway) ──► Neon 
 
 ฤดูกาลแรกคือ 2027 (lift ที่ส่งก่อนปี 2027 นับรวมในฤดูกาล 2027)
 
-- [ ] leaderboard แบ่งหน้าละ 50: รับ `?page=N` (เริ่ม 1) แล้วเพิ่ม `LIMIT 50 OFFSET (page - 1) * 50` ท้าย `ListLeaderboard`
+- [ ] leaderboard แบ่งหน้าละ 50: รับ `?page=N` (เริ่ม 1) แล้วเปลี่ยน `LIMIT 100` ท้าย `ListLeaderboard` เป็น `LIMIT 50 OFFSET (page - 1) * 50`
   - `row_number()` คำนวณก่อน `LIMIT` อันดับในหน้า 2 จึงเริ่มที่ 51 ถูกต้องเอง
   - ส่ง `total` (จำนวนคนทั้งหมด) กลับไปด้วย ใช้ทำปุ่มหน้าและข้อความ "X lifters"
   - ส่งแถวของคนที่ login (`me`) และแถวที่อยู่เหนือหนึ่งอันดับกลับไปด้วย เพราะคนนั้นอาจไม่อยู่ในหน้าที่เปิด (frontend ใช้ทำการ์ด "Your rank" และข้อความ "ต้องยกอีกเท่าไหร่ถึงแซง")
@@ -179,7 +200,7 @@ feed = lift ที่ verified เรียงใหม่สุดก่อน 
 
 ## Migration
 
-- ไฟล์ใหม่เริ่มที่ `00007` (DB dev เคยรัน seed เป็นเลข 5–6 ถ้าใช้เลขน้อยกว่า goose จะ error)
+- ไฟล์ใหม่เริ่มที่ `00009` (DB dev เคยรัน seed เป็นเลข 5–6 ถ้าใช้เลขน้อยกว่า goose จะ error)
 - ลำดับ: เขียน → ขออนุมัติ → รันกับ dev → ทดสอบ → ขออนุมัติ → รันกับ prod
 
 ## Environment variables
