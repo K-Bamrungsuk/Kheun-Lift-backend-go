@@ -43,8 +43,3 @@ type Session struct {
 	TokenHash [32]byte `json:"-"`
 }
 
-type Exercise struct {
-	ID          int     `json:"id"`
-	Name        string  `json:"name"`
-	Description *string `json:"description"`
-}
