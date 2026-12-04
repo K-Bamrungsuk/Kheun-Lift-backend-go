@@ -51,12 +51,9 @@ func Setup(router *gin.Engine, pool *pgxpool.Pool) {
 	router.POST("/auth/register", authRateLimit, authhandler.NewRegisterHandler(pool))
 	router.POST("/auth/login", authRateLimit, authhandler.NewLoginHandler(pool, cookie))
 
-	// Public exercises and leaderboards
+	// Public reference data: Next caches it without a cookie.
 	router.GET("/exercises", exerciseshandler.NewExerciseHandler(pool))
 	router.GET("/exercises/:id", exerciseshandler.NewGetExerciseByIDHandler(pool))
-	router.GET("/leaderboards/exercises/:exerciseId", leaderboardshandler.NewListHandler(pool))
-	router.GET("/leaderboards/exercises/:exerciseId/weight-classes/:weightClassId", leaderboardshandler.NewListHandler(pool))
-	router.GET("/leaderboards/random", leaderboardshandler.NewRandomHandler(pool))
 
 	// Routes requiring a session
 	crossOrigin := http.NewCrossOriginProtection()
@@ -84,6 +81,11 @@ func Setup(router *gin.Engine, pool *pgxpool.Pool) {
 	protected.POST("/users/me/profile-image", userhandler.NewUploadProfileImageHandler(pool, profileImages))
 	protected.DELETE("/users/me/profile-image", userhandler.NewDeleteProfileImageHandler(pool, profileImages))
 	protected.DELETE("/users/me", userhandler.NewDeleteMeHandler(pool, cookie, profileImages))
+
+	// Leaderboards
+	protected.GET("/leaderboards/exercises/:exerciseId", leaderboardshandler.NewListHandler(pool))
+	protected.GET("/leaderboards/exercises/:exerciseId/weight-classes/:weightClassId", leaderboardshandler.NewListHandler(pool))
+	protected.GET("/leaderboards/random", leaderboardshandler.NewRandomHandler(pool))
 
 	// Lift records
 	protected.POST("/lifts", liftshandler.NewCreateHandler(pool))

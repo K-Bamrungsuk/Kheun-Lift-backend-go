@@ -4,6 +4,7 @@ const LeaderboardWeightClassGender = `
 	SELECT "gender" FROM "WeightClass" WHERE "id" = $1
 `
 
+// shortcut: top 100 only; add cursor paging if users need ranks below 100.
 // shortcut: timestamps are stored as UTC; normalize legacy rows before supporting other database time zones.
 const ListLeaderboard = `
 	WITH best_lifts AS (
@@ -50,6 +51,7 @@ const ListLeaderboard = `
 	JOIN "WeightClass" w ON w."id" = l."weightClassId"
 	WINDOW ranking AS (ORDER BY l."weight" DESC, l."reps" DESC, l."createdAt", l."id")
 	ORDER BY row_number() OVER ranking
+	LIMIT 100
 `
 
 const RandomLeaderboardPair = `

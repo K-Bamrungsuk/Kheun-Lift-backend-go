@@ -78,6 +78,9 @@ per commit, in order. The user commits.
 - Endpoints match the old Express API: `/auth`, `/users`, `/exercises`,
   `/lifts`, `/leaderboards`, `/weight-classes`. One difference: the
   `/leaderboards/exercises/...` list returns `{message, data}`, not a bare array.
+  Other differences: `/leaderboards/*` require a session, and the
+  `/leaderboards/exercises/...` lists return the top 100 only; `/exercises`
+  stays public so Next can cache it without a cookie.
 - Mock users and lifts live in `seeds/` and run only via `make seed` (local
   dev). `make migrate` never loads them.
 - No endpoint exists yet to verify or reject lifts.
