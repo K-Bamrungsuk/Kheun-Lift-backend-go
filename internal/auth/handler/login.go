@@ -31,7 +31,7 @@ func NewLoginHandler(pool *pgxpool.Pool, cookie middleware.SessionCookie) gin.Ha
 			return
 		}
 
-		input.Email = strings.TrimSpace(input.Email)
+		input.Email = strings.ToLower(strings.TrimSpace(input.Email))
 		if input.Email == "" || len(input.Email) > 254 ||
 			input.Password == "" || len(input.Password) > 1024 {
 			fail(http.StatusBadRequest, "Email and password are required within allowed lengths.")

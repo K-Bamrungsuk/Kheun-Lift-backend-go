@@ -49,7 +49,8 @@ func NewRegisterHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 		}
 
 		input.Username = strings.TrimSpace(input.Username)
-		input.Email = strings.TrimSpace(input.Email)
+		// Mail providers ignore case, so Bob@ and bob@ must be one account.
+		input.Email = strings.ToLower(strings.TrimSpace(input.Email))
 
 		if message := validateRegister(input); message != "" {
 			c.JSON(http.StatusBadRequest, map[string]string{
