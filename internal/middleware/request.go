@@ -9,11 +9,19 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// DecodeBody reads a JSON body (16 KB at most, no unknown fields). On failure it answers and returns false.
-func DecodeBody(c *gin.Context, input any) bool {
+// RequireJSON answers 415 and returns false unless the request is application/json.
+func RequireJSON(c *gin.Context) bool {
 	contentType, _, err := mime.ParseMediaType(c.GetHeader("Content-Type"))
 	if err != nil || contentType != "application/json" {
 		c.JSON(http.StatusUnsupportedMediaType, gin.H{"message": "Use application/json."})
+		return false
+	}
+	return true
+}
+
+// DecodeBody reads a JSON body (16 KB at most, no unknown fields). On failure it answers and returns false.
+func DecodeBody(c *gin.Context, input any) bool {
+	if !RequireJSON(c) {
 		return false
 	}
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 16*1024)
