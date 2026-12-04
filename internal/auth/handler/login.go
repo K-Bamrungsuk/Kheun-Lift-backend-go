@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"strings"
+	"time"
 
 	"kheun-Lift-backend-go/internal/auth/model"
 	"kheun-Lift-backend-go/internal/auth/service"
@@ -15,6 +16,8 @@ import (
 )
 
 func NewLoginHandler(pool *pgxpool.Pool, cookie middleware.SessionCookie) gin.HandlerFunc {
+	// Each argon2 hash uses ~64 MB RAM; at most 2 per handler (4 total) run at once, others wait up to 5s.
+	// Waiting longer would outlive the 15s WriteTimeout and create sessions/accounts nobody receives.
 	hashSlots := make(chan struct{}, 2)
 
 	return func(c *gin.Context) {
@@ -41,7 +44,10 @@ func NewLoginHandler(pool *pgxpool.Pool, cookie middleware.SessionCookie) gin.Ha
 		select {
 		case hashSlots <- struct{}{}:
 			defer func() { <-hashSlots }()
-		default:
+		case <-c.Request.Context().Done():
+			fail(http.StatusServiceUnavailable, "Login is busy. Please try again.")
+			return
+		case <-time.After(5 * time.Second):
 			fail(http.StatusServiceUnavailable, "Login is busy. Please try again.")
 			return
 		}
