@@ -41,6 +41,8 @@ func Setup(router *gin.Engine, pool *pgxpool.Pool) {
 
 	// CORS must be registered before any route so preflight (OPTIONS) requests are answered.
 	router.Use(appmiddleware.CORS(appOrigin))
+	// Every route, public login/register included: only the Next app may send writes from a browser.
+	router.Use(appmiddleware.CrossOrigin(appOrigin))
 
 	router.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
@@ -56,22 +58,8 @@ func Setup(router *gin.Engine, pool *pgxpool.Pool) {
 	router.GET("/exercises/:id", exerciseshandler.NewGetExerciseByIDHandler(pool))
 
 	// Routes requiring a session
-	crossOrigin := http.NewCrossOriginProtection()
-	// Trust the Next app for writes; every other origin still gets 403.
-	if err := crossOrigin.AddTrustedOrigin(appOrigin); err != nil {
-		log.Fatalf("invalid APP_ORIGIN: %v", err)
-	}
-
 	protected := router.Group("")
-	protected.Use(func(c *gin.Context) {
-		if err := crossOrigin.Check(c.Request); err != nil {
-			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{
-				"message": "Cross-origin request blocked.",
-			})
-			return
-		}
-		c.Next()
-	}, appmiddleware.RequireSession(pool))
+	protected.Use(appmiddleware.RequireSession(pool))
 
 	// Profile and weight classes
 	protected.GET("/users/me", userhandler.NewGetMeHandler(pool))
