@@ -15,6 +15,10 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+const dummyPasswordHash = "$argon2id$v=19$m=65536,t=3,p=4$" +
+	"AAAAAAAAAAAAAAAAAAAAAA$" +
+	"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+
 var ErrInvalidCredentials = errors.New("invalid email or password")
 
 func RegisterUser(
@@ -46,9 +50,7 @@ func Login(
 	}
 
 	if missingUser {
-		passwordHash = "$argon2id$v=19$m=65536,t=3,p=4$" +
-			"AAAAAAAAAAAAAAAAAAAAAA$" +
-			"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+		passwordHash = dummyPasswordHash
 	}
 
 	matches, err := verifyPassword(input.Password, passwordHash)
