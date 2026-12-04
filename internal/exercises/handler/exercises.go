@@ -50,7 +50,7 @@ func NewGetExerciseByIDHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 		exercise, err := repository.GetByID(ctx, pool, id)
 		if errors.Is(err, pgx.ErrNoRows) {
 			c.JSON(http.StatusNotFound, gin.H{
-				"message": "model.Exercise not found",
+				"message": "Exercise not found.",
 			})
 			return
 		}
