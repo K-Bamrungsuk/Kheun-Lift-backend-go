@@ -114,7 +114,7 @@ func NewPatchMeHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		session, ok := middleware.SessionFromContext(c.Request.Context())
 		if !ok {
-			c.JSON(http.StatusUnauthorized, map[string]string{
+			c.JSON(http.StatusUnauthorized, gin.H{
 				"message": "Please login.",
 			})
 			return
@@ -130,7 +130,7 @@ func NewPatchMeHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 			err = validateUpdateUser(&input)
 		}
 		if err != nil {
-			c.JSON(http.StatusBadRequest, map[string]string{
+			c.JSON(http.StatusBadRequest, gin.H{
 				"message": err.Error(),
 			})
 			return
@@ -143,16 +143,16 @@ func NewPatchMeHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 			case errors.As(err, &pgErr) &&
 				pgErr.Code == "23505" &&
 				pgErr.ConstraintName == "User_username_key":
-				c.JSON(http.StatusConflict, map[string]string{
+				c.JSON(http.StatusConflict, gin.H{
 					"message": "Username is already registered.",
 				})
 			case errors.Is(err, pgx.ErrNoRows):
-				c.JSON(http.StatusUnauthorized, map[string]string{
+				c.JSON(http.StatusUnauthorized, gin.H{
 					"message": "Session is invalid. Please login.",
 				})
 			default:
 				log.Printf("Update user failed: %v", err)
-				c.JSON(http.StatusInternalServerError, map[string]string{
+				c.JSON(http.StatusInternalServerError, gin.H{
 					"message": "Unable to update user.",
 				})
 			}

@@ -62,7 +62,7 @@ func NewGetMeHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		session, ok := middleware.SessionFromContext(c.Request.Context())
 		if !ok {
-			c.JSON(http.StatusUnauthorized, map[string]string{
+			c.JSON(http.StatusUnauthorized, gin.H{
 				"message": "Please login.",
 			})
 			return

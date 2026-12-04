@@ -24,7 +24,7 @@ func NewLoginHandler(pool *pgxpool.Pool, cookie middleware.SessionCookie) gin.Ha
 		c.Header("Cache-Control", "no-store")
 
 		fail := func(status int, message string) {
-			c.JSON(status, map[string]string{
+			c.JSON(status, gin.H{
 				"message": message,
 			})
 		}

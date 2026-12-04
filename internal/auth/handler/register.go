@@ -56,7 +56,7 @@ func NewRegisterHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 		input.Email = strings.ToLower(strings.TrimSpace(input.Email))
 
 		if message := validateRegister(input); message != "" {
-			c.JSON(http.StatusBadRequest, map[string]string{
+			c.JSON(http.StatusBadRequest, gin.H{
 				"message": message,
 			})
 			return
@@ -66,12 +66,12 @@ func NewRegisterHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 		case hashSlots <- struct{}{}:
 			defer func() { <-hashSlots }()
 		case <-c.Request.Context().Done():
-			c.JSON(http.StatusServiceUnavailable, map[string]string{
+			c.JSON(http.StatusServiceUnavailable, gin.H{
 				"message": "Registration is busy. Please try again.",
 			})
 			return
 		case <-time.After(5 * time.Second):
-			c.JSON(http.StatusServiceUnavailable, map[string]string{
+			c.JSON(http.StatusServiceUnavailable, gin.H{
 				"message": "Registration is busy. Please try again.",
 			})
 			return
@@ -81,14 +81,14 @@ func NewRegisterHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 		if err != nil {
 			var pgErr *pgconn.PgError
 			if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-				c.JSON(http.StatusConflict, map[string]string{
+				c.JSON(http.StatusConflict, gin.H{
 					"message": "Username or email is already registered.",
 				})
 				return
 			}
 
 			log.Printf("Create user failed: %v", err)
-			c.JSON(http.StatusInternalServerError, map[string]string{
+			c.JSON(http.StatusInternalServerError, gin.H{
 				"message": "Unable to register.",
 			})
 			return

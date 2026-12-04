@@ -18,7 +18,7 @@ func NewLogoutHandler(
 	return func(c *gin.Context) {
 		session, ok := middleware.SessionFromContext(c.Request.Context())
 		if !ok {
-			c.JSON(http.StatusUnauthorized, map[string]string{
+			c.JSON(http.StatusUnauthorized, gin.H{
 				"message": "Please login.",
 			})
 			return
@@ -28,7 +28,7 @@ func NewLogoutHandler(
 			c.Request.Context(), pool, session.TokenHash,
 		); err != nil {
 			log.Printf("Delete session failed: %v", err)
-			c.JSON(http.StatusInternalServerError, map[string]string{
+			c.JSON(http.StatusInternalServerError, gin.H{
 				"message": "Unable to logout.",
 			})
 			return
@@ -36,7 +36,7 @@ func NewLogoutHandler(
 
 		cookie.Clear(c.Writer)
 
-		c.JSON(http.StatusOK, map[string]string{
+		c.JSON(http.StatusOK, gin.H{
 			"message": "Logged out successfully.",
 		})
 	}
