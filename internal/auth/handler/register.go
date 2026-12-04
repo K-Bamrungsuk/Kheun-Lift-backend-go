@@ -46,6 +46,8 @@ func NewRegisterHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 	hashSlots := make(chan struct{}, 2)
 
 	return func(c *gin.Context) {
+		c.Header("Cache-Control", "no-store")
+
 		var input model.RegisterInput
 		if !middleware.DecodeBody(c, &input) {
 			return
