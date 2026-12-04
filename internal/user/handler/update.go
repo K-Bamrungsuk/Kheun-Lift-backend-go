@@ -120,6 +120,10 @@ func NewPatchMeHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 			return
 		}
 
+		if !middleware.RequireJSON(c) {
+			return
+		}
+
 		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 16*1024)
 		input, err := decodeUpdateUser(c.Request.Body)
 		if err == nil {
