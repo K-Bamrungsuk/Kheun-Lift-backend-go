@@ -15,7 +15,12 @@ const FindLoginUser = `
 	WHERE "email" = $1
 `
 
+// Clears the user's expired sessions in the same round trip, so the table does not grow forever.
 const CreateSession = `
+	WITH expired AS (
+		DELETE FROM "Session"
+		WHERE "userId" = $2 AND "expiresAt" <= CURRENT_TIMESTAMP
+	)
 	INSERT INTO "Session" ("tokenHash", "userId", "expiresAt")
 	VALUES ($1, $2, $3)
 `
