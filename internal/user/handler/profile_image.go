@@ -29,6 +29,15 @@ func NewUploadProfileImageHandler(pool *pgxpool.Pool, store *repository.ProfileI
 			return
 		}
 
+		// Server-wide 10s read / 15s write is too short for a 2 MB photo on a slow phone plus the R2 call.
+		rc := http.NewResponseController(c.Writer)
+		if err := errors.Join(
+			rc.SetReadDeadline(time.Now().Add(60*time.Second)),
+			rc.SetWriteDeadline(time.Now().Add(90*time.Second)),
+		); err != nil {
+			log.Printf("Extend upload deadlines failed: %v", err)
+		}
+
 		// Extra 4 KB is room for the multipart headers around the file.
 		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxProfileImageSize+4096)
 		file, _, err := c.Request.FormFile("profileImage")
