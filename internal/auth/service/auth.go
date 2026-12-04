@@ -84,7 +84,8 @@ func FindSession(
 	pool *pgxpool.Pool,
 	token string,
 ) (model.Session, error) {
-	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	// 10s like Login: a sleeping Neon compute plus a new connection can take over 5s.
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 
 	tokenHash := sha256.Sum256([]byte(token))
