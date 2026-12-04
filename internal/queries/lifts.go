@@ -45,13 +45,8 @@ const LiftExists = `
 
 const LiftExerciseExists = `SELECT EXISTS (SELECT 1 FROM "Exercise" WHERE "id" = $1)`
 
-const FindLiftWeightClass = `
-	SELECT "id" FROM "WeightClass"
-	WHERE "gender" = $1 AND "minWeight" < $2
-	  AND ("maxWeight" >= $2 OR "maxWeight" IS NULL)
-	ORDER BY "minWeight" DESC
-	LIMIT 1
-`
+// Reuses the profile lookup so a lift and the profile always land in the same class.
+const FindLiftWeightClass = `SELECT "id" FROM (` + FindUserWeightClass + `) w`
 
 const InsertLift = `
 	WITH inserted AS (
