@@ -55,6 +55,8 @@ func run() error {
 	router.HandleMethodNotAllowed = true
 	router.RedirectTrailingSlash = false
 	router.SetTrustedProxies(nil)
+	// Railway's edge sets X-Real-IP; empty locally, so ClientIP stays the socket address.
+	router.TrustedPlatform = os.Getenv("TRUSTED_PLATFORM_HEADER")
 
 	routes.Setup(router, pool)
 
