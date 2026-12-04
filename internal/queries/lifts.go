@@ -39,6 +39,7 @@ const LiftExists = `
 		SELECT 1 FROM "LiftRecord"
 		WHERE "userId" = $1 AND "exerciseId" = $2
 		  AND "weight" = $3 AND "reps" = $4
+		  AND "status" <> 'rejected'
 	)
 `
 
