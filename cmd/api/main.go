@@ -6,6 +6,8 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"kheun-Lift-backend-go/internal/routes"
@@ -70,5 +72,22 @@ func run() error {
 	}
 
 	log.Printf("Server running on http://localhost:%s", port)
-	return server.ListenAndServe()
+
+	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	serveErr := make(chan error, 1)
+	go func() { serveErr <- server.ListenAndServe() }()
+
+	select {
+	case err := <-serveErr:
+		return err
+	case <-sigCtx.Done():
+	}
+
+	stop() // restore default signal handling so a second Ctrl+C force-quits
+	log.Println("Shutting down")
+	shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer shutdownCancel()
+	return server.Shutdown(shutdownCtx)
 }
