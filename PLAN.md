@@ -43,7 +43,6 @@ app.<domain> (Next, Vercel) ──► api.<domain> (Go, Railway) ──► Neon 
 ## สถานะ (2026-11-15)
 
 - ✅ register / login / logout / session, users (me, แก้, ลบ), exercises, lifts CRUD, leaderboards, weight-classes, CORS + trusted origin (ทดสอบจาก `localhost:3002` แล้ว), seed แยกใน `make seed`
-- ❓ โฟลเดอร์ว่าง `internal/email`, `mailjob`, `verification`: ยังไม่ได้ตัดสินใจว่าใช้ทำอะไร
 
 ---
 
@@ -209,6 +208,7 @@ feed = lift ที่ verified เรียงใหม่สุดก่อน 
 | ----------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------- |
 | `DATABASE_URL` / `DIRECT_DATABASE_URL`                                                    | Neon dev                                     | Neon prod (pooled / direct)                 |
 | `PORT`                                                                                    | `3001`                                       | host ตั้งให้                                |
+| `GIN_MODE`                                                                                | ว่าง (debug log)                             | `release`                                   |
 | `COOKIE_SECURE`                                                                           | `false`                                      | ไม่ใส่                                      |
 | `COOKIE_DOMAIN`                                                                           | ว่าง                                         | `.<domain>`                                 |
 | `APP_ORIGIN`                                                                              | `http://localhost:3002`                      | `https://app.<domain>`                      |
