@@ -35,13 +35,13 @@ func NewDeleteMeHandler(pool *pgxpool.Pool, cookie middleware.SessionCookie, sto
 			return
 		}
 
+		// Always delete: an upload whose DB update failed leaves a file while profileImage is NULL.
 		// The account is already gone, so a failed image delete is only logged.
-		if session.User.ProfileImage != nil {
-			ctx, cancel := context.WithTimeout(context.WithoutCancel(c.Request.Context()), 15*time.Second)
-			defer cancel()
-			if err := store.Delete(ctx, session.User.ID); err != nil {
-				log.Printf("Delete profile image failed: %v", err)
-			}
+		// 5s keeps a slow R2 from pushing the response past the server's 15s WriteTimeout.
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(c.Request.Context()), 5*time.Second)
+		defer cancel()
+		if err := store.Delete(ctx, session.User.ID); err != nil {
+			log.Printf("Delete profile image failed: %v", err)
 		}
 
 		cookie.Clear(c.Writer)
