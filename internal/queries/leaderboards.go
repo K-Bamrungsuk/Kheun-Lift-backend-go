@@ -21,7 +21,8 @@ const ListLeaderboard = `
 		WHERE l."status" = 'verified'
 		  AND l."exerciseId" = $1
 		  AND ($2::integer IS NULL OR l."weightClassId" = $2)
-		  AND ($3::"Gender" IS NULL OR u."gender" = $3)
+		  -- Use the class the lift was filed under, so changing profile gender does not move old lifts.
+		  AND ($3::"Gender" IS NULL OR l."weightClassId" IN (SELECT "id" FROM "WeightClass" WHERE "gender" = $3))
 		ORDER BY l."userId", l."weight" DESC, l."reps" DESC,
 		         l."createdAt", l."id"
 	)
