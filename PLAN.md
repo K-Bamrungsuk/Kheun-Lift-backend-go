@@ -70,19 +70,19 @@ app.<domain> (Next, Vercel) ──► api.<domain> (Go, Railway) ──► Neon 
 
 แก้แล้ว: rate limit อ่าน IP จาก header, อัปรูปขยาย timeout, อีเมลเป็นตัวเล็ก (+ migration `00008`), ลบ session หมดอายุตอน login, query รุ่นน้ำหนักใช้ร่วมกัน, ไม่มี `APP_ORIGIN` แล้ว server ไม่ยอมเริ่ม
 
-- [ ] รัน migration `00008` (อีเมลเป็นตัวเล็ก) กับ dev แล้วค่อย prod (ขออนุมัติก่อน)
+- [ ] รัน migration `00008` (อีเมลเป็นตัวเล็ก) กับ dev แล้ว เหลือ prod (ขออนุมัติก่อน)
 - [x] leaderboard ใส่ `LIMIT` ไหม (`internal/queries/leaderboards.go`) → top 100 + ต้อง login ถึงดู leaderboard ได้ (`/exercises` ยัง public เพราะ Next cache ไว้โดยไม่ส่ง cookie)
-- [x] test `verifyPassword` + `decodeUpdateUser` (Go ล้วน ไม่ใช้ DB) → เขียนแล้ว ยังไม่ได้รัน
+- [x] test `verifyPassword` + `decodeUpdateUser` (Go ล้วน ไม่ใช้ DB) → เขียนแล้ว รันผ่านแล้ว
 - [x] ตัวกรอง gender ของ leaderboard ใช้ gender ปัจจุบันของ user → เปลี่ยนไปใช้ gender ของรุ่นน้ำหนักที่ lift สังกัดแล้ว
 - [x] lift ที่ `rejected` ทำให้ส่งน้ำหนัก/reps เดิมซ้ำไม่ได้ (409, `LiftExists`) → `LiftExists` ไม่นับ lift ที่ rejected แล้ว
 - [x] leaderboard เปิดเผย `bodyWeight` → ตั้งใจให้เห็น ไม่แก้ (ตอนนี้ต้อง login ก่อนดู)
 - [x] login/register พร้อมกันคนที่ 3 ได้ 503 ทันที (`hashSlots`) → รอคิวแทน สูงสุด 5 วินาที แล้วค่อย 503
 - [x] graceful shutdown ใน `cmd/api/main.go` (deploy แล้ว request ที่ค้างโดนตัด) → ทำแล้ว รอ SIGTERM สูงสุด 10 วินาที
-- [ ] `make migrate` โหลด `.env` ทับ `DIRECT_DATABASE_URL` ที่ใส่หน้าคำสั่ง → กับ prod ใช้ `goose -dir migrations postgres "<prod url>" up` ตรงๆ หรือแก้ Makefile
-- [ ] ข้อความ 404 ผิด `"model.Exercise not found"` (`internal/exercises/handler/exercises.go`)
-- [ ] ลบ `type Exercise` ที่ไม่ได้ใช้ใน `internal/auth/model/auth.go`; โฟลเดอร์ว่าง `cmd/worker`, `internal/email`, `internal/mailjob`, `internal/verification`
-- [ ] comment ใน down ของ `seeds/00005_seed_mock_users.sql` ล้าสมัย: FK เป็น CASCADE แล้ว ลบ user ปลอมจะลบ lift ของเขาด้วย
-- [ ] ความสม่ำเสมอ: `PATCH /users/me` ไม่เช็ก `Content-Type`, ปน `gin.H` กับ `map[string]string`, register ไม่ตั้ง `Cache-Control: no-store`
+- [x] `make migrate` โหลด `.env` ทับ `DIRECT_DATABASE_URL` ที่ใส่หน้าคำสั่ง → กับ prod ใช้ `goose -dir migrations postgres "<prod url>" up` ตรงๆ หรือแก้ Makefile → `make migrate` ใช้ `DIRECT_DATABASE_URL` ที่ส่งมาก่อน ถ้าไม่ส่งค่อยอ่านจาก `.env` (`seed` ยังอ่านแค่ `.env`)
+- [x] ข้อความ 404 ผิด `"model.Exercise not found"` (`internal/exercises/handler/exercises.go`) → เปลี่ยนเป็น `"Exercise not found."`
+- [x] ลบ `type Exercise` ที่ไม่ได้ใช้ใน `internal/auth/model/auth.go`; โฟลเดอร์ว่าง `cmd/worker`, `internal/email`, `internal/mailjob`, `internal/verification` → ลบแล้ว
+- [x] comment ใน down ของ `seeds/00005_seed_mock_users.sql` ล้าสมัย: FK เป็น CASCADE แล้ว ลบ user ปลอมจะลบ lift ของเขาด้วย → แก้ comment แล้ว; ต่อมาลบ seed `00005`/`00006` ทิ้ง (ข้อมูลอยู่ใน DB dev แล้วจากตอนรันเป็น migration 5–6) เหลือ `00007` (Lifter 120 คนในรุ่น 83 kg)
+- [x] ความสม่ำเสมอ: `PATCH /users/me` ไม่เช็ก `Content-Type`, ปน `gin.H` กับ `map[string]string`, register ไม่ตั้ง `Cache-Control: no-store` → เพิ่ม `middleware.RequireJSON` ใน PATCH, ใช้ `gin.H` ทั้งหมด, register ตั้ง `no-store` แล้ว
 - [x] frontend: `/leaderboards/*` ต้อง login → frontend เรียกผ่าน `serverFetch` ที่ส่ง cookie อยู่แล้ว
 - [ ] Railway: เช็กว่ารอหลัง SIGTERM กี่วินาทีก่อน kill (ตัวแปร draining ใน docs) ให้ ≥ 10 วินาที ไม่งั้น graceful shutdown ไม่มีผล
 
@@ -191,7 +191,7 @@ feed = lift ที่ verified เรียงใหม่สุดก่อน 
 
 ## ปิดงาน
 
-- [ ] ลบ session ที่หมดอายุตอน login, รวม SQL หา weight class ให้เหลือชุดเดียว
+- [x] ลบ session ที่หมดอายุตอน login, รวม SQL หา weight class ให้เหลือชุดเดียว
 - [ ] test (ถ้าอนุมัติ): password hash, เงื่อนไข badge, OTP
 - [ ] บัญชี demo บน prod ที่มี lift verified + badge
 - [ ] README: ลิงก์เว็บจริง, diagram, เหตุผลที่เลือก stack, ความปลอดภัยที่ทำ, วิธีรันบนเครื่อง
