@@ -34,8 +34,9 @@ app.<domain> (Next, Vercel) ──► api.<domain> (Go, Railway) ──► Neon 
 
 ## กติกาโค้ด Go
 
-- ลอกโครงจาก `internal/lifts/`: queries → model → repository → service → handler → routes
-- ทุก request ที่แตะ DB ใส่ timeout 5 วิ, อ่าน body ด้วย `decodeBody`, id ใช้ `parseID`
+- ลอกโครงจาก `internal/lifts/`: queries → model → repository → (service) → handler → routes
+- สร้าง service เฉพาะเมื่อมี transaction หรือกฎทางธุรกิจ ไม่งั้น handler เรียก repository ตรงๆ (lifts มีแค่ `Create` ที่ผ่าน service)
+- ทุก request ที่แตะ DB ใส่ timeout 5 วิ, อ่าน body ด้วย `middleware.DecodeBody`, id ใช้ `middleware.ParseID`
 - error ที่ผู้ใช้ควรรู้ → `var ErrXxx` ใน service; error อื่น → log แล้วตอบ 500 (ห้ามส่ง error ของ DB ออกไป)
 - รูปแบบ response: `{"message": "...", "data": ...}`
 - list ที่ยาวใช้ cursor (`?cursor=<id>`, ทีละ 20, ตอบ `nextCursor`) ไม่ใช้ OFFSET
