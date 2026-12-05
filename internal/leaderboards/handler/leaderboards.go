@@ -86,7 +86,7 @@ func NewRandomHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 		}
 
 		message := "No leaderboard available"
-		if result != nil {
+		if len(result) > 0 {
 			message = "Get random leaderboard successfully"
 		}
 		c.JSON(http.StatusOK, gin.H{"message": message, "data": result})
