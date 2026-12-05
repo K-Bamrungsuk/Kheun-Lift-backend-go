@@ -52,22 +52,30 @@ func List(ctx context.Context, pool *pgxpool.Pool, exerciseID int32, weightClass
 	return pgx.CollectRows(rows, pgx.RowTo[json.RawMessage])
 }
 
-func Random(ctx context.Context, pool *pgxpool.Pool) (*model.RandomLeaderboard, error) {
-	var result model.RandomLeaderboard
-	err := pool.QueryRow(ctx, queries.RandomLeaderboardPair).Scan(&result.ExerciseID, &result.WeightClassID)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return nil, nil
+func Random(ctx context.Context, pool *pgxpool.Pool) ([]model.RandomLeaderboard, error) {
+	rows, err := pool.Query(ctx, queries.RandomLeaderboardPairs)
+	if err != nil {
+		return nil, err
 	}
+	pairs, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (model.RandomLeaderboard, error) {
+		var r model.RandomLeaderboard
+		err := row.Scan(&r.ExerciseID, &r.WeightClassID)
+		return r, err
+	})
 	if err != nil {
 		return nil, err
 	}
 
-	result.Leaderboards, err = List(ctx, pool, result.ExerciseID, &result.WeightClassID, nil)
-	if err != nil {
-		return nil, err
+	results := make([]model.RandomLeaderboard, 0, len(pairs))
+	for _, r := range pairs {
+		r.Leaderboards, err = List(ctx, pool, r.ExerciseID, &r.WeightClassID, nil)
+		if err != nil {
+			return nil, err
+		}
+		r.Leaderboards = r.Leaderboards[:min(5, len(r.Leaderboards))]
+		if len(r.Leaderboards) > 0 {
+			results = append(results, r)
+		}
 	}
-	if len(result.Leaderboards) == 0 {
-		return nil, nil
-	}
-	return &result, nil
+	return results, nil
 }

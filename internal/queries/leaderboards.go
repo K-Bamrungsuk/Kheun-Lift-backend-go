@@ -54,13 +54,12 @@ const ListLeaderboard = `
 	LIMIT 100
 `
 
-const RandomLeaderboardPair = `
-	SELECT pairs."exerciseId", pairs."weightClassId"
+const RandomLeaderboardPairs = `
+	SELECT DISTINCT ON (pairs."exerciseId") pairs."exerciseId", pairs."weightClassId"
 	FROM (
 		SELECT DISTINCT "exerciseId", "weightClassId"
 		FROM "LiftRecord"
 		WHERE "status" = 'verified'
 	) AS pairs
-	ORDER BY random()
-	LIMIT 1
+	ORDER BY pairs."exerciseId", random()
 `
