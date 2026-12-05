@@ -1,0 +1,12 @@
+version: "2"
+linters:
+  settings:
+    errcheck:
+      exclude-functions:
+        - (github.com/jackc/pgx/v5.Tx).Rollback
+  exclusions:
+    presets: [std-error-handling]
+    rules:
+      # Error strings are sent to API clients as-is.
+      - linters: [staticcheck]
+        text: "ST1005"

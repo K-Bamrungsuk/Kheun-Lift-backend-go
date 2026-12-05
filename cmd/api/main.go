@@ -56,7 +56,9 @@ func run() error {
 	router := gin.Default()
 	router.HandleMethodNotAllowed = true
 	router.RedirectTrailingSlash = false
-	router.SetTrustedProxies(nil)
+	if err := router.SetTrustedProxies(nil); err != nil {
+		return err
+	}
 	// Railway's edge sets X-Real-IP; empty locally, so ClientIP stays the socket address.
 	router.TrustedPlatform = os.Getenv("TRUSTED_PLATFORM_HEADER")
 
