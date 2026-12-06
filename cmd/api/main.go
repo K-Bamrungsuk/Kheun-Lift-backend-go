@@ -4,12 +4,14 @@ import (
 	"context"
 	"errors"
 	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
 
+	appmiddleware "kheun-Lift-backend-go/internal/middleware"
 	"kheun-Lift-backend-go/internal/routes"
 
 	"github.com/gin-gonic/gin"
@@ -17,6 +19,8 @@ import (
 )
 
 func main() {
+	// Also turns every log.Printf in the app into JSON.
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 	if err := run(); err != nil {
 		log.Fatal(err)
 	}
@@ -53,7 +57,8 @@ func run() error {
 		port = "3001"
 	}
 
-	router := gin.Default()
+	router := gin.New()
+	router.Use(gin.Recovery(), appmiddleware.RequestLog())
 	router.HandleMethodNotAllowed = true
 	router.RedirectTrailingSlash = false
 	if err := router.SetTrustedProxies(nil); err != nil {
