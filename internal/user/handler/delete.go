@@ -9,7 +9,6 @@ import (
 
 	"kheun-Lift-backend-go/internal/middleware"
 	"kheun-Lift-backend-go/internal/user/repository"
-	"kheun-Lift-backend-go/internal/user/service"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"
@@ -24,7 +23,10 @@ func NewDeleteMeHandler(pool *pgxpool.Pool, cookie middleware.SessionCookie, sto
 			return
 		}
 
-		if err := service.DeleteUser(c.Request.Context(), pool, session.User.ID); err != nil {
+		dbCtx, dbCancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
+		defer dbCancel()
+
+		if err := repository.DeleteUser(dbCtx, pool, session.User.ID); err != nil {
 			switch {
 			case errors.Is(err, pgx.ErrNoRows):
 				c.JSON(http.StatusUnauthorized, gin.H{"message": "Session is invalid. Please login."})

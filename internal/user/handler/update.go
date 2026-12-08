@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -13,7 +14,7 @@ import (
 
 	"kheun-Lift-backend-go/internal/middleware"
 	"kheun-Lift-backend-go/internal/user/model"
-	"kheun-Lift-backend-go/internal/user/service"
+	"kheun-Lift-backend-go/internal/user/repository"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"
@@ -136,7 +137,10 @@ func NewPatchMeHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 			return
 		}
 
-		user, err := service.UpdateUser(c.Request.Context(), pool, session.User.ID, input)
+		ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
+		defer cancel()
+
+		user, err := repository.UpdateUser(ctx, pool, session.User.ID, input)
 		if err != nil {
 			var pgErr *pgconn.PgError
 			switch {

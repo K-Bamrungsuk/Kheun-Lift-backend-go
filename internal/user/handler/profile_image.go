@@ -11,7 +11,6 @@ import (
 	"kheun-Lift-backend-go/internal/middleware"
 	"kheun-Lift-backend-go/internal/user/model"
 	"kheun-Lift-backend-go/internal/user/repository"
-	"kheun-Lift-backend-go/internal/user/service"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"
@@ -70,7 +69,10 @@ func NewUploadProfileImageHandler(pool *pgxpool.Pool, store *repository.ProfileI
 			return
 		}
 
-		user, err := service.UpdateUser(ctx, pool, session.User.ID, model.UpdateUserInput{ProfileImage: &url})
+		dbCtx, dbCancel := context.WithTimeout(ctx, 5*time.Second)
+		defer dbCancel()
+
+		user, err := repository.UpdateUser(dbCtx, pool, session.User.ID, model.UpdateUserInput{ProfileImage: &url})
 		if errors.Is(err, pgx.ErrNoRows) {
 			c.JSON(http.StatusUnauthorized, gin.H{"message": "Session is invalid. Please login."})
 			return
