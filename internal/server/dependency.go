@@ -3,11 +3,14 @@ package server
 import (
 	"log"
 
+	exercisehandler "kheun-Lift-backend-go/internal/api/http/handler/exercise"
 	weightclasshandler "kheun-Lift-backend-go/internal/api/http/handler/weightclass"
 	"kheun-Lift-backend-go/internal/api/http/middleware"
 	"kheun-Lift-backend-go/internal/api/http/route"
 	"kheun-Lift-backend-go/internal/config"
+	exerciserepository "kheun-Lift-backend-go/internal/infra/db/repository/exercise"
 	weightclassrepository "kheun-Lift-backend-go/internal/infra/db/repository/weightclass"
+	exerciseusecase "kheun-Lift-backend-go/internal/usecase/exercise"
 	weightclassusecase "kheun-Lift-backend-go/internal/usecase/weightclass"
 	userrepository "kheun-Lift-backend-go/internal/user/repository"
 
@@ -24,6 +27,9 @@ func newDependency(appConfig config.Config, pool *pgxpool.Pool) dependency {
 	if appConfig.R2.Bucket == "" {
 		log.Println("R2_BUCKET is not set: profile image upload and delete will fail")
 	}
+	exerciseRepository := exerciserepository.New(pool)
+	exerciseUsecase := exerciseusecase.New(exerciseRepository)
+	exerciseHandler := exercisehandler.New(exerciseUsecase)
 	weightClassRepository := weightclassrepository.New(pool)
 	weightClassUsecase := weightclassusecase.New(weightClassRepository)
 	weightClassHandler := weightclasshandler.New(weightClassUsecase)
@@ -40,6 +46,7 @@ func newDependency(appConfig config.Config, pool *pgxpool.Pool) dependency {
 			appConfig.R2.PublicURL,
 		),
 		handlers: route.Handlers{
+			Exercise:    exerciseHandler,
 			WeightClass: weightClassHandler,
 		},
 	}

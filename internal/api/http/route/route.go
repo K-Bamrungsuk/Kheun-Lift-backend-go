@@ -1,11 +1,11 @@
 package route
 
 import (
+	exercisehandler "kheun-Lift-backend-go/internal/api/http/handler/exercise"
 	"kheun-Lift-backend-go/internal/api/http/handler/healthcheck"
 	weightclasshandler "kheun-Lift-backend-go/internal/api/http/handler/weightclass"
 	appmiddleware "kheun-Lift-backend-go/internal/api/http/middleware"
 	authhandler "kheun-Lift-backend-go/internal/auth/handler"
-	exerciseshandler "kheun-Lift-backend-go/internal/exercises/handler"
 	leaderboardshandler "kheun-Lift-backend-go/internal/leaderboards/handler"
 	liftshandler "kheun-Lift-backend-go/internal/lifts/handler"
 	userhandler "kheun-Lift-backend-go/internal/user/handler"
@@ -17,6 +17,7 @@ import (
 
 // Handlers holds the handlers already moved to the layered structure.
 type Handlers struct {
+	Exercise    *exercisehandler.Handler
 	WeightClass *weightclasshandler.Handler
 }
 
@@ -41,8 +42,8 @@ func Setup(
 	router.POST("/auth/login", authRateLimit, authhandler.NewLoginHandler(pool, cookie))
 
 	// Public reference data: Next caches it without a cookie.
-	router.GET("/exercises", exerciseshandler.NewExerciseHandler(pool))
-	router.GET("/exercises/:id", exerciseshandler.NewGetExerciseByIDHandler(pool))
+	router.GET("/exercises", handlers.Exercise.List)
+	router.GET("/exercises/:id", handlers.Exercise.GetByID)
 
 	// Routes requiring a session
 	protected := router.Group("")
