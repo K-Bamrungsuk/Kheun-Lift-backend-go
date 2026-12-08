@@ -1,0 +1,12 @@
+package repository
+
+import (
+	"context"
+
+	"kheun-Lift-backend-go/internal/domain/entity"
+)
+
+type ExerciseRepository interface {
+	List(ctx context.Context) ([]entity.Exercise, error)
+	GetByID(ctx context.Context, id int32) (entity.Exercise, error)
+}
