@@ -71,7 +71,7 @@ per commit, in order. The user commits.
 - Next calls this API directly, cross-origin, at `NEXT_PUBLIC_API_URL`.
   Prod: Next on `app.<domain>`, Go on `api.<domain>` (same site).
 - Exactly one origin is allowed, `APP_ORIGIN` (e.g. `http://localhost:3002`):
-  CORS middleware (`internal/middleware/cors.go`, with credentials) plus
+  CORS middleware (`internal/api/http/middleware/cors.go`, with credentials) plus
   `AddTrustedOrigin` for writes. Any other origin still gets 403 on
   POST/PATCH/DELETE. Locally set `COOKIE_SECURE=false`.
 - Cross-subdomain cookies on prod need the cookie `Domain` (Phase 1, not done yet).
