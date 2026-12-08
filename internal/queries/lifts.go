@@ -2,7 +2,7 @@ package queries
 
 const liftColumns = `
 	SELECT l."id", l."userId", l."exerciseId", l."weightClassId",
-	       l."weight", l."reps", l."caption", l."videoUrl", l."status",
+	       l."weight", l."reps", l."bodyWeight", l."caption", l."videoUrl", l."status",
 	       l."createdAt", l."updatedAt", u."username", u."profileImage", e."name", w."name", w."gender"
 `
 
@@ -52,9 +52,9 @@ const InsertLift = `
 	WITH inserted AS (
 		INSERT INTO "LiftRecord" (
 			"userId", "exerciseId", "weightClassId", "weight", "reps",
-			"caption", "videoUrl", "status", "updatedAt"
+			"caption", "videoUrl", "bodyWeight", "status", "updatedAt"
 		)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, 'pending', CURRENT_TIMESTAMP)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'pending', CURRENT_TIMESTAMP)
 		RETURNING *
 	)
 ` + liftColumns + `FROM inserted l` + liftJoins

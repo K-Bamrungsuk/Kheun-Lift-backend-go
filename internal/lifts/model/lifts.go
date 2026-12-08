@@ -17,6 +17,7 @@ type LiftRecord struct {
 	WeightClassID int       `json:"weightClassId"`
 	Weight        float64   `json:"weight"`
 	Reps          int       `json:"reps"`
+	BodyWeight    *float64  `json:"bodyWeight"`
 	Caption       *string   `json:"caption"`
 	VideoURL      *string   `json:"videoUrl"`
 	Status        string    `json:"status"`

@@ -56,7 +56,7 @@ func Create(ctx context.Context, pool *pgxpool.Pool, userID int, input model.Cre
 		return model.LiftRecord{}, err
 	}
 
-	record, err := repository.Insert(ctx, tx, userID, weightClassID, input)
+	record, err := repository.Insert(ctx, tx, userID, weightClassID, *bodyWeight, input)
 	if err != nil {
 		return model.LiftRecord{}, err
 	}

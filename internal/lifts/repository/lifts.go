@@ -14,7 +14,7 @@ func scanLift(row pgx.Row) (model.LiftRecord, error) {
 	var record model.LiftRecord
 	err := row.Scan(
 		&record.ID, &record.UserID, &record.ExerciseID, &record.WeightClassID,
-		&record.Weight, &record.Reps, &record.Caption, &record.VideoURL,
+		&record.Weight, &record.Reps, &record.BodyWeight, &record.Caption, &record.VideoURL,
 		&record.Status, &record.CreatedAt, &record.UpdatedAt,
 		&record.User.Username, &record.User.ProfileImage, &record.Exercise.Name,
 		&record.WeightClass.Name, &record.WeightClass.Gender,
@@ -95,8 +95,8 @@ func FindWeightClassID(ctx context.Context, tx pgx.Tx, gender string, bodyWeight
 	return id, err
 }
 
-func Insert(ctx context.Context, tx pgx.Tx, userID, weightClassID int, input model.CreateInput) (model.LiftRecord, error) {
+func Insert(ctx context.Context, tx pgx.Tx, userID, weightClassID int, bodyWeight float64, input model.CreateInput) (model.LiftRecord, error) {
 	return scanLift(tx.QueryRow(ctx, queries.InsertLift,
-		userID, input.ExerciseID, weightClassID, input.Weight, input.Reps, input.Caption, input.VideoURL,
+		userID, input.ExerciseID, weightClassID, input.Weight, input.Reps, input.Caption, input.VideoURL, bodyWeight,
 	))
 }
