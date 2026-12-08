@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 
-	"kheun-Lift-backend-go/internal/leaderboards/model"
 	"kheun-Lift-backend-go/internal/leaderboards/repository"
 
 	"github.com/jackc/pgx/v5"
@@ -40,24 +39,4 @@ func ValidateFilters(ctx context.Context, pool *pgxpool.Pool, exerciseID int32, 
 		return ErrWeightClassGender
 	}
 	return nil
-}
-
-func Random(ctx context.Context, pool *pgxpool.Pool) ([]model.RandomLeaderboard, error) {
-	pairs, err := repository.RandomPairs(ctx, pool)
-	if err != nil {
-		return nil, err
-	}
-
-	results := make([]model.RandomLeaderboard, 0, len(pairs))
-	for _, r := range pairs {
-		r.Leaderboards, err = repository.List(ctx, pool, r.ExerciseID, &r.WeightClassID, nil)
-		if err != nil {
-			return nil, err
-		}
-		r.Leaderboards = r.Leaderboards[:min(5, len(r.Leaderboards))]
-		if len(r.Leaderboards) > 0 {
-			results = append(results, r)
-		}
-	}
-	return results, nil
 }

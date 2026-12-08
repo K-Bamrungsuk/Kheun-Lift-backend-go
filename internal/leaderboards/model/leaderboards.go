@@ -49,9 +49,3 @@ type Standing struct {
 	Top    *LeaderboardEntry `json:"top"`
 	Median *LeaderboardEntry `json:"median"`
 }
-
-type RandomLeaderboard struct {
-	ExerciseID    int32              `json:"exerciseId"`
-	WeightClassID int32              `json:"weightClassId"`
-	Leaderboards  []LeaderboardEntry `json:"leaderboards"`
-}

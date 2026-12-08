@@ -39,15 +39,3 @@ func Standings(ctx context.Context, pool *pgxpool.Pool, exerciseID *int32, weigh
 	}
 	return pgx.CollectRows(rows, pgx.RowTo[model.Standing])
 }
-
-func RandomPairs(ctx context.Context, pool *pgxpool.Pool) ([]model.RandomLeaderboard, error) {
-	rows, err := pool.Query(ctx, queries.RandomLeaderboardPairs)
-	if err != nil {
-		return nil, err
-	}
-	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (model.RandomLeaderboard, error) {
-		var r model.RandomLeaderboard
-		err := row.Scan(&r.ExerciseID, &r.WeightClassID)
-		return r, err
-	})
-}

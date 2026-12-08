@@ -83,13 +83,3 @@ const LeaderboardStandings = rankedLeaderboard + `
 	GROUP BY e."id", e."name", m."rank", m.entry
 	ORDER BY e."id"
 `
-
-const RandomLeaderboardPairs = `
-	SELECT DISTINCT ON (pairs."exerciseId") pairs."exerciseId", pairs."weightClassId"
-	FROM (
-		SELECT DISTINCT "exerciseId", "weightClassId"
-		FROM "LiftRecord"
-		WHERE "status" = 'verified'
-	) AS pairs
-	ORDER BY pairs."exerciseId", random()
-`

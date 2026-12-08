@@ -74,7 +74,6 @@ func Setup(router *gin.Engine, pool *pgxpool.Pool) {
 	protected.GET("/leaderboards/exercises/:exerciseId", leaderboardshandler.NewListHandler(pool))
 	protected.GET("/leaderboards/exercises/:exerciseId/weight-classes/:weightClassId", leaderboardshandler.NewListHandler(pool))
 	protected.GET("/leaderboards/me", leaderboardshandler.NewMeHandler(pool))
-	protected.GET("/leaderboards/random", leaderboardshandler.NewRandomHandler(pool))
 
 	// Lift records
 	protected.POST("/lifts", liftshandler.NewCreateHandler(pool))

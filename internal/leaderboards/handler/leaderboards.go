@@ -118,21 +118,3 @@ func NewMeHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 		c.JSON(http.StatusOK, gin.H{"message": "Get standings successfully", "data": standings})
 	}
 }
-
-func NewRandomHandler(pool *pgxpool.Pool) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
-		defer cancel()
-		result, err := service.Random(ctx, pool)
-		if err != nil {
-			respondError(c, err)
-			return
-		}
-
-		message := "No leaderboard available"
-		if len(result) > 0 {
-			message = "Get random leaderboard successfully"
-		}
-		c.JSON(http.StatusOK, gin.H{"message": message, "data": result})
-	}
-}
