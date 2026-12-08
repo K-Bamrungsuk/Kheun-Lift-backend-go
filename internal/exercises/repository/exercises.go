@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"kheun-Lift-backend-go/internal/exercises/model"
-	"kheun-Lift-backend-go/internal/queries"
+	"kheun-Lift-backend-go/internal/infra/db/queries"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )

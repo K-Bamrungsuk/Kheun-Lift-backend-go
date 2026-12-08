@@ -4,7 +4,7 @@ import (
 	"context"
 
 	authmodel "kheun-Lift-backend-go/internal/auth/model"
-	"kheun-Lift-backend-go/internal/queries"
+	"kheun-Lift-backend-go/internal/infra/db/queries"
 	"kheun-Lift-backend-go/internal/user/model"
 
 	"github.com/jackc/pgx/v5"

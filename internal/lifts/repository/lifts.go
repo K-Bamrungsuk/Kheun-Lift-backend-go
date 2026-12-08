@@ -3,8 +3,8 @@ package repository
 import (
 	"context"
 
+	"kheun-Lift-backend-go/internal/infra/db/queries"
 	"kheun-Lift-backend-go/internal/lifts/model"
-	"kheun-Lift-backend-go/internal/queries"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"

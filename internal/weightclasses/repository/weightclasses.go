@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"kheun-Lift-backend-go/internal/queries"
+	"kheun-Lift-backend-go/internal/infra/db/queries"
 	"kheun-Lift-backend-go/internal/weightclasses/model"
 
 	"github.com/jackc/pgx/v5"
