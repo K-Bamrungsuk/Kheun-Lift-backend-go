@@ -2,7 +2,6 @@ package repository
 
 import (
 	"context"
-	"encoding/json"
 
 	"kheun-Lift-backend-go/internal/leaderboards/model"
 	"kheun-Lift-backend-go/internal/queries"
@@ -24,21 +23,21 @@ func WeightClassGender(ctx context.Context, pool *pgxpool.Pool, weightClassID in
 	return gender, err
 }
 
-func List(ctx context.Context, pool *pgxpool.Pool, exerciseID int32, weightClassID *int32, gender *string) ([]json.RawMessage, error) {
+func List(ctx context.Context, pool *pgxpool.Pool, exerciseID int32, weightClassID *int32, gender *string) ([]model.LeaderboardEntry, error) {
 	rows, err := pool.Query(ctx, queries.ListLeaderboard, exerciseID, weightClassID, gender)
 	if err != nil {
 		return nil, err
 	}
-	return pgx.CollectRows(rows, pgx.RowTo[json.RawMessage])
+	return pgx.CollectRows(rows, pgx.RowTo[model.LeaderboardEntry])
 }
 
 // Standings returns one row per exercise (all exercises when exerciseID is nil) with the user's place on that board.
-func Standings(ctx context.Context, pool *pgxpool.Pool, exerciseID *int32, weightClassID *int32, gender *string, userID int) ([]json.RawMessage, error) {
+func Standings(ctx context.Context, pool *pgxpool.Pool, exerciseID *int32, weightClassID *int32, gender *string, userID int) ([]model.Standing, error) {
 	rows, err := pool.Query(ctx, queries.LeaderboardStandings, exerciseID, weightClassID, gender, userID)
 	if err != nil {
 		return nil, err
 	}
-	return pgx.CollectRows(rows, pgx.RowTo[json.RawMessage])
+	return pgx.CollectRows(rows, pgx.RowTo[model.Standing])
 }
 
 func RandomPairs(ctx context.Context, pool *pgxpool.Pool) ([]model.RandomLeaderboard, error) {

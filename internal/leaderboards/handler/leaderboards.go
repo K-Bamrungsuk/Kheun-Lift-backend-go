@@ -2,13 +2,13 @@ package handler
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log"
 	"net/http"
 	"net/url"
 	"time"
 
+	"kheun-Lift-backend-go/internal/leaderboards/model"
 	"kheun-Lift-backend-go/internal/leaderboards/repository"
 	"kheun-Lift-backend-go/internal/leaderboards/service"
 	"kheun-Lift-backend-go/internal/middleware"
@@ -106,7 +106,7 @@ func NewMeHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 			return
 		}
 		if weightClass == nil {
-			c.JSON(http.StatusOK, gin.H{"message": "No weight class for this profile", "data": []json.RawMessage{}})
+			c.JSON(http.StatusOK, gin.H{"message": "No weight class for this profile", "data": []model.Standing{}})
 			return
 		}
 		classID := int32(weightClass.ID)
