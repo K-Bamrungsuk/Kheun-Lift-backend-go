@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"kheun-Lift-backend-go/internal/leaderboards/repository"
+	"kheun-Lift-backend-go/internal/leaderboards/service"
 	"kheun-Lift-backend-go/internal/middleware"
 
 	"github.com/gin-gonic/gin"
@@ -17,9 +18,9 @@ import (
 
 func respondError(c *gin.Context, err error) {
 	switch {
-	case errors.Is(err, repository.ErrExerciseNotFound),
-		errors.Is(err, repository.ErrWeightClassNotFound),
-		errors.Is(err, repository.ErrWeightClassGender):
+	case errors.Is(err, service.ErrExerciseNotFound),
+		errors.Is(err, service.ErrWeightClassNotFound),
+		errors.Is(err, service.ErrWeightClassGender):
 		c.JSON(http.StatusNotFound, gin.H{"message": err.Error()})
 	default:
 		log.Printf("Leaderboard request failed: %v", err)
@@ -58,7 +59,7 @@ func NewListHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 
 		ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 		defer cancel()
-		if err := repository.ValidateFilters(ctx, pool, exerciseID, weightClassID, gender); err != nil {
+		if err := service.ValidateFilters(ctx, pool, exerciseID, weightClassID, gender); err != nil {
 			respondError(c, err)
 			return
 		}
@@ -79,7 +80,7 @@ func NewRandomHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 		defer cancel()
-		result, err := repository.Random(ctx, pool)
+		result, err := service.Random(ctx, pool)
 		if err != nil {
 			respondError(c, err)
 			return
