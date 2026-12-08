@@ -1,15 +1,12 @@
-package routes
+package route
 
 import (
-	"log"
-	"net/http"
-	"os"
-
+	"kheun-Lift-backend-go/internal/api/http/handler/healthcheck"
+	appmiddleware "kheun-Lift-backend-go/internal/api/http/middleware"
 	authhandler "kheun-Lift-backend-go/internal/auth/handler"
 	exerciseshandler "kheun-Lift-backend-go/internal/exercises/handler"
 	leaderboardshandler "kheun-Lift-backend-go/internal/leaderboards/handler"
 	liftshandler "kheun-Lift-backend-go/internal/lifts/handler"
-	appmiddleware "kheun-Lift-backend-go/internal/middleware"
 	userhandler "kheun-Lift-backend-go/internal/user/handler"
 	userrepository "kheun-Lift-backend-go/internal/user/repository"
 	weightclasseshandler "kheun-Lift-backend-go/internal/weightclasses/handler"
@@ -18,35 +15,19 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func Setup(router *gin.Engine, pool *pgxpool.Pool) {
-	// Env is read once here; handlers receive values.
-	appOrigin := os.Getenv("APP_ORIGIN")
-	if appOrigin == "" {
-		log.Fatal("APP_ORIGIN is required, e.g. http://localhost:3002")
-	}
-	if os.Getenv("R2_BUCKET") == "" {
-		log.Println("R2_BUCKET is not set: profile image upload and delete will fail")
-	}
-	cookie := appmiddleware.SessionCookie{
-		Secure: os.Getenv("COOKIE_SECURE") != "false",
-		Domain: os.Getenv("COOKIE_DOMAIN"),
-	}
-	profileImages := userrepository.NewProfileImageStore(
-		os.Getenv("R2_ACCOUNT_ID"),
-		os.Getenv("R2_ACCESS_KEY_ID"),
-		os.Getenv("R2_SECRET_ACCESS_KEY"),
-		os.Getenv("R2_BUCKET"),
-		os.Getenv("R2_PUBLIC_URL"),
-	)
-
+func Setup(
+	router *gin.Engine,
+	pool *pgxpool.Pool,
+	appOrigin string,
+	cookie appmiddleware.SessionCookie,
+	profileImages *userrepository.ProfileImageStore,
+) {
 	// CORS must be registered before any route so preflight (OPTIONS) requests are answered.
 	router.Use(appmiddleware.CORS(appOrigin))
 	// Every route, public login/register included: only the Next app may send writes from a browser.
 	router.Use(appmiddleware.CrossOrigin(appOrigin))
 
-	router.GET("/health", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{"status": "ok"})
-	})
+	router.GET("/health", healthcheck.Handle)
 
 	// Public authentication
 	authRateLimit := appmiddleware.RateLimit()

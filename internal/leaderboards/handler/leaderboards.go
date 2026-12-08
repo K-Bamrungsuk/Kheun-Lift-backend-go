@@ -8,10 +8,10 @@ import (
 	"net/url"
 	"time"
 
+	"kheun-Lift-backend-go/internal/api/http/middleware"
 	"kheun-Lift-backend-go/internal/leaderboards/model"
 	"kheun-Lift-backend-go/internal/leaderboards/repository"
 	"kheun-Lift-backend-go/internal/leaderboards/service"
-	"kheun-Lift-backend-go/internal/middleware"
 	weightclassrepository "kheun-Lift-backend-go/internal/weightclasses/repository"
 
 	"github.com/gin-gonic/gin"

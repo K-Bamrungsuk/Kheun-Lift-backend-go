@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"time"
 
+	"kheun-Lift-backend-go/internal/api/http/middleware"
 	"kheun-Lift-backend-go/internal/exercises/repository"
-	"kheun-Lift-backend-go/internal/middleware"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"

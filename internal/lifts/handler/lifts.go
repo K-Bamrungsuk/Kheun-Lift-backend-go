@@ -9,10 +9,10 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"kheun-Lift-backend-go/internal/api/http/middleware"
 	"kheun-Lift-backend-go/internal/lifts/model"
 	"kheun-Lift-backend-go/internal/lifts/repository"
 	"kheun-Lift-backend-go/internal/lifts/service"
-	"kheun-Lift-backend-go/internal/middleware"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"

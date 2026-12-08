@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"time"
 
+	"kheun-Lift-backend-go/internal/api/http/middleware"
 	authmodel "kheun-Lift-backend-go/internal/auth/model"
-	"kheun-Lift-backend-go/internal/middleware"
 	"kheun-Lift-backend-go/internal/user/repository"
 	weightclassmodel "kheun-Lift-backend-go/internal/weightclasses/model"
 	weightclassrepository "kheun-Lift-backend-go/internal/weightclasses/repository"
