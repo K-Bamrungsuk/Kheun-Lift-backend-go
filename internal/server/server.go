@@ -35,8 +35,8 @@ func Run(appConfig config.Config) error {
 	// Railway's edge sets X-Real-IP; empty locally, so ClientIP stays the socket address.
 	router.TrustedPlatform = appConfig.TrustedPlatformHeader
 
-	dep := newDependency(appConfig)
-	route.Setup(router, pool, appConfig.AppOrigin, dep.sessionCookie, dep.profileImageStore)
+	appDependency := newDependency(appConfig, pool)
+	route.Setup(router, pool, appConfig.AppOrigin, appDependency.sessionCookie, appDependency.profileImageStore, appDependency.handlers)
 
 	server := &http.Server{
 		Addr:              ":" + appConfig.Port,
