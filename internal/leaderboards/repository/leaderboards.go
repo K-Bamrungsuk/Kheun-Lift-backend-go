@@ -32,6 +32,15 @@ func List(ctx context.Context, pool *pgxpool.Pool, exerciseID int32, weightClass
 	return pgx.CollectRows(rows, pgx.RowTo[json.RawMessage])
 }
 
+// Standings returns one row per exercise (all exercises when exerciseID is nil) with the user's place on that board.
+func Standings(ctx context.Context, pool *pgxpool.Pool, exerciseID *int32, weightClassID *int32, gender *string, userID int) ([]json.RawMessage, error) {
+	rows, err := pool.Query(ctx, queries.LeaderboardStandings, exerciseID, weightClassID, gender, userID)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[json.RawMessage])
+}
+
 func RandomPairs(ctx context.Context, pool *pgxpool.Pool) ([]model.RandomLeaderboard, error) {
 	rows, err := pool.Query(ctx, queries.RandomLeaderboardPairs)
 	if err != nil {

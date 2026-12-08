@@ -81,6 +81,10 @@ per commit, in order. The user commits.
   Other differences: `/leaderboards/*` require a session, and the
   `/leaderboards/exercises/...` lists return the top 100 only; `/exercises`
   stays public so Next can cache it without a cookie.
+  The `/leaderboards/exercises/...` response also carries `myStanding` (total,
+  me, above, below, top, median for the logged-in user, not capped by the top
+  100). `GET /leaderboards/me` returns that object per exercise for the user's
+  current class (`data: []` when the profile has no class).
 - Mock users and lifts live in `seeds/` and run only via `make seed` (local
   dev). `make migrate` never loads them.
 - No endpoint exists yet to verify or reject lifts.
