@@ -3,11 +3,11 @@ package route
 import (
 	exercisehandler "kheun-Lift-backend-go/internal/api/http/handler/exercise"
 	"kheun-Lift-backend-go/internal/api/http/handler/healthcheck"
+	lifthandler "kheun-Lift-backend-go/internal/api/http/handler/lift"
 	weightclasshandler "kheun-Lift-backend-go/internal/api/http/handler/weightclass"
 	appmiddleware "kheun-Lift-backend-go/internal/api/http/middleware"
 	authhandler "kheun-Lift-backend-go/internal/auth/handler"
 	leaderboardshandler "kheun-Lift-backend-go/internal/leaderboards/handler"
-	liftshandler "kheun-Lift-backend-go/internal/lifts/handler"
 	userhandler "kheun-Lift-backend-go/internal/user/handler"
 	userrepository "kheun-Lift-backend-go/internal/user/repository"
 
@@ -18,6 +18,7 @@ import (
 // Handlers holds the handlers already moved to the layered structure.
 type Handlers struct {
 	Exercise    *exercisehandler.Handler
+	Lift        *lifthandler.Handler
 	WeightClass *weightclasshandler.Handler
 }
 
@@ -64,12 +65,12 @@ func Setup(
 	protected.GET("/leaderboards/me", leaderboardshandler.NewMeHandler(pool))
 
 	// Lift records
-	protected.POST("/lifts", liftshandler.NewCreateHandler(pool))
-	protected.GET("/lifts/me", liftshandler.NewListMineHandler(pool))
-	protected.GET("/lifts/users/:id", liftshandler.NewListByUserHandler(pool))
-	protected.GET("/lifts/:id", liftshandler.NewGetLiftByIDHandler(pool))
-	protected.PATCH("/lifts/:id", liftshandler.NewUpdateHandler(pool))
-	protected.DELETE("/lifts/:id", liftshandler.NewDeleteHandler(pool))
+	protected.POST("/lifts", handlers.Lift.Create)
+	protected.GET("/lifts/me", handlers.Lift.ListMine)
+	protected.GET("/lifts/users/:id", handlers.Lift.ListByUser)
+	protected.GET("/lifts/:id", handlers.Lift.GetByID)
+	protected.PATCH("/lifts/:id", handlers.Lift.Update)
+	protected.DELETE("/lifts/:id", handlers.Lift.Delete)
 
 	// Session
 	protected.POST("/auth/logout", authhandler.NewLogoutHandler(pool, cookie))
