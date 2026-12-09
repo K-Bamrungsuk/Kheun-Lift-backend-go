@@ -67,3 +67,12 @@ func (store *Repository) FindIDByProfile(ctx context.Context, gender string, bod
 	}
 	return id, err
 }
+
+func (store *Repository) FindGenderByID(ctx context.Context, id int32) (string, error) {
+	var gender string
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.LeaderboardWeightClassGender, id).Scan(&gender)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", errs.ErrWeightClassNotFound
+	}
+	return gender, err
+}

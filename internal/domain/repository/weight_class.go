@@ -9,4 +9,5 @@ import (
 type WeightClassRepository interface {
 	List(ctx context.Context, gender string) ([]entity.WeightClass, error)
 	FindIDByProfile(ctx context.Context, gender string, bodyWeight float64) (int, error)
+	FindGenderByID(ctx context.Context, id int32) (string, error)
 }
