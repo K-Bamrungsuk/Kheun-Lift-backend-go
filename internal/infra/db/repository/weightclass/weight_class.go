@@ -2,11 +2,15 @@ package weightclass
 
 import (
 	"context"
+	"errors"
 
 	"kheun-Lift-backend-go/internal/domain/entity"
+	"kheun-Lift-backend-go/internal/domain/errs"
 	"kheun-Lift-backend-go/internal/domain/repository"
+	"kheun-Lift-backend-go/internal/infra/db"
 	"kheun-Lift-backend-go/internal/infra/db/queries"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -22,7 +26,7 @@ func New(pool *pgxpool.Pool) *Repository {
 
 // The receiver is named store because "repository" would shadow the imported domain package.
 func (store *Repository) List(ctx context.Context, gender string) ([]entity.WeightClass, error) {
-	rows, err := store.pool.Query(ctx, queries.ListWeightClasses, gender)
+	rows, err := db.Executor(ctx, store.pool).Query(ctx, queries.ListWeightClasses, gender)
 	if err != nil {
 		return nil, err
 	}
@@ -53,4 +57,13 @@ func (store *Repository) List(ctx context.Context, gender string) ([]entity.Weig
 	}
 
 	return weightClasses, nil
+}
+
+func (store *Repository) FindIDByProfile(ctx context.Context, gender string, bodyWeight float64) (int, error) {
+	var id int
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.FindLiftWeightClass, gender, bodyWeight).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, errs.ErrWeightClassNotFound
+	}
+	return id, err
 }

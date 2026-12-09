@@ -7,6 +7,7 @@ import (
 	"kheun-Lift-backend-go/internal/domain/entity"
 	"kheun-Lift-backend-go/internal/domain/errs"
 	"kheun-Lift-backend-go/internal/domain/repository"
+	"kheun-Lift-backend-go/internal/infra/db"
 	"kheun-Lift-backend-go/internal/infra/db/queries"
 
 	"github.com/jackc/pgx/v5"
@@ -25,7 +26,7 @@ func New(pool *pgxpool.Pool) *Repository {
 
 // The receiver is named store because "repository" would shadow the imported domain package.
 func (store *Repository) List(ctx context.Context) ([]entity.Exercise, error) {
-	rows, err := store.pool.Query(ctx, queries.ListExercises)
+	rows, err := db.Executor(ctx, store.pool).Query(ctx, queries.ListExercises)
 	if err != nil {
 		return nil, err
 	}
@@ -57,7 +58,7 @@ func (store *Repository) List(ctx context.Context) ([]entity.Exercise, error) {
 func (store *Repository) GetByID(ctx context.Context, id int32) (entity.Exercise, error) {
 	var exercise entity.Exercise
 
-	err := store.pool.QueryRow(ctx, queries.GetExerciseByID, id).Scan(
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.GetExerciseByID, id).Scan(
 		&exercise.ID,
 		&exercise.Name,
 		&exercise.Description,
@@ -67,4 +68,10 @@ func (store *Repository) GetByID(ctx context.Context, id int32) (entity.Exercise
 	}
 
 	return exercise, err
+}
+
+func (store *Repository) Exists(ctx context.Context, id int32) (bool, error) {
+	var exists bool
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.LiftExerciseExists, id).Scan(&exists)
+	return exists, err
 }
