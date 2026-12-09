@@ -3,6 +3,7 @@ package server
 import (
 	"log"
 
+	authhandler "kheun-Lift-backend-go/internal/api/http/handler/auth"
 	exercisehandler "kheun-Lift-backend-go/internal/api/http/handler/exercise"
 	leaderboardhandler "kheun-Lift-backend-go/internal/api/http/handler/leaderboard"
 	lifthandler "kheun-Lift-backend-go/internal/api/http/handler/lift"
@@ -14,8 +15,10 @@ import (
 	exerciserepository "kheun-Lift-backend-go/internal/infra/db/repository/exercise"
 	leaderboardrepository "kheun-Lift-backend-go/internal/infra/db/repository/leaderboard"
 	liftrepository "kheun-Lift-backend-go/internal/infra/db/repository/lift"
+	sessionrepository "kheun-Lift-backend-go/internal/infra/db/repository/session"
 	userrepository "kheun-Lift-backend-go/internal/infra/db/repository/user"
 	weightclassrepository "kheun-Lift-backend-go/internal/infra/db/repository/weightclass"
+	authusecase "kheun-Lift-backend-go/internal/usecase/auth"
 	exerciseusecase "kheun-Lift-backend-go/internal/usecase/exercise"
 	leaderboardusecase "kheun-Lift-backend-go/internal/usecase/leaderboard"
 	liftusecase "kheun-Lift-backend-go/internal/usecase/lift"
@@ -28,6 +31,7 @@ import (
 type dependency struct {
 	sessionCookie     middleware.SessionCookie
 	profileImageStore *legacyuserrepository.ProfileImageStore
+	sessionFinder     middleware.SessionFinder
 	handlers          route.Handlers
 }
 
@@ -49,11 +53,16 @@ func newDependency(appConfig config.Config, pool *pgxpool.Pool) dependency {
 	leaderboardRepository := leaderboardrepository.New(pool)
 	leaderboardUsecase := leaderboardusecase.New(leaderboardRepository, exerciseRepository, weightClassRepository)
 	leaderboardHandler := leaderboardhandler.New(leaderboardUsecase)
+	sessionRepository := sessionrepository.New(pool)
+	authUsecase := authusecase.New(userRepository, sessionRepository)
+	sessionCookie := middleware.SessionCookie{
+		Secure: appConfig.CookieSecure,
+		Domain: appConfig.CookieDomain,
+	}
+	authHandler := authhandler.New(authUsecase, sessionCookie)
 	return dependency{
-		sessionCookie: middleware.SessionCookie{
-			Secure: appConfig.CookieSecure,
-			Domain: appConfig.CookieDomain,
-		},
+		sessionCookie: sessionCookie,
+		sessionFinder: authUsecase,
 		profileImageStore: legacyuserrepository.NewProfileImageStore(
 			appConfig.R2.AccountID,
 			appConfig.R2.AccessKeyID,
@@ -62,6 +71,7 @@ func newDependency(appConfig config.Config, pool *pgxpool.Pool) dependency {
 			appConfig.R2.PublicURL,
 		),
 		handlers: route.Handlers{
+			Auth:        authHandler,
 			Exercise:    exerciseHandler,
 			Leaderboard: leaderboardHandler,
 			Lift:        liftHandler,

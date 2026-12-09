@@ -1,13 +1,13 @@
 package route
 
 import (
+	authhandler "kheun-Lift-backend-go/internal/api/http/handler/auth"
 	exercisehandler "kheun-Lift-backend-go/internal/api/http/handler/exercise"
 	"kheun-Lift-backend-go/internal/api/http/handler/healthcheck"
 	leaderboardhandler "kheun-Lift-backend-go/internal/api/http/handler/leaderboard"
 	lifthandler "kheun-Lift-backend-go/internal/api/http/handler/lift"
 	weightclasshandler "kheun-Lift-backend-go/internal/api/http/handler/weightclass"
 	appmiddleware "kheun-Lift-backend-go/internal/api/http/middleware"
-	authhandler "kheun-Lift-backend-go/internal/auth/handler"
 	userhandler "kheun-Lift-backend-go/internal/user/handler"
 	userrepository "kheun-Lift-backend-go/internal/user/repository"
 
@@ -17,6 +17,7 @@ import (
 
 // Handlers holds the handlers already moved to the layered structure.
 type Handlers struct {
+	Auth        *authhandler.Handler
 	Exercise    *exercisehandler.Handler
 	Leaderboard *leaderboardhandler.Handler
 	Lift        *lifthandler.Handler
@@ -27,6 +28,7 @@ func Setup(
 	router *gin.Engine,
 	pool *pgxpool.Pool,
 	appOrigin string,
+	sessionFinder appmiddleware.SessionFinder,
 	cookie appmiddleware.SessionCookie,
 	profileImages *userrepository.ProfileImageStore,
 	handlers Handlers,
@@ -40,8 +42,8 @@ func Setup(
 
 	// Public authentication
 	authRateLimit := appmiddleware.RateLimit()
-	router.POST("/auth/register", authRateLimit, authhandler.NewRegisterHandler(pool))
-	router.POST("/auth/login", authRateLimit, authhandler.NewLoginHandler(pool, cookie))
+	router.POST("/auth/register", authRateLimit, handlers.Auth.Register)
+	router.POST("/auth/login", authRateLimit, handlers.Auth.Login)
 
 	// Public reference data: Next caches it without a cookie.
 	router.GET("/exercises", handlers.Exercise.List)
@@ -49,7 +51,7 @@ func Setup(
 
 	// Routes requiring a session
 	protected := router.Group("")
-	protected.Use(appmiddleware.RequireSession(pool))
+	protected.Use(appmiddleware.RequireSession(sessionFinder))
 
 	// Profile and weight classes
 	protected.GET("/users/me", userhandler.NewGetMeHandler(pool))
@@ -74,5 +76,5 @@ func Setup(
 	protected.DELETE("/lifts/:id", handlers.Lift.Delete)
 
 	// Session
-	protected.POST("/auth/logout", authhandler.NewLogoutHandler(pool, cookie))
+	protected.POST("/auth/logout", handlers.Auth.Logout)
 }

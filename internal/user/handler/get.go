@@ -81,7 +81,7 @@ func NewGetMeHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 			"data": struct {
 				authmodel.User
 				WeightClass *weightclassmodel.WeightClass `json:"weightClass"`
-			}{User: session.User, WeightClass: weightClass},
+			}{User: authmodel.User(session.User), WeightClass: weightClass},
 		})
 	}
 }

@@ -5,16 +5,19 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"time"
 
-	"kheun-Lift-backend-go/internal/auth/model"
-	"kheun-Lift-backend-go/internal/auth/service"
+	"kheun-Lift-backend-go/internal/domain/entity"
+	"kheun-Lift-backend-go/internal/domain/errs"
 
 	"github.com/gin-gonic/gin"
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func RequireSession(pool *pgxpool.Pool) gin.HandlerFunc {
+type SessionFinder interface {
+	FindSession(ctx context.Context, token string) (entity.Session, error)
+}
+
+func RequireSession(sessionFinder SessionFinder) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		c.Header("Cache-Control", "no-store")
 
@@ -28,10 +31,12 @@ func RequireSession(pool *pgxpool.Pool) gin.HandlerFunc {
 			return
 		}
 
-		session, err := service.FindSession(
-			c.Request.Context(), pool, cookie.Value,
-		)
-		if errors.Is(err, pgx.ErrNoRows) {
+		// 10s like Login: a sleeping Neon compute plus a new connection can take over 5s.
+		ctx, cancel := context.WithTimeout(c.Request.Context(), 10*time.Second)
+
+		session, err := sessionFinder.FindSession(ctx, cookie.Value)
+		cancel()
+		if errors.Is(err, errs.ErrSessionNotFound) {
 			fail(
 				http.StatusUnauthorized,
 				"Session is invalid or expired. Please login.",
@@ -52,11 +57,11 @@ func RequireSession(pool *pgxpool.Pool) gin.HandlerFunc {
 
 type sessionContextKey struct{}
 
-func WithSession(ctx context.Context, session model.Session) context.Context {
+func WithSession(ctx context.Context, session entity.Session) context.Context {
 	return context.WithValue(ctx, sessionContextKey{}, session)
 }
 
-func SessionFromContext(ctx context.Context) (model.Session, bool) {
-	session, ok := ctx.Value(sessionContextKey{}).(model.Session)
+func SessionFromContext(ctx context.Context) (entity.Session, bool) {
+	session, ok := ctx.Value(sessionContextKey{}).(entity.Session)
 	return session, ok
 }
