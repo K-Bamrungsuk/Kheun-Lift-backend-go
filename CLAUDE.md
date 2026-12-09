@@ -74,7 +74,8 @@ per commit, in order. The user commits.
   CORS middleware (`internal/api/http/middleware/cors.go`, with credentials) plus
   `AddTrustedOrigin` for writes. Any other origin still gets 403 on
   POST/PATCH/DELETE. Locally set `COOKIE_SECURE=false`.
-- Cross-subdomain cookies on prod need the cookie `Domain` (Phase 1, not done yet).
+- Cross-subdomain cookies on prod need `COOKIE_DOMAIN=.<domain>`. The code
+  supports it, but it is not yet tested on a real domain.
 - Endpoints match the old Express API: `/auth`, `/users`, `/exercises`,
   `/lifts`, `/leaderboards`, `/weight-classes`. One difference: the
   `/leaderboards/exercises/...` list returns `{message, data}`, not a bare array.
@@ -88,3 +89,23 @@ per commit, in order. The user commits.
 - Mock users and lifts live in `seeds/` and run only via `make seed` (local
   dev). `make migrate` never loads them.
 - No endpoint exists yet to verify or reject lifts.
+
+## Code layout
+
+Layer-first Clean Architecture. Imports go api → usecase → domain ← infra;
+only `internal/server` knows every layer. PLAN.md "กติกาโค้ด Go" has the full
+rules and the order for adding a feature.
+
+| Path | Holds |
+|---|---|
+| `internal/domain/{entity,errs,repository,gateway}` | Entities (no json tags), sentinel errors, interfaces. Standard library only |
+| `internal/usecase/<domain>` | Business logic and transactions. No gin, pgx or infra |
+| `internal/infra/db` | Pool, `Transactor`, `db.Executor`, unique-violation helpers, SQL in `queries/`, repositories in `repository/<domain>` |
+| `internal/infra/r2` | Profile image store (Cloudflare R2) |
+| `internal/api/http/{handler,middleware,route}` | Gin handlers with `dto.go`, middleware, routes |
+| `internal/server` | Starts the app; `dependency.go` wires repository → usecase → handler |
+
+- Repositories map `pgx.ErrNoRows` and 23505 to `domain/errs`; handlers never import pgx.
+- Leaderboard entities keep json tags because the SQL builds the JSON.
+- After changing an interface in `internal/domain/repository`, run `mockery`
+  (config in `.mockery.yaml`, output in `internal/domain/repository/mocks`).
