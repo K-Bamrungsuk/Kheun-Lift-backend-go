@@ -4,6 +4,7 @@ import (
 	"log"
 
 	exercisehandler "kheun-Lift-backend-go/internal/api/http/handler/exercise"
+	leaderboardhandler "kheun-Lift-backend-go/internal/api/http/handler/leaderboard"
 	lifthandler "kheun-Lift-backend-go/internal/api/http/handler/lift"
 	weightclasshandler "kheun-Lift-backend-go/internal/api/http/handler/weightclass"
 	"kheun-Lift-backend-go/internal/api/http/middleware"
@@ -11,10 +12,12 @@ import (
 	"kheun-Lift-backend-go/internal/config"
 	"kheun-Lift-backend-go/internal/infra/db"
 	exerciserepository "kheun-Lift-backend-go/internal/infra/db/repository/exercise"
+	leaderboardrepository "kheun-Lift-backend-go/internal/infra/db/repository/leaderboard"
 	liftrepository "kheun-Lift-backend-go/internal/infra/db/repository/lift"
 	userrepository "kheun-Lift-backend-go/internal/infra/db/repository/user"
 	weightclassrepository "kheun-Lift-backend-go/internal/infra/db/repository/weightclass"
 	exerciseusecase "kheun-Lift-backend-go/internal/usecase/exercise"
+	leaderboardusecase "kheun-Lift-backend-go/internal/usecase/leaderboard"
 	liftusecase "kheun-Lift-backend-go/internal/usecase/lift"
 	weightclassusecase "kheun-Lift-backend-go/internal/usecase/weightclass"
 	legacyuserrepository "kheun-Lift-backend-go/internal/user/repository"
@@ -43,6 +46,9 @@ func newDependency(appConfig config.Config, pool *pgxpool.Pool) dependency {
 	liftRepository := liftrepository.New(pool)
 	liftUsecase := liftusecase.New(transactor, liftRepository, userRepository, exerciseRepository, weightClassRepository)
 	liftHandler := lifthandler.New(liftUsecase)
+	leaderboardRepository := leaderboardrepository.New(pool)
+	leaderboardUsecase := leaderboardusecase.New(leaderboardRepository, exerciseRepository, weightClassRepository)
+	leaderboardHandler := leaderboardhandler.New(leaderboardUsecase)
 	return dependency{
 		sessionCookie: middleware.SessionCookie{
 			Secure: appConfig.CookieSecure,
@@ -57,6 +63,7 @@ func newDependency(appConfig config.Config, pool *pgxpool.Pool) dependency {
 		),
 		handlers: route.Handlers{
 			Exercise:    exerciseHandler,
+			Leaderboard: leaderboardHandler,
 			Lift:        liftHandler,
 			WeightClass: weightClassHandler,
 		},
