@@ -36,7 +36,7 @@ func Run(appConfig config.Config) error {
 	router.TrustedPlatform = appConfig.TrustedPlatformHeader
 
 	appDependency := newDependency(appConfig, pool)
-	route.Setup(router, pool, appConfig.AppOrigin, appDependency.sessionFinder, appDependency.sessionCookie, appDependency.profileImageStore, appDependency.handlers)
+	route.Setup(router, appConfig.AppOrigin, appDependency.sessionFinder, appDependency.handlers)
 
 	server := &http.Server{
 		Addr:              ":" + appConfig.Port,

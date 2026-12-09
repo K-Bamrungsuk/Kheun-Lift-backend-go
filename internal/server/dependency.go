@@ -7,6 +7,7 @@ import (
 	exercisehandler "kheun-Lift-backend-go/internal/api/http/handler/exercise"
 	leaderboardhandler "kheun-Lift-backend-go/internal/api/http/handler/leaderboard"
 	lifthandler "kheun-Lift-backend-go/internal/api/http/handler/lift"
+	userhandler "kheun-Lift-backend-go/internal/api/http/handler/user"
 	weightclasshandler "kheun-Lift-backend-go/internal/api/http/handler/weightclass"
 	"kheun-Lift-backend-go/internal/api/http/middleware"
 	"kheun-Lift-backend-go/internal/api/http/route"
@@ -18,21 +19,20 @@ import (
 	sessionrepository "kheun-Lift-backend-go/internal/infra/db/repository/session"
 	userrepository "kheun-Lift-backend-go/internal/infra/db/repository/user"
 	weightclassrepository "kheun-Lift-backend-go/internal/infra/db/repository/weightclass"
+	"kheun-Lift-backend-go/internal/infra/r2"
 	authusecase "kheun-Lift-backend-go/internal/usecase/auth"
 	exerciseusecase "kheun-Lift-backend-go/internal/usecase/exercise"
 	leaderboardusecase "kheun-Lift-backend-go/internal/usecase/leaderboard"
 	liftusecase "kheun-Lift-backend-go/internal/usecase/lift"
+	userusecase "kheun-Lift-backend-go/internal/usecase/user"
 	weightclassusecase "kheun-Lift-backend-go/internal/usecase/weightclass"
-	legacyuserrepository "kheun-Lift-backend-go/internal/user/repository"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type dependency struct {
-	sessionCookie     middleware.SessionCookie
-	profileImageStore *legacyuserrepository.ProfileImageStore
-	sessionFinder     middleware.SessionFinder
-	handlers          route.Handlers
+	sessionFinder middleware.SessionFinder
+	handlers      route.Handlers
 }
 
 func newDependency(appConfig config.Config, pool *pgxpool.Pool) dependency {
@@ -60,21 +60,23 @@ func newDependency(appConfig config.Config, pool *pgxpool.Pool) dependency {
 		Domain: appConfig.CookieDomain,
 	}
 	authHandler := authhandler.New(authUsecase, sessionCookie)
+	profileImageStore := r2.NewProfileImageStore(
+		appConfig.R2.AccountID,
+		appConfig.R2.AccessKeyID,
+		appConfig.R2.SecretAccessKey,
+		appConfig.R2.Bucket,
+		appConfig.R2.PublicURL,
+	)
+	userUsecase := userusecase.New(userRepository, weightClassRepository, profileImageStore)
+	userHandler := userhandler.New(userUsecase, sessionCookie)
 	return dependency{
-		sessionCookie: sessionCookie,
 		sessionFinder: authUsecase,
-		profileImageStore: legacyuserrepository.NewProfileImageStore(
-			appConfig.R2.AccountID,
-			appConfig.R2.AccessKeyID,
-			appConfig.R2.SecretAccessKey,
-			appConfig.R2.Bucket,
-			appConfig.R2.PublicURL,
-		),
 		handlers: route.Handlers{
 			Auth:        authHandler,
 			Exercise:    exerciseHandler,
 			Leaderboard: leaderboardHandler,
 			Lift:        liftHandler,
+			User:        userHandler,
 			WeightClass: weightClassHandler,
 		},
 	}

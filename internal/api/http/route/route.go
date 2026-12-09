@@ -6,31 +6,27 @@ import (
 	"kheun-Lift-backend-go/internal/api/http/handler/healthcheck"
 	leaderboardhandler "kheun-Lift-backend-go/internal/api/http/handler/leaderboard"
 	lifthandler "kheun-Lift-backend-go/internal/api/http/handler/lift"
+	userhandler "kheun-Lift-backend-go/internal/api/http/handler/user"
 	weightclasshandler "kheun-Lift-backend-go/internal/api/http/handler/weightclass"
 	appmiddleware "kheun-Lift-backend-go/internal/api/http/middleware"
-	userhandler "kheun-Lift-backend-go/internal/user/handler"
-	userrepository "kheun-Lift-backend-go/internal/user/repository"
 
 	"github.com/gin-gonic/gin"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// Handlers holds the handlers already moved to the layered structure.
+// Handlers holds every handler, built in server/dependency.go.
 type Handlers struct {
 	Auth        *authhandler.Handler
 	Exercise    *exercisehandler.Handler
 	Leaderboard *leaderboardhandler.Handler
 	Lift        *lifthandler.Handler
+	User        *userhandler.Handler
 	WeightClass *weightclasshandler.Handler
 }
 
 func Setup(
 	router *gin.Engine,
-	pool *pgxpool.Pool,
 	appOrigin string,
 	sessionFinder appmiddleware.SessionFinder,
-	cookie appmiddleware.SessionCookie,
-	profileImages *userrepository.ProfileImageStore,
 	handlers Handlers,
 ) {
 	// CORS must be registered before any route so preflight (OPTIONS) requests are answered.
@@ -54,13 +50,13 @@ func Setup(
 	protected.Use(appmiddleware.RequireSession(sessionFinder))
 
 	// Profile and weight classes
-	protected.GET("/users/me", userhandler.NewGetMeHandler(pool))
-	protected.GET("/users/:id", userhandler.NewGetUserByIDHandler(pool))
+	protected.GET("/users/me", handlers.User.GetMe)
+	protected.GET("/users/:id", handlers.User.GetByID)
 	protected.GET("/weight-classes", handlers.WeightClass.List)
-	protected.PATCH("/users/me", userhandler.NewPatchMeHandler(pool))
-	protected.POST("/users/me/profile-image", userhandler.NewUploadProfileImageHandler(pool, profileImages))
-	protected.DELETE("/users/me/profile-image", userhandler.NewDeleteProfileImageHandler(pool, profileImages))
-	protected.DELETE("/users/me", userhandler.NewDeleteMeHandler(pool, cookie, profileImages))
+	protected.PATCH("/users/me", handlers.User.Update)
+	protected.POST("/users/me/profile-image", handlers.User.UploadProfileImage)
+	protected.DELETE("/users/me/profile-image", handlers.User.DeleteProfileImage)
+	protected.DELETE("/users/me", handlers.User.DeleteMe)
 
 	// Leaderboards
 	protected.GET("/leaderboards/exercises/:exerciseId", handlers.Leaderboard.List)
