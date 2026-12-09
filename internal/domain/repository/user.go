@@ -10,4 +10,8 @@ type UserRepository interface {
 	LockProfile(ctx context.Context, userID int) (bodyWeight *float64, gender *string, err error)
 	CreateUser(ctx context.Context, username, email, passwordHash string) (entity.User, error)
 	FindLoginUser(ctx context.Context, email string) (user entity.LoginUser, passwordHash string, err error)
+	GetByID(ctx context.Context, id int32) (entity.PublicUser, error)
+	Update(ctx context.Context, userID int, update entity.UserUpdate) (entity.User, error)
+	ClearProfileImage(ctx context.Context, userID int) error
+	Delete(ctx context.Context, userID int) error
 }

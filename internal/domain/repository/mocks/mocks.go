@@ -1336,6 +1336,63 @@ func (_m *MockUserRepository) EXPECT() *MockUserRepository_Expecter {
 	return &MockUserRepository_Expecter{mock: &_m.Mock}
 }
 
+// ClearProfileImage provides a mock function for the type MockUserRepository
+func (_mock *MockUserRepository) ClearProfileImage(ctx context.Context, userID int) error {
+	ret := _mock.Called(ctx, userID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ClearProfileImage")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int) error); ok {
+		r0 = returnFunc(ctx, userID)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockUserRepository_ClearProfileImage_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ClearProfileImage'
+type MockUserRepository_ClearProfileImage_Call struct {
+	*mock.Call
+}
+
+// ClearProfileImage is a helper method to define mock.On call
+//   - ctx context.Context
+//   - userID int
+func (_e *MockUserRepository_Expecter) ClearProfileImage(ctx any, userID any) *MockUserRepository_ClearProfileImage_Call {
+	return &MockUserRepository_ClearProfileImage_Call{Call: _e.mock.On("ClearProfileImage", ctx, userID)}
+}
+
+func (_c *MockUserRepository_ClearProfileImage_Call) Run(run func(ctx context.Context, userID int)) *MockUserRepository_ClearProfileImage_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int
+		if args[1] != nil {
+			arg1 = args[1].(int)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockUserRepository_ClearProfileImage_Call) Return(err error) *MockUserRepository_ClearProfileImage_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockUserRepository_ClearProfileImage_Call) RunAndReturn(run func(ctx context.Context, userID int) error) *MockUserRepository_ClearProfileImage_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // CreateUser provides a mock function for the type MockUserRepository
 func (_mock *MockUserRepository) CreateUser(ctx context.Context, username string, email string, passwordHash string) (entity.User, error) {
 	ret := _mock.Called(ctx, username, email, passwordHash)
@@ -1414,6 +1471,63 @@ func (_c *MockUserRepository_CreateUser_Call) RunAndReturn(run func(ctx context.
 	return _c
 }
 
+// Delete provides a mock function for the type MockUserRepository
+func (_mock *MockUserRepository) Delete(ctx context.Context, userID int) error {
+	ret := _mock.Called(ctx, userID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for Delete")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int) error); ok {
+		r0 = returnFunc(ctx, userID)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockUserRepository_Delete_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Delete'
+type MockUserRepository_Delete_Call struct {
+	*mock.Call
+}
+
+// Delete is a helper method to define mock.On call
+//   - ctx context.Context
+//   - userID int
+func (_e *MockUserRepository_Expecter) Delete(ctx any, userID any) *MockUserRepository_Delete_Call {
+	return &MockUserRepository_Delete_Call{Call: _e.mock.On("Delete", ctx, userID)}
+}
+
+func (_c *MockUserRepository_Delete_Call) Run(run func(ctx context.Context, userID int)) *MockUserRepository_Delete_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int
+		if args[1] != nil {
+			arg1 = args[1].(int)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockUserRepository_Delete_Call) Return(err error) *MockUserRepository_Delete_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockUserRepository_Delete_Call) RunAndReturn(run func(ctx context.Context, userID int) error) *MockUserRepository_Delete_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // FindLoginUser provides a mock function for the type MockUserRepository
 func (_mock *MockUserRepository) FindLoginUser(ctx context.Context, email string) (entity.LoginUser, string, error) {
 	ret := _mock.Called(ctx, email)
@@ -1482,6 +1596,72 @@ func (_c *MockUserRepository_FindLoginUser_Call) Return(user entity.LoginUser, p
 }
 
 func (_c *MockUserRepository_FindLoginUser_Call) RunAndReturn(run func(ctx context.Context, email string) (entity.LoginUser, string, error)) *MockUserRepository_FindLoginUser_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// GetByID provides a mock function for the type MockUserRepository
+func (_mock *MockUserRepository) GetByID(ctx context.Context, id int32) (entity.PublicUser, error) {
+	ret := _mock.Called(ctx, id)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetByID")
+	}
+
+	var r0 entity.PublicUser
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int32) (entity.PublicUser, error)); ok {
+		return returnFunc(ctx, id)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int32) entity.PublicUser); ok {
+		r0 = returnFunc(ctx, id)
+	} else {
+		r0 = ret.Get(0).(entity.PublicUser)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, int32) error); ok {
+		r1 = returnFunc(ctx, id)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockUserRepository_GetByID_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetByID'
+type MockUserRepository_GetByID_Call struct {
+	*mock.Call
+}
+
+// GetByID is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id int32
+func (_e *MockUserRepository_Expecter) GetByID(ctx any, id any) *MockUserRepository_GetByID_Call {
+	return &MockUserRepository_GetByID_Call{Call: _e.mock.On("GetByID", ctx, id)}
+}
+
+func (_c *MockUserRepository_GetByID_Call) Run(run func(ctx context.Context, id int32)) *MockUserRepository_GetByID_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int32
+		if args[1] != nil {
+			arg1 = args[1].(int32)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockUserRepository_GetByID_Call) Return(publicUser entity.PublicUser, err error) *MockUserRepository_GetByID_Call {
+	_c.Call.Return(publicUser, err)
+	return _c
+}
+
+func (_c *MockUserRepository_GetByID_Call) RunAndReturn(run func(ctx context.Context, id int32) (entity.PublicUser, error)) *MockUserRepository_GetByID_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -1562,6 +1742,78 @@ func (_c *MockUserRepository_LockProfile_Call) RunAndReturn(run func(ctx context
 	return _c
 }
 
+// Update provides a mock function for the type MockUserRepository
+func (_mock *MockUserRepository) Update(ctx context.Context, userID int, update entity.UserUpdate) (entity.User, error) {
+	ret := _mock.Called(ctx, userID, update)
+
+	if len(ret) == 0 {
+		panic("no return value specified for Update")
+	}
+
+	var r0 entity.User
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int, entity.UserUpdate) (entity.User, error)); ok {
+		return returnFunc(ctx, userID, update)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int, entity.UserUpdate) entity.User); ok {
+		r0 = returnFunc(ctx, userID, update)
+	} else {
+		r0 = ret.Get(0).(entity.User)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, int, entity.UserUpdate) error); ok {
+		r1 = returnFunc(ctx, userID, update)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockUserRepository_Update_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Update'
+type MockUserRepository_Update_Call struct {
+	*mock.Call
+}
+
+// Update is a helper method to define mock.On call
+//   - ctx context.Context
+//   - userID int
+//   - update entity.UserUpdate
+func (_e *MockUserRepository_Expecter) Update(ctx any, userID any, update any) *MockUserRepository_Update_Call {
+	return &MockUserRepository_Update_Call{Call: _e.mock.On("Update", ctx, userID, update)}
+}
+
+func (_c *MockUserRepository_Update_Call) Run(run func(ctx context.Context, userID int, update entity.UserUpdate)) *MockUserRepository_Update_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int
+		if args[1] != nil {
+			arg1 = args[1].(int)
+		}
+		var arg2 entity.UserUpdate
+		if args[2] != nil {
+			arg2 = args[2].(entity.UserUpdate)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockUserRepository_Update_Call) Return(user entity.User, err error) *MockUserRepository_Update_Call {
+	_c.Call.Return(user, err)
+	return _c
+}
+
+func (_c *MockUserRepository_Update_Call) RunAndReturn(run func(ctx context.Context, userID int, update entity.UserUpdate) (entity.User, error)) *MockUserRepository_Update_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // NewMockWeightClassRepository creates a new instance of MockWeightClassRepository. It also registers a testing interface on the mock and a cleanup function to assert the mocks expectations.
 // The first argument is typically a *testing.T value.
 func NewMockWeightClassRepository(t interface {
@@ -1596,6 +1848,78 @@ type MockWeightClassRepository_Expecter struct {
 
 func (_m *MockWeightClassRepository) EXPECT() *MockWeightClassRepository_Expecter {
 	return &MockWeightClassRepository_Expecter{mock: &_m.Mock}
+}
+
+// FindByProfile provides a mock function for the type MockWeightClassRepository
+func (_mock *MockWeightClassRepository) FindByProfile(ctx context.Context, gender string, bodyWeight float64) (entity.WeightClass, error) {
+	ret := _mock.Called(ctx, gender, bodyWeight)
+
+	if len(ret) == 0 {
+		panic("no return value specified for FindByProfile")
+	}
+
+	var r0 entity.WeightClass
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, float64) (entity.WeightClass, error)); ok {
+		return returnFunc(ctx, gender, bodyWeight)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, float64) entity.WeightClass); ok {
+		r0 = returnFunc(ctx, gender, bodyWeight)
+	} else {
+		r0 = ret.Get(0).(entity.WeightClass)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, float64) error); ok {
+		r1 = returnFunc(ctx, gender, bodyWeight)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockWeightClassRepository_FindByProfile_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'FindByProfile'
+type MockWeightClassRepository_FindByProfile_Call struct {
+	*mock.Call
+}
+
+// FindByProfile is a helper method to define mock.On call
+//   - ctx context.Context
+//   - gender string
+//   - bodyWeight float64
+func (_e *MockWeightClassRepository_Expecter) FindByProfile(ctx any, gender any, bodyWeight any) *MockWeightClassRepository_FindByProfile_Call {
+	return &MockWeightClassRepository_FindByProfile_Call{Call: _e.mock.On("FindByProfile", ctx, gender, bodyWeight)}
+}
+
+func (_c *MockWeightClassRepository_FindByProfile_Call) Run(run func(ctx context.Context, gender string, bodyWeight float64)) *MockWeightClassRepository_FindByProfile_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 float64
+		if args[2] != nil {
+			arg2 = args[2].(float64)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockWeightClassRepository_FindByProfile_Call) Return(weightClass entity.WeightClass, err error) *MockWeightClassRepository_FindByProfile_Call {
+	_c.Call.Return(weightClass, err)
+	return _c
+}
+
+func (_c *MockWeightClassRepository_FindByProfile_Call) RunAndReturn(run func(ctx context.Context, gender string, bodyWeight float64) (entity.WeightClass, error)) *MockWeightClassRepository_FindByProfile_Call {
+	_c.Call.Return(run)
+	return _c
 }
 
 // FindGenderByID provides a mock function for the type MockWeightClassRepository

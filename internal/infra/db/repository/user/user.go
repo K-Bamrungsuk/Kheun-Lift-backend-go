@@ -70,3 +70,69 @@ func (store *Repository) FindLoginUser(ctx context.Context, email string) (entit
 	}
 	return user, passwordHash, err
 }
+
+func (store *Repository) GetByID(ctx context.Context, id int32) (entity.PublicUser, error) {
+	var user entity.PublicUser
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.GetUserByID, id).Scan(
+		&user.ID,
+		&user.Username,
+		&user.ProfileImage,
+		&user.Gender,
+		&user.BodyWeight,
+		&user.Height,
+	)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return entity.PublicUser{}, errs.ErrUserNotFound
+	}
+	return user, err
+}
+
+func (store *Repository) Update(ctx context.Context, userID int, update entity.UserUpdate) (entity.User, error) {
+	var user entity.User
+	err := db.Executor(ctx, store.pool).QueryRow(
+		ctx, queries.UpdateUser, userID,
+		update.Username, update.BodyWeight, update.Height,
+		update.Gender, update.DateOfBirth, update.ProfileImage,
+		update.ClearHeight, update.ClearDateOfBirth,
+	).Scan(
+		&user.ID,
+		&user.Username,
+		&user.Email,
+		&user.ProfileImage,
+		&user.BodyWeight,
+		&user.Height,
+		&user.Gender,
+		&user.DateOfBirth,
+		&user.CreatedAt,
+		&user.UpdatedAt,
+	)
+	if db.IsUniqueViolationOn(err, "User_username_key") {
+		return entity.User{}, errs.ErrUsernameTaken
+	}
+	if errors.Is(err, pgx.ErrNoRows) {
+		return entity.User{}, errs.ErrUserNotFound
+	}
+	return user, err
+}
+
+func (store *Repository) ClearProfileImage(ctx context.Context, userID int) error {
+	result, err := db.Executor(ctx, store.pool).Exec(ctx, queries.ClearProfileImage, userID)
+	if err != nil {
+		return err
+	}
+	if result.RowsAffected() == 0 {
+		return errs.ErrUserNotFound
+	}
+	return nil
+}
+
+func (store *Repository) Delete(ctx context.Context, userID int) error {
+	result, err := db.Executor(ctx, store.pool).Exec(ctx, queries.DeleteUser, userID)
+	if err != nil {
+		return err
+	}
+	if result.RowsAffected() == 0 {
+		return errs.ErrUserNotFound
+	}
+	return nil
+}

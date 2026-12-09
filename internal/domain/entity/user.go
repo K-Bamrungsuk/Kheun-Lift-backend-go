@@ -25,3 +25,25 @@ type Session struct {
 	User      User
 	TokenHash [32]byte
 }
+
+type PublicUser struct {
+	ID           int
+	Username     string
+	ProfileImage *string
+	Gender       *string
+	BodyWeight   *float64
+	Height       *float64
+}
+
+type UserUpdate struct {
+	Username     *string
+	ProfileImage *string
+	BodyWeight   *float64
+	Height       *float64
+	Gender       *string
+	DateOfBirth  *time.Time
+
+	// A nil pointer means "keep the old value", so clearing needs its own flag.
+	ClearHeight      bool
+	ClearDateOfBirth bool
+}
