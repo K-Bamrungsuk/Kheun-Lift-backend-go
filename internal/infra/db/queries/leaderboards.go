@@ -1,9 +1,5 @@
 package queries
 
-const LeaderboardWeightClassGender = `
-	SELECT "gender" FROM "WeightClass" WHERE "id" = $1
-`
-
 // Shared by ListLeaderboard and LeaderboardStandings. Params: $1 exerciseId (NULL = all), $2 weightClassId, $3 gender.
 // shortcut: timestamps are stored as UTC; normalize legacy rows before supporting other database time zones.
 const rankedLeaderboard = `

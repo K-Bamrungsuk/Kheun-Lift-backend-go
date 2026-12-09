@@ -11,3 +11,5 @@ const GetExerciseByID = `
 	FROM "Exercise"
 	WHERE "id" = $1
 `
+
+const ExerciseExists = `SELECT EXISTS (SELECT 1 FROM "Exercise" WHERE "id" = $1)`

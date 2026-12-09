@@ -27,13 +27,6 @@ const GetLiftByID = liftColumns + `FROM "LiftRecord" l` + liftJoins + `
 	  AND (l."status" = 'verified' OR l."userId" = $2)
 `
 
-const LockLiftUser = `
-	SELECT "bodyWeight", "gender"
-	FROM "User"
-	WHERE "id" = $1
-	FOR UPDATE
-`
-
 const LiftExists = `
 	SELECT EXISTS (
 		SELECT 1 FROM "LiftRecord"
@@ -42,11 +35,6 @@ const LiftExists = `
 		  AND "status" <> 'rejected'
 	)
 `
-
-const LiftExerciseExists = `SELECT EXISTS (SELECT 1 FROM "Exercise" WHERE "id" = $1)`
-
-// Reuses the profile lookup so a lift and the profile always land in the same class.
-const FindLiftWeightClass = `SELECT "id" FROM (` + FindUserWeightClass + `) w`
 
 const InsertLift = `
 	WITH inserted AS (

@@ -29,7 +29,7 @@ func (store *Repository) LockProfile(ctx context.Context, userID int) (*float64,
 	var bodyWeight *float64
 	var gender *string
 	// shortcut: serialize Go creates per user; add a unique constraint before allowing other writers.
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.LockLiftUser, userID).Scan(&bodyWeight, &gender)
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.LockUserProfile, userID).Scan(&bodyWeight, &gender)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil, errs.ErrUserNotFound
 	}

@@ -61,7 +61,7 @@ func (store *Repository) List(ctx context.Context, gender string) ([]entity.Weig
 
 func (store *Repository) FindIDByProfile(ctx context.Context, gender string, bodyWeight float64) (int, error) {
 	var id int
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.FindLiftWeightClass, gender, bodyWeight).Scan(&id)
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.FindWeightClassIDByProfile, gender, bodyWeight).Scan(&id)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return 0, errs.ErrWeightClassNotFound
 	}
@@ -70,7 +70,7 @@ func (store *Repository) FindIDByProfile(ctx context.Context, gender string, bod
 
 func (store *Repository) FindGenderByID(ctx context.Context, id int32) (string, error) {
 	var gender string
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.LeaderboardWeightClassGender, id).Scan(&gender)
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.FindWeightClassGender, id).Scan(&gender)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return "", errs.ErrWeightClassNotFound
 	}

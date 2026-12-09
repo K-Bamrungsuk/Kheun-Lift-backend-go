@@ -6,6 +6,13 @@ const GetUserByID = `
 	WHERE "id" = $1
 `
 
+const LockUserProfile = `
+	SELECT "bodyWeight", "gender"
+	FROM "User"
+	WHERE "id" = $1
+	FOR UPDATE
+`
+
 const DeleteUser = `DELETE FROM "User" WHERE "id" = $1`
 
 const ClearProfileImage = `

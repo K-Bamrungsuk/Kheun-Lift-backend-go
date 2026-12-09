@@ -10,6 +10,13 @@ const FindUserWeightClass = `
 	LIMIT 1
 `
 
+// Reuses the profile lookup so a lift and the profile always land in the same class.
+const FindWeightClassIDByProfile = `SELECT "id" FROM (` + FindUserWeightClass + `) w`
+
+const FindWeightClassGender = `
+	SELECT "gender" FROM "WeightClass" WHERE "id" = $1
+`
+
 const ListWeightClasses = `
 	SELECT "id", "gender", "name", "minWeight", "maxWeight",
 	       "createdAt", "updatedAt"

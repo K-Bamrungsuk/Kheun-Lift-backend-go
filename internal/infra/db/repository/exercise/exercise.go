@@ -72,6 +72,6 @@ func (store *Repository) GetByID(ctx context.Context, id int32) (entity.Exercise
 
 func (store *Repository) Exists(ctx context.Context, id int32) (bool, error) {
 	var exists bool
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.LiftExerciseExists, id).Scan(&exists)
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.ExerciseExists, id).Scan(&exists)
 	return exists, err
 }
