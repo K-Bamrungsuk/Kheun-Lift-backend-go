@@ -6,7 +6,7 @@ const rankedLeaderboard = `
 	WITH best_lifts AS (
 		SELECT DISTINCT ON (l."exerciseId", l."userId")
 		       l."id", l."userId", l."exerciseId", l."weightClassId",
-		       l."weight", l."reps", l."caption", l."videoUrl", l."status",
+		       l."weight", l."reps", l."bodyWeight", l."caption", l."videoUrl", l."status",
 		       l."createdAt", l."updatedAt",
 		       jsonb_build_object(
 		           'id', u."id", 'username', u."username",
@@ -29,7 +29,7 @@ const rankedLeaderboard = `
 		       jsonb_build_object(
 		           'id', l."id", 'userId', l."userId",
 		           'exerciseId', l."exerciseId", 'weightClassId', l."weightClassId",
-		           'weight', l."weight", 'reps', l."reps",
+		           'weight', l."weight", 'reps', l."reps", 'bodyWeight', l."bodyWeight",
 		           'caption', l."caption", 'videoUrl', l."videoUrl", 'status', l."status",
 		           'createdAt', to_char(l."createdAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
 		           'updatedAt', to_char(l."updatedAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
