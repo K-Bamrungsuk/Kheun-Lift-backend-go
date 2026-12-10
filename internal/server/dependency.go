@@ -39,27 +39,40 @@ func newDependency(appConfig config.Config, pool *pgxpool.Pool) dependency {
 	if appConfig.R2.Bucket == "" {
 		log.Println("R2_BUCKET is not set: profile image upload and delete will fail")
 	}
-	exerciseRepository := exerciserepository.New(pool)
-	exerciseUsecase := exerciseusecase.New(exerciseRepository)
-	exerciseHandler := exercisehandler.New(exerciseUsecase)
-	weightClassRepository := weightclassrepository.New(pool)
-	weightClassUsecase := weightclassusecase.New(weightClassRepository)
-	weightClassHandler := weightclasshandler.New(weightClassUsecase)
+	// Shared: used by more than one feature
 	transactor := db.NewTransactor(pool)
 	userRepository := userrepository.New(pool)
-	liftRepository := liftrepository.New(pool)
-	liftUsecase := liftusecase.New(transactor, liftRepository, userRepository, exerciseRepository, weightClassRepository)
-	liftHandler := lifthandler.New(liftUsecase)
-	leaderboardRepository := leaderboardrepository.New(pool)
-	leaderboardUsecase := leaderboardusecase.New(leaderboardRepository, exerciseRepository, weightClassRepository)
-	leaderboardHandler := leaderboardhandler.New(leaderboardUsecase)
-	sessionRepository := sessionrepository.New(pool)
-	authUsecase := authusecase.New(userRepository, sessionRepository)
+	exerciseRepository := exerciserepository.New(pool)
+	weightClassRepository := weightclassrepository.New(pool)
 	sessionCookie := middleware.SessionCookie{
 		Secure: appConfig.CookieSecure,
 		Domain: appConfig.CookieDomain,
 	}
+
+	// Exercise
+	exerciseUsecase := exerciseusecase.New(exerciseRepository)
+	exerciseHandler := exercisehandler.New(exerciseUsecase)
+
+	// Weight class
+	weightClassUsecase := weightclassusecase.New(weightClassRepository)
+	weightClassHandler := weightclasshandler.New(weightClassUsecase)
+
+	// Lift
+	liftRepository := liftrepository.New(pool)
+	liftUsecase := liftusecase.New(transactor, liftRepository, userRepository, exerciseRepository, weightClassRepository)
+	liftHandler := lifthandler.New(liftUsecase)
+
+	// Leaderboard
+	leaderboardRepository := leaderboardrepository.New(pool)
+	leaderboardUsecase := leaderboardusecase.New(leaderboardRepository, exerciseRepository, weightClassRepository)
+	leaderboardHandler := leaderboardhandler.New(leaderboardUsecase)
+
+	// Auth
+	sessionRepository := sessionrepository.New(pool)
+	authUsecase := authusecase.New(userRepository, sessionRepository)
 	authHandler := authhandler.New(authUsecase, sessionCookie)
+
+	// User
 	profileImageStore := r2.NewProfileImageStore(
 		appConfig.R2.AccountID,
 		appConfig.R2.AccessKeyID,
