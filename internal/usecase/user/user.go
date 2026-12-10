@@ -58,8 +58,8 @@ func (usecase *Usecase) UploadProfileImage(ctx context.Context, userID int, cont
 		return entity.User{}, &errs.ProfileImageStorageError{Err: err}
 	}
 
-	// Started after the upload so a slow R2 call does not use up the database budget.
-	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	// Detached from the 15s upload budget so a slow R2 call cannot shorten the database's 5s, and the URL is saved even if the client leaves.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
 
 	return usecase.userRepository.Update(ctx, userID, entity.UserUpdate{ProfileImage: &url})
