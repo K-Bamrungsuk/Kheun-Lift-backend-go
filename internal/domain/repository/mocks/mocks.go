@@ -628,22 +628,22 @@ func (_c *MockLiftRepository_Exists_Call) RunAndReturn(run func(ctx context.Cont
 }
 
 // GetByID provides a mock function for the type MockLiftRepository
-func (_mock *MockLiftRepository) GetByID(ctx context.Context, id int32, viewerID int) (entity.LiftRecord, error) {
+func (_mock *MockLiftRepository) GetByID(ctx context.Context, id int32, viewerID int) (entity.Lift, error) {
 	ret := _mock.Called(ctx, id, viewerID)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetByID")
 	}
 
-	var r0 entity.LiftRecord
+	var r0 entity.Lift
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int32, int) (entity.LiftRecord, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int32, int) (entity.Lift, error)); ok {
 		return returnFunc(ctx, id, viewerID)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int32, int) entity.LiftRecord); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int32, int) entity.Lift); ok {
 		r0 = returnFunc(ctx, id, viewerID)
 	} else {
-		r0 = ret.Get(0).(entity.LiftRecord)
+		r0 = ret.Get(0).(entity.Lift)
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, int32, int) error); ok {
 		r1 = returnFunc(ctx, id, viewerID)
@@ -689,36 +689,36 @@ func (_c *MockLiftRepository_GetByID_Call) Run(run func(ctx context.Context, id 
 	return _c
 }
 
-func (_c *MockLiftRepository_GetByID_Call) Return(liftRecord entity.LiftRecord, err error) *MockLiftRepository_GetByID_Call {
-	_c.Call.Return(liftRecord, err)
+func (_c *MockLiftRepository_GetByID_Call) Return(lift entity.Lift, err error) *MockLiftRepository_GetByID_Call {
+	_c.Call.Return(lift, err)
 	return _c
 }
 
-func (_c *MockLiftRepository_GetByID_Call) RunAndReturn(run func(ctx context.Context, id int32, viewerID int) (entity.LiftRecord, error)) *MockLiftRepository_GetByID_Call {
+func (_c *MockLiftRepository_GetByID_Call) RunAndReturn(run func(ctx context.Context, id int32, viewerID int) (entity.Lift, error)) *MockLiftRepository_GetByID_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // Insert provides a mock function for the type MockLiftRepository
-func (_mock *MockLiftRepository) Insert(ctx context.Context, record entity.LiftRecord) (entity.LiftRecord, error) {
-	ret := _mock.Called(ctx, record)
+func (_mock *MockLiftRepository) Insert(ctx context.Context, lift entity.Lift) (entity.Lift, error) {
+	ret := _mock.Called(ctx, lift)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Insert")
 	}
 
-	var r0 entity.LiftRecord
+	var r0 entity.Lift
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.LiftRecord) (entity.LiftRecord, error)); ok {
-		return returnFunc(ctx, record)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.Lift) (entity.Lift, error)); ok {
+		return returnFunc(ctx, lift)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.LiftRecord) entity.LiftRecord); ok {
-		r0 = returnFunc(ctx, record)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.Lift) entity.Lift); ok {
+		r0 = returnFunc(ctx, lift)
 	} else {
-		r0 = ret.Get(0).(entity.LiftRecord)
+		r0 = ret.Get(0).(entity.Lift)
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, entity.LiftRecord) error); ok {
-		r1 = returnFunc(ctx, record)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, entity.Lift) error); ok {
+		r1 = returnFunc(ctx, lift)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -732,20 +732,20 @@ type MockLiftRepository_Insert_Call struct {
 
 // Insert is a helper method to define mock.On call
 //   - ctx context.Context
-//   - record entity.LiftRecord
-func (_e *MockLiftRepository_Expecter) Insert(ctx any, record any) *MockLiftRepository_Insert_Call {
-	return &MockLiftRepository_Insert_Call{Call: _e.mock.On("Insert", ctx, record)}
+//   - lift entity.Lift
+func (_e *MockLiftRepository_Expecter) Insert(ctx any, lift any) *MockLiftRepository_Insert_Call {
+	return &MockLiftRepository_Insert_Call{Call: _e.mock.On("Insert", ctx, lift)}
 }
 
-func (_c *MockLiftRepository_Insert_Call) Run(run func(ctx context.Context, record entity.LiftRecord)) *MockLiftRepository_Insert_Call {
+func (_c *MockLiftRepository_Insert_Call) Run(run func(ctx context.Context, lift entity.Lift)) *MockLiftRepository_Insert_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
 			arg0 = args[0].(context.Context)
 		}
-		var arg1 entity.LiftRecord
+		var arg1 entity.Lift
 		if args[1] != nil {
-			arg1 = args[1].(entity.LiftRecord)
+			arg1 = args[1].(entity.Lift)
 		}
 		run(
 			arg0,
@@ -755,34 +755,34 @@ func (_c *MockLiftRepository_Insert_Call) Run(run func(ctx context.Context, reco
 	return _c
 }
 
-func (_c *MockLiftRepository_Insert_Call) Return(liftRecord entity.LiftRecord, err error) *MockLiftRepository_Insert_Call {
-	_c.Call.Return(liftRecord, err)
+func (_c *MockLiftRepository_Insert_Call) Return(lift1 entity.Lift, err error) *MockLiftRepository_Insert_Call {
+	_c.Call.Return(lift1, err)
 	return _c
 }
 
-func (_c *MockLiftRepository_Insert_Call) RunAndReturn(run func(ctx context.Context, record entity.LiftRecord) (entity.LiftRecord, error)) *MockLiftRepository_Insert_Call {
+func (_c *MockLiftRepository_Insert_Call) RunAndReturn(run func(ctx context.Context, lift entity.Lift) (entity.Lift, error)) *MockLiftRepository_Insert_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // ListByUser provides a mock function for the type MockLiftRepository
-func (_mock *MockLiftRepository) ListByUser(ctx context.Context, userID int) ([]entity.LiftRecord, error) {
+func (_mock *MockLiftRepository) ListByUser(ctx context.Context, userID int) ([]entity.Lift, error) {
 	ret := _mock.Called(ctx, userID)
 
 	if len(ret) == 0 {
 		panic("no return value specified for ListByUser")
 	}
 
-	var r0 []entity.LiftRecord
+	var r0 []entity.Lift
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int) ([]entity.LiftRecord, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int) ([]entity.Lift, error)); ok {
 		return returnFunc(ctx, userID)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int) []entity.LiftRecord); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int) []entity.Lift); ok {
 		r0 = returnFunc(ctx, userID)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]entity.LiftRecord)
+			r0 = ret.Get(0).([]entity.Lift)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, int) error); ok {
@@ -823,34 +823,34 @@ func (_c *MockLiftRepository_ListByUser_Call) Run(run func(ctx context.Context, 
 	return _c
 }
 
-func (_c *MockLiftRepository_ListByUser_Call) Return(liftRecords []entity.LiftRecord, err error) *MockLiftRepository_ListByUser_Call {
-	_c.Call.Return(liftRecords, err)
+func (_c *MockLiftRepository_ListByUser_Call) Return(lifts []entity.Lift, err error) *MockLiftRepository_ListByUser_Call {
+	_c.Call.Return(lifts, err)
 	return _c
 }
 
-func (_c *MockLiftRepository_ListByUser_Call) RunAndReturn(run func(ctx context.Context, userID int) ([]entity.LiftRecord, error)) *MockLiftRepository_ListByUser_Call {
+func (_c *MockLiftRepository_ListByUser_Call) RunAndReturn(run func(ctx context.Context, userID int) ([]entity.Lift, error)) *MockLiftRepository_ListByUser_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // ListVerifiedByUser provides a mock function for the type MockLiftRepository
-func (_mock *MockLiftRepository) ListVerifiedByUser(ctx context.Context, userID int) ([]entity.LiftRecord, error) {
+func (_mock *MockLiftRepository) ListVerifiedByUser(ctx context.Context, userID int) ([]entity.Lift, error) {
 	ret := _mock.Called(ctx, userID)
 
 	if len(ret) == 0 {
 		panic("no return value specified for ListVerifiedByUser")
 	}
 
-	var r0 []entity.LiftRecord
+	var r0 []entity.Lift
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int) ([]entity.LiftRecord, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int) ([]entity.Lift, error)); ok {
 		return returnFunc(ctx, userID)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int) []entity.LiftRecord); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int) []entity.Lift); ok {
 		r0 = returnFunc(ctx, userID)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]entity.LiftRecord)
+			r0 = ret.Get(0).([]entity.Lift)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, int) error); ok {
@@ -891,33 +891,33 @@ func (_c *MockLiftRepository_ListVerifiedByUser_Call) Run(run func(ctx context.C
 	return _c
 }
 
-func (_c *MockLiftRepository_ListVerifiedByUser_Call) Return(liftRecords []entity.LiftRecord, err error) *MockLiftRepository_ListVerifiedByUser_Call {
-	_c.Call.Return(liftRecords, err)
+func (_c *MockLiftRepository_ListVerifiedByUser_Call) Return(lifts []entity.Lift, err error) *MockLiftRepository_ListVerifiedByUser_Call {
+	_c.Call.Return(lifts, err)
 	return _c
 }
 
-func (_c *MockLiftRepository_ListVerifiedByUser_Call) RunAndReturn(run func(ctx context.Context, userID int) ([]entity.LiftRecord, error)) *MockLiftRepository_ListVerifiedByUser_Call {
+func (_c *MockLiftRepository_ListVerifiedByUser_Call) RunAndReturn(run func(ctx context.Context, userID int) ([]entity.Lift, error)) *MockLiftRepository_ListVerifiedByUser_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // UpdateCaption provides a mock function for the type MockLiftRepository
-func (_mock *MockLiftRepository) UpdateCaption(ctx context.Context, id int32, userID int, caption string) (entity.LiftRecord, error) {
+func (_mock *MockLiftRepository) UpdateCaption(ctx context.Context, id int32, userID int, caption string) (entity.Lift, error) {
 	ret := _mock.Called(ctx, id, userID, caption)
 
 	if len(ret) == 0 {
 		panic("no return value specified for UpdateCaption")
 	}
 
-	var r0 entity.LiftRecord
+	var r0 entity.Lift
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int32, int, string) (entity.LiftRecord, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int32, int, string) (entity.Lift, error)); ok {
 		return returnFunc(ctx, id, userID, caption)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int32, int, string) entity.LiftRecord); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int32, int, string) entity.Lift); ok {
 		r0 = returnFunc(ctx, id, userID, caption)
 	} else {
-		r0 = ret.Get(0).(entity.LiftRecord)
+		r0 = ret.Get(0).(entity.Lift)
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, int32, int, string) error); ok {
 		r1 = returnFunc(ctx, id, userID, caption)
@@ -969,12 +969,12 @@ func (_c *MockLiftRepository_UpdateCaption_Call) Run(run func(ctx context.Contex
 	return _c
 }
 
-func (_c *MockLiftRepository_UpdateCaption_Call) Return(liftRecord entity.LiftRecord, err error) *MockLiftRepository_UpdateCaption_Call {
-	_c.Call.Return(liftRecord, err)
+func (_c *MockLiftRepository_UpdateCaption_Call) Return(lift entity.Lift, err error) *MockLiftRepository_UpdateCaption_Call {
+	_c.Call.Return(lift, err)
 	return _c
 }
 
-func (_c *MockLiftRepository_UpdateCaption_Call) RunAndReturn(run func(ctx context.Context, id int32, userID int, caption string) (entity.LiftRecord, error)) *MockLiftRepository_UpdateCaption_Call {
+func (_c *MockLiftRepository_UpdateCaption_Call) RunAndReturn(run func(ctx context.Context, id int32, userID int, caption string) (entity.Lift, error)) *MockLiftRepository_UpdateCaption_Call {
 	_c.Call.Return(run)
 	return _c
 }

@@ -43,10 +43,10 @@ func (handler *Handler) Create(c *gin.Context) {
 	}
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
-	record, err := handler.liftUsecase.Create(ctx, userID, liftusecase.CreateInput(input))
+	lift, err := handler.liftUsecase.Create(ctx, userID, liftusecase.CreateInput(input))
 	if err != nil {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusCreated, gin.H{"message": "Lift Record created successfully!", "data": newLiftRecordResponse(record)})
+	c.JSON(http.StatusCreated, gin.H{"message": "Lift created successfully!", "data": newLiftResponse(lift)})
 }

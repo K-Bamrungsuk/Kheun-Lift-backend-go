@@ -17,12 +17,12 @@ func (handler *Handler) ListMine(c *gin.Context) {
 	}
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
-	records, err := handler.liftUsecase.ListByUser(ctx, userID)
+	lifts, err := handler.liftUsecase.ListByUser(ctx, userID)
 	if err != nil {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"message": "Get all lift records successfully", "data": newLiftRecordResponses(records)})
+	c.JSON(http.StatusOK, gin.H{"message": "Get all lifts successfully", "data": newLiftResponses(lifts)})
 }
 
 func (handler *Handler) ListByUser(c *gin.Context) {
@@ -32,10 +32,10 @@ func (handler *Handler) ListByUser(c *gin.Context) {
 	}
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
-	records, err := handler.liftUsecase.ListVerifiedByUser(ctx, int(id))
+	lifts, err := handler.liftUsecase.ListVerifiedByUser(ctx, int(id))
 	if err != nil {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"message": "Get user all lift records successfully", "data": newLiftRecordResponses(records)})
+	c.JSON(http.StatusOK, gin.H{"message": "Get user all lifts successfully", "data": newLiftResponses(lifts)})
 }

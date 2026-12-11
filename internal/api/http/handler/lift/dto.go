@@ -18,7 +18,7 @@ type UpdateLiftRequest struct {
 	Caption *string `json:"caption"`
 }
 
-type LiftRecordResponse struct {
+type LiftResponse struct {
 	ID            int       `json:"id"`
 	UserID        int       `json:"userId"`
 	ExerciseID    int       `json:"exerciseId"`
@@ -46,15 +46,15 @@ type LiftRecordResponse struct {
 	} `json:"weightClass"`
 }
 
-func newLiftRecordResponse(record entity.LiftRecord) LiftRecordResponse {
+func newLiftResponse(lift entity.Lift) LiftResponse {
 	// Struct conversion ignores tags; it stops compiling if the entity and DTO fields differ.
-	return LiftRecordResponse(record)
+	return LiftResponse(lift)
 }
 
-func newLiftRecordResponses(records []entity.LiftRecord) []LiftRecordResponse {
-	responses := make([]LiftRecordResponse, 0, len(records))
-	for _, record := range records {
-		responses = append(responses, newLiftRecordResponse(record))
+func newLiftResponses(lifts []entity.Lift) []LiftResponse {
+	responses := make([]LiftResponse, 0, len(lifts))
+	for _, lift := range lifts {
+		responses = append(responses, newLiftResponse(lift))
 	}
 	return responses
 }

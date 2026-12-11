@@ -43,7 +43,7 @@ func validCaption(c *gin.Context, caption *string) bool {
 
 func respondError(c *gin.Context, err error) {
 	status := http.StatusInternalServerError
-	message := "Unable to process lift record."
+	message := "Unable to process lift."
 	switch {
 	case errors.Is(err, errs.ErrLiftDuplicate):
 		status, message = http.StatusConflict, errs.ErrLiftDuplicate.Error()
@@ -57,7 +57,7 @@ func respondError(c *gin.Context, err error) {
 	case errors.Is(err, errs.ErrLiftNotFound), errors.Is(err, errs.ErrUserNotFound):
 		status, message = http.StatusNotFound, errs.ErrLiftNotFound.Error()
 	default:
-		log.Printf("Lift record request failed: %v", err)
+		log.Printf("Lift request failed: %v", err)
 	}
 	c.JSON(status, gin.H{"message": message})
 }

@@ -63,7 +63,7 @@ func Setup(
 	protected.GET("/leaderboards/exercises/:exerciseId/weight-classes/:weightClassId", handlers.Leaderboard.List)
 	protected.GET("/leaderboards/me", handlers.Leaderboard.Me)
 
-	// Lift records
+	// Lifts
 	protected.POST("/lifts", handlers.Lift.Create)
 	protected.GET("/lifts/me", handlers.Lift.ListMine)
 	protected.GET("/lifts/users/:id", handlers.Lift.ListByUser)

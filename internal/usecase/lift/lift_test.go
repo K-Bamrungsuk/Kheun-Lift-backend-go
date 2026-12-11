@@ -52,17 +52,17 @@ func TestCreate(t *testing.T) {
 				weightClassRepository.EXPECT().FindIDByProfile(mock.Anything, gender, bodyWeight).Return(3, test.classErr)
 			}
 			if test.wantInsert {
-				liftRepository.EXPECT().Insert(mock.Anything, entity.LiftRecord{
+				liftRepository.EXPECT().Insert(mock.Anything, entity.Lift{
 					UserID: 7, ExerciseID: 1, WeightClassID: 3, Weight: 100, Reps: 5, BodyWeight: &bodyWeight,
-				}).Return(entity.LiftRecord{ID: 9}, nil)
+				}).Return(entity.Lift{ID: 9}, nil)
 			}
 
 			usecase := liftusecase.New(transactor, liftRepository, userRepository, exerciseRepository, weightClassRepository)
-			record, err := usecase.Create(context.Background(), 7, input)
+			lift, err := usecase.Create(context.Background(), 7, input)
 
 			assert.ErrorIs(t, err, test.wantErr)
 			if test.wantInsert {
-				assert.Equal(t, 9, record.ID)
+				assert.Equal(t, 9, lift.ID)
 			}
 		})
 	}

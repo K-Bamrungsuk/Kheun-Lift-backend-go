@@ -25,5 +25,5 @@ func (handler *Handler) Delete(c *gin.Context) {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"message": "Delete lift record successfully"})
+	c.JSON(http.StatusOK, gin.H{"message": "Delete lift successfully"})
 }

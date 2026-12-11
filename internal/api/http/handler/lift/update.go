@@ -32,10 +32,10 @@ func (handler *Handler) Update(c *gin.Context) {
 	}
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
-	record, err := handler.liftUsecase.UpdateCaption(ctx, id, userID, *input.Caption)
+	lift, err := handler.liftUsecase.UpdateCaption(ctx, id, userID, *input.Caption)
 	if err != nil {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"message": "Update lift record successfully", "data": newLiftRecordResponse(record)})
+	c.JSON(http.StatusOK, gin.H{"message": "Update lift successfully", "data": newLiftResponse(lift)})
 }

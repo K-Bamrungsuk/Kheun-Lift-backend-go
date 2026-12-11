@@ -40,8 +40,8 @@ type CreateInput struct {
 	VideoURL   *string
 }
 
-func (usecase *Usecase) Create(ctx context.Context, userID int, input CreateInput) (entity.LiftRecord, error) {
-	var created entity.LiftRecord
+func (usecase *Usecase) Create(ctx context.Context, userID int, input CreateInput) (entity.Lift, error) {
+	var created entity.Lift
 
 	err := usecase.transactor.WithinTransaction(ctx, func(ctx context.Context) error {
 		bodyWeight, gender, err := usecase.userRepository.LockProfile(ctx, userID)
@@ -73,7 +73,7 @@ func (usecase *Usecase) Create(ctx context.Context, userID int, input CreateInpu
 			return err
 		}
 
-		created, err = usecase.liftRepository.Insert(ctx, entity.LiftRecord{
+		created, err = usecase.liftRepository.Insert(ctx, entity.Lift{
 			UserID:        userID,
 			ExerciseID:    int(input.ExerciseID),
 			WeightClassID: weightClassID,
@@ -86,24 +86,24 @@ func (usecase *Usecase) Create(ctx context.Context, userID int, input CreateInpu
 		return err
 	})
 	if err != nil {
-		return entity.LiftRecord{}, err
+		return entity.Lift{}, err
 	}
 	return created, nil
 }
 
-func (usecase *Usecase) ListByUser(ctx context.Context, userID int) ([]entity.LiftRecord, error) {
+func (usecase *Usecase) ListByUser(ctx context.Context, userID int) ([]entity.Lift, error) {
 	return usecase.liftRepository.ListByUser(ctx, userID)
 }
 
-func (usecase *Usecase) ListVerifiedByUser(ctx context.Context, userID int) ([]entity.LiftRecord, error) {
+func (usecase *Usecase) ListVerifiedByUser(ctx context.Context, userID int) ([]entity.Lift, error) {
 	return usecase.liftRepository.ListVerifiedByUser(ctx, userID)
 }
 
-func (usecase *Usecase) GetByID(ctx context.Context, id int32, viewerID int) (entity.LiftRecord, error) {
+func (usecase *Usecase) GetByID(ctx context.Context, id int32, viewerID int) (entity.Lift, error) {
 	return usecase.liftRepository.GetByID(ctx, id, viewerID)
 }
 
-func (usecase *Usecase) UpdateCaption(ctx context.Context, id int32, userID int, caption string) (entity.LiftRecord, error) {
+func (usecase *Usecase) UpdateCaption(ctx context.Context, id int32, userID int, caption string) (entity.Lift, error) {
 	return usecase.liftRepository.UpdateCaption(ctx, id, userID, caption)
 }
 

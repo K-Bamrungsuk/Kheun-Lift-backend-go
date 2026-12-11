@@ -2,7 +2,7 @@ package entity
 
 import "time"
 
-type LiftRecord struct {
+type Lift struct {
 	ID            int
 	UserID        int
 	ExerciseID    int

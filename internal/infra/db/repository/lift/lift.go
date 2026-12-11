@@ -24,61 +24,61 @@ func New(pool *pgxpool.Pool) *Repository {
 	return &Repository{pool: pool}
 }
 
-func scanLift(row pgx.Row) (entity.LiftRecord, error) {
-	var record entity.LiftRecord
+func scanLift(row pgx.Row) (entity.Lift, error) {
+	var lift entity.Lift
 	err := row.Scan(
-		&record.ID, &record.UserID, &record.ExerciseID, &record.WeightClassID,
-		&record.Weight, &record.Reps, &record.BodyWeight, &record.Caption, &record.VideoURL,
-		&record.Status, &record.CreatedAt, &record.UpdatedAt,
-		&record.User.Username, &record.User.ProfileImage, &record.Exercise.Name,
-		&record.WeightClass.Name, &record.WeightClass.Gender,
+		&lift.ID, &lift.UserID, &lift.ExerciseID, &lift.WeightClassID,
+		&lift.Weight, &lift.Reps, &lift.BodyWeight, &lift.Caption, &lift.VideoURL,
+		&lift.Status, &lift.CreatedAt, &lift.UpdatedAt,
+		&lift.User.Username, &lift.User.ProfileImage, &lift.Exercise.Name,
+		&lift.WeightClass.Name, &lift.WeightClass.Gender,
 	)
-	record.Exercise.ID = record.ExerciseID
-	record.WeightClass.ID = record.WeightClassID
-	return record, err
+	lift.Exercise.ID = lift.ExerciseID
+	lift.WeightClass.ID = lift.WeightClassID
+	return lift, err
 }
 
 // The receiver is named store because "repository" would shadow the imported domain package.
-func (store *Repository) ListByUser(ctx context.Context, userID int) ([]entity.LiftRecord, error) {
+func (store *Repository) ListByUser(ctx context.Context, userID int) ([]entity.Lift, error) {
 	return store.list(ctx, queries.ListLiftsByUser, userID)
 }
 
-func (store *Repository) ListVerifiedByUser(ctx context.Context, userID int) ([]entity.LiftRecord, error) {
+func (store *Repository) ListVerifiedByUser(ctx context.Context, userID int) ([]entity.Lift, error) {
 	return store.list(ctx, queries.ListVerifiedLiftsByUser, userID)
 }
 
-func (store *Repository) list(ctx context.Context, query string, userID int) ([]entity.LiftRecord, error) {
+func (store *Repository) list(ctx context.Context, query string, userID int) ([]entity.Lift, error) {
 	rows, err := db.Executor(ctx, store.pool).Query(ctx, query, userID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 
-	records := make([]entity.LiftRecord, 0)
+	lifts := make([]entity.Lift, 0)
 	for rows.Next() {
-		record, err := scanLift(rows)
+		lift, err := scanLift(rows)
 		if err != nil {
 			return nil, err
 		}
-		records = append(records, record)
+		lifts = append(lifts, lift)
 	}
-	return records, rows.Err()
+	return lifts, rows.Err()
 }
 
-func (store *Repository) GetByID(ctx context.Context, id int32, viewerID int) (entity.LiftRecord, error) {
-	record, err := scanLift(db.Executor(ctx, store.pool).QueryRow(ctx, queries.GetLiftByID, id, viewerID))
+func (store *Repository) GetByID(ctx context.Context, id int32, viewerID int) (entity.Lift, error) {
+	lift, err := scanLift(db.Executor(ctx, store.pool).QueryRow(ctx, queries.GetLiftByID, id, viewerID))
 	if errors.Is(err, pgx.ErrNoRows) {
-		return entity.LiftRecord{}, errs.ErrLiftNotFound
+		return entity.Lift{}, errs.ErrLiftNotFound
 	}
-	return record, err
+	return lift, err
 }
 
-func (store *Repository) UpdateCaption(ctx context.Context, id int32, userID int, caption string) (entity.LiftRecord, error) {
-	record, err := scanLift(db.Executor(ctx, store.pool).QueryRow(ctx, queries.UpdateLiftCaption, id, userID, caption))
+func (store *Repository) UpdateCaption(ctx context.Context, id int32, userID int, caption string) (entity.Lift, error) {
+	lift, err := scanLift(db.Executor(ctx, store.pool).QueryRow(ctx, queries.UpdateLiftCaption, id, userID, caption))
 	if errors.Is(err, pgx.ErrNoRows) {
-		return entity.LiftRecord{}, errs.ErrLiftNotFound
+		return entity.Lift{}, errs.ErrLiftNotFound
 	}
-	return record, err
+	return lift, err
 }
 
 func (store *Repository) DeleteByID(ctx context.Context, id int32, userID int) error {
@@ -98,9 +98,9 @@ func (store *Repository) Exists(ctx context.Context, userID int, exerciseID int3
 	return exists, err
 }
 
-func (store *Repository) Insert(ctx context.Context, record entity.LiftRecord) (entity.LiftRecord, error) {
+func (store *Repository) Insert(ctx context.Context, lift entity.Lift) (entity.Lift, error) {
 	return scanLift(db.Executor(ctx, store.pool).QueryRow(ctx, queries.InsertLift,
-		record.UserID, record.ExerciseID, record.WeightClassID, record.Weight, record.Reps,
-		record.Caption, record.VideoURL, record.BodyWeight,
+		lift.UserID, lift.ExerciseID, lift.WeightClassID, lift.Weight, lift.Reps,
+		lift.Caption, lift.VideoURL, lift.BodyWeight,
 	))
 }
