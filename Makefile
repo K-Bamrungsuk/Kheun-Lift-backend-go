@@ -1,4 +1,4 @@
-.PHONY: run migrate seed
+.PHONY: run migrate seed reset-db
 
 run:
 	@set -e; set -a; \
@@ -21,4 +21,16 @@ seed:
 	if [ -f .env ]; then . ./.env; fi; \
 	set +a; \
 	: "$${DIRECT_DATABASE_URL:?Set DIRECT_DATABASE_URL in .env}"; \
+	goose -dir seeds -table goose_seed_version postgres "$$DIRECT_DATABASE_URL" up
+
+# Wipes the dev DB in .env, then migrates and seeds it. Never run against production.
+# Uses only the .env URL for all three steps, so an exported prod DIRECT_DATABASE_URL cannot be migrated by mistake.
+reset-db:
+	@set -e; set -a; \
+	if [ -f .env ]; then . ./.env; fi; \
+	set +a; \
+	: "$${DIRECT_DATABASE_URL:?Set DIRECT_DATABASE_URL in .env}"; \
+	printf 'Wipe every table in %s? [y/N] ' "$${DIRECT_DATABASE_URL##*@}"; read answer; [ "$$answer" = y ]; \
+	psql "$$DIRECT_DATABASE_URL" -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public'; \
+	goose -dir migrations postgres "$$DIRECT_DATABASE_URL" up; \
 	goose -dir seeds -table goose_seed_version postgres "$$DIRECT_DATABASE_URL" up
