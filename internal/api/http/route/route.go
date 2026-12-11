@@ -53,7 +53,7 @@ func Setup(
 	protected.GET("/users/me", handlers.User.GetMe)
 	protected.GET("/users/:id", handlers.User.GetByID)
 	protected.GET("/weight-classes", handlers.WeightClass.List)
-	protected.PATCH("/users/me", handlers.User.Update)
+	protected.PATCH("/users/me", handlers.User.UpdateMe)
 	protected.POST("/users/me/profile-image", handlers.User.UploadProfileImage)
 	protected.DELETE("/users/me/profile-image", handlers.User.DeleteProfileImage)
 	protected.DELETE("/users/me", handlers.User.DeleteMe)

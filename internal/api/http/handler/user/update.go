@@ -108,7 +108,7 @@ func validateUpdateUser(input *entity.UserUpdate) error {
 	return nil
 }
 
-func (handler *Handler) Update(c *gin.Context) {
+func (handler *Handler) UpdateMe(c *gin.Context) {
 	session, ok := middleware.SessionFromContext(c.Request.Context())
 	if !ok {
 		c.JSON(http.StatusUnauthorized, gin.H{
