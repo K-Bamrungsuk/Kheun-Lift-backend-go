@@ -106,7 +106,7 @@ func (store *Repository) Update(ctx context.Context, userID int, update entity.U
 		&user.CreatedAt,
 		&user.UpdatedAt,
 	)
-	if db.IsUniqueViolationOn(err, "User_username_key") {
+	if db.IsUniqueViolationOn(err, "Users_username_key") {
 		return entity.User{}, errs.ErrUsernameTaken
 	}
 	if errors.Is(err, pgx.ErrNoRows) {

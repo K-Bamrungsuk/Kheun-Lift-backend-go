@@ -7,29 +7,29 @@ const liftColumns = `
 `
 
 const liftJoins = `
-	JOIN "User" u ON u."id" = l."userId"
-	JOIN "Exercise" e ON e."id" = l."exerciseId"
-	JOIN "WeightClass" w ON w."id" = l."weightClassId"
+	JOIN "Users" u ON u."id" = l."userId"
+	JOIN "Exercises" e ON e."id" = l."exerciseId"
+	JOIN "WeightClasses" w ON w."id" = l."weightClassId"
 `
 
-const ListLiftsByUser = liftColumns + `FROM "LiftRecord" l` + liftJoins + `
+const ListLiftsByUser = liftColumns + `FROM "Lifts" l` + liftJoins + `
 	WHERE l."userId" = $1
 	ORDER BY l."createdAt" DESC, l."id" DESC
 `
 
-const ListVerifiedLiftsByUser = liftColumns + `FROM "LiftRecord" l` + liftJoins + `
+const ListVerifiedLiftsByUser = liftColumns + `FROM "Lifts" l` + liftJoins + `
 	WHERE l."userId" = $1 AND l."status" = 'verified'
 	ORDER BY l."createdAt" DESC, l."id" DESC
 `
 
-const GetLiftByID = liftColumns + `FROM "LiftRecord" l` + liftJoins + `
+const GetLiftByID = liftColumns + `FROM "Lifts" l` + liftJoins + `
 	WHERE l."id" = $1
 	  AND (l."status" = 'verified' OR l."userId" = $2)
 `
 
 const LiftExists = `
 	SELECT EXISTS (
-		SELECT 1 FROM "LiftRecord"
+		SELECT 1 FROM "Lifts"
 		WHERE "userId" = $1 AND "exerciseId" = $2
 		  AND "weight" = $3 AND "reps" = $4
 		  AND "status" <> 'rejected'
@@ -38,7 +38,7 @@ const LiftExists = `
 
 const InsertLift = `
 	WITH inserted AS (
-		INSERT INTO "LiftRecord" (
+		INSERT INTO "Lifts" (
 			"userId", "exerciseId", "weightClassId", "weight", "reps",
 			"caption", "videoUrl", "bodyWeight", "status", "updatedAt"
 		)
@@ -49,11 +49,11 @@ const InsertLift = `
 
 const UpdateLiftCaption = `
 	WITH updated AS (
-		UPDATE "LiftRecord"
+		UPDATE "Lifts"
 		SET "caption" = $3, "updatedAt" = CURRENT_TIMESTAMP
 		WHERE "id" = $1 AND "userId" = $2
 		RETURNING *
 	)
 ` + liftColumns + `FROM updated l` + liftJoins
 
-const DeleteLift = `DELETE FROM "LiftRecord" WHERE "id" = $1 AND "userId" = $2`
+const DeleteLift = `DELETE FROM "Lifts" WHERE "id" = $1 AND "userId" = $2`

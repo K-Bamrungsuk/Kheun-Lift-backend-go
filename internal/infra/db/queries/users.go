@@ -1,28 +1,43 @@
 package queries
 
+const CreateUser = `
+	INSERT INTO "Users" ("username", "email", "password", "updatedAt")
+	VALUES ($1, $2, $3, CURRENT_TIMESTAMP)
+	RETURNING
+		"id", "username", "email", "profileImage",
+		"bodyWeight", "height", "gender", "dateOfBirth",
+		"createdAt", "updatedAt"
+`
+
+const FindLoginUser = `
+	SELECT "id", "username", "email", "password"
+	FROM "Users"
+	WHERE "email" = $1
+`
+
 const GetUserByID = `
 	SELECT "id", "username", "profileImage", "gender", "bodyWeight", "height"
-	FROM "User"
+	FROM "Users"
 	WHERE "id" = $1
 `
 
 const LockUserProfile = `
 	SELECT "bodyWeight", "gender"
-	FROM "User"
+	FROM "Users"
 	WHERE "id" = $1
 	FOR UPDATE
 `
 
-const DeleteUser = `DELETE FROM "User" WHERE "id" = $1`
+const DeleteUser = `DELETE FROM "Users" WHERE "id" = $1`
 
 const ClearProfileImage = `
-	UPDATE "User"
+	UPDATE "Users"
 	SET "profileImage" = NULL, "updatedAt" = CURRENT_TIMESTAMP
 	WHERE "id" = $1
 `
 
 const UpdateUser = `
-	UPDATE "User"
+	UPDATE "Users"
 	SET
 		"username" = COALESCE($2, "username"),
 		"bodyWeight" = COALESCE($3, "bodyWeight"),

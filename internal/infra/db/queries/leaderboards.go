@@ -13,13 +13,13 @@ const rankedLeaderboard = `
 		           'profileImage', u."profileImage", 'gender', u."gender",
 		           'bodyWeight', u."bodyWeight"
 		       ) AS public_user
-		FROM "LiftRecord" l
-		JOIN "User" u ON u."id" = l."userId"
+		FROM "Lifts" l
+		JOIN "Users" u ON u."id" = l."userId"
 		WHERE l."status" = 'verified'
 		  AND ($1::integer IS NULL OR l."exerciseId" = $1)
 		  AND ($2::integer IS NULL OR l."weightClassId" = $2)
 		  -- Use the class the lift was filed under, so changing profile gender does not move old lifts.
-		  AND ($3::"Gender" IS NULL OR l."weightClassId" IN (SELECT "id" FROM "WeightClass" WHERE "gender" = $3))
+		  AND ($3::"Gender" IS NULL OR l."weightClassId" IN (SELECT "id" FROM "WeightClasses" WHERE "gender" = $3))
 		ORDER BY l."exerciseId", l."userId", l."weight" DESC, l."reps" DESC,
 		         l."createdAt", l."id"
 	), ranked AS (
@@ -46,8 +46,8 @@ const rankedLeaderboard = `
 		           )
 		       ) AS entry
 		FROM best_lifts l
-		JOIN "Exercise" e ON e."id" = l."exerciseId"
-		JOIN "WeightClass" w ON w."id" = l."weightClassId"
+		JOIN "Exercises" e ON e."id" = l."exerciseId"
+		JOIN "WeightClasses" w ON w."id" = l."weightClassId"
 		WINDOW ranking AS (PARTITION BY l."exerciseId" ORDER BY l."weight" DESC, l."reps" DESC, l."createdAt", l."id")
 	)
 `
@@ -64,7 +64,7 @@ const LeaderboardStandings = rankedLeaderboard + `
 		'exerciseId', e."id",
 		'exercise', jsonb_build_object('id', e."id", 'name', e."name"),
 		'weightClass', (SELECT jsonb_build_object('id', w."id", 'name', w."name", 'gender', w."gender")
-		                FROM "WeightClass" w WHERE w."id" = $2),
+		                FROM "WeightClasses" w WHERE w."id" = $2),
 		'total', count(r."rank"),
 		'me', m.entry,
 		'above', (array_agg(r.entry) FILTER (WHERE r."rank" = m."rank" - 1))[1],
@@ -72,7 +72,7 @@ const LeaderboardStandings = rankedLeaderboard + `
 		'top', (array_agg(r.entry) FILTER (WHERE r."rank" = 1))[1],
 		'median', (array_agg(r.entry) FILTER (WHERE r."rank" = (r."total" - 1) / 2 + 1))[1]
 	)
-	FROM "Exercise" e
+	FROM "Exercises" e
 	LEFT JOIN ranked r ON r."exerciseId" = e."id"
 	LEFT JOIN ranked m ON m."exerciseId" = e."id" AND m."userId" = $4
 	WHERE $1::integer IS NULL OR e."id" = $1

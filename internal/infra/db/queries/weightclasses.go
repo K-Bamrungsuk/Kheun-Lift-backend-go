@@ -3,7 +3,7 @@ package queries
 const FindUserWeightClass = `
 	SELECT "id", "gender", "name", "minWeight", "maxWeight",
 	       "createdAt", "updatedAt"
-	FROM "WeightClass"
+	FROM "WeightClasses"
 	WHERE "gender" = $1 AND "minWeight" < $2
 	  AND ("maxWeight" >= $2 OR "maxWeight" IS NULL)
 	ORDER BY "minWeight" DESC, "id" ASC
@@ -14,13 +14,13 @@ const FindUserWeightClass = `
 const FindWeightClassIDByProfile = `SELECT "id" FROM (` + FindUserWeightClass + `) w`
 
 const FindWeightClassGender = `
-	SELECT "gender" FROM "WeightClass" WHERE "id" = $1
+	SELECT "gender" FROM "WeightClasses" WHERE "id" = $1
 `
 
 const ListWeightClasses = `
 	SELECT "id", "gender", "name", "minWeight", "maxWeight",
 	       "createdAt", "updatedAt"
-	FROM "WeightClass"
+	FROM "WeightClasses"
 	WHERE "gender" = $1
 	ORDER BY "minWeight" ASC
 `
