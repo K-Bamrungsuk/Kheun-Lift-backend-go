@@ -2,10 +2,7 @@ package user
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
-	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"strings"
@@ -19,67 +16,43 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func decodeUpdateUser(body io.Reader) (entity.UserUpdate, error) {
-	var input entity.UserUpdate
-	var fields map[string]json.RawMessage
-
-	decoder := json.NewDecoder(body)
-	if err := decoder.Decode(&fields); err != nil {
-		return input, errors.New("Invalid JSON or request body too large.")
-	}
-	if len(fields) == 0 {
-		return input, errors.New("Provide at least one field to update.")
+func newUserUpdate(request UpdateUserRequest) (entity.UserUpdate, error) {
+	switch {
+	case request.Username.Null:
+		return entity.UserUpdate{}, errors.New("username cannot be null.")
+	case request.BodyWeight.Null:
+		return entity.UserUpdate{}, errors.New("bodyWeight cannot be null.")
+	case request.Gender.Null:
+		return entity.UserUpdate{}, errors.New("gender cannot be null.")
 	}
 
-	var dateOfBirth string
-	for field, raw := range fields {
-		var target any
-		switch field {
-		case "username":
-			target = &input.Username
-		case "bodyWeight":
-			target = &input.BodyWeight
-		case "height":
-			target = &input.Height
-		case "gender":
-			target = &input.Gender
-		case "dateOfBirth":
-			target = &dateOfBirth
-		default:
-			return input, fmt.Errorf("Unsupported field: %s.", field)
-		}
-
-		if strings.TrimSpace(string(raw)) == "null" {
-			switch field {
-			case "height":
-				input.ClearHeight = true
-			case "dateOfBirth":
-				input.ClearDateOfBirth = true
-			default:
-				return input, fmt.Errorf("%s cannot be null.", field)
-			}
-			continue
-		}
-		if err := json.Unmarshal(raw, target); err != nil {
-			return input, fmt.Errorf("Invalid value for %s.", field)
-		}
+	update := entity.UserUpdate{
+		Username:         request.Username.Ptr(),
+		BodyWeight:       request.BodyWeight.Ptr(),
+		Height:           request.Height.Ptr(),
+		Gender:           request.Gender.Ptr(),
+		ClearHeight:      request.Height.Null,
+		ClearDateOfBirth: request.DateOfBirth.Null,
 	}
 
-	if _, supplied := fields["dateOfBirth"]; supplied && !input.ClearDateOfBirth {
-		date, err := time.Parse(time.DateOnly, dateOfBirth)
+	if dateOfBirth := request.DateOfBirth.Ptr(); dateOfBirth != nil {
+		date, err := time.Parse(time.DateOnly, *dateOfBirth)
 		if err != nil {
-			date, err = time.Parse(time.RFC3339, dateOfBirth)
+			date, err = time.Parse(time.RFC3339, *dateOfBirth)
 		}
 		if err != nil {
-			return input, errors.New("Date of birth must be YYYY-MM-DD or RFC3339.")
+			return entity.UserUpdate{}, errors.New("Date of birth must be YYYY-MM-DD or RFC3339.")
 		}
 
 		// Birthdays retain the supplied calendar date regardless of timezone.
 		normalized := time.Date(date.Year(), date.Month(), date.Day(), 0, 0, 0, 0, time.UTC)
-		input.DateOfBirth = &normalized
+		update.DateOfBirth = &normalized
 	}
 
-	return input, nil
+	if update == (entity.UserUpdate{}) {
+		return update, errors.New("Provide at least one field to update.")
+	}
+	return update, nil
 }
 
 func validateUpdateUser(input *entity.UserUpdate) error {
@@ -117,12 +90,12 @@ func (handler *Handler) UpdateMe(c *gin.Context) {
 		return
 	}
 
-	if !middleware.RequireJSON(c) {
+	var request UpdateUserRequest
+	if !middleware.DecodeBody(c, &request) {
 		return
 	}
 
-	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 16*1024)
-	update, err := decodeUpdateUser(c.Request.Body)
+	update, err := newUserUpdate(request)
 	if err == nil {
 		err = validateUpdateUser(&update)
 	}
