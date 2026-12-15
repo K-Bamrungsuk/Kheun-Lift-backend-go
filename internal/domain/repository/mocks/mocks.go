@@ -279,8 +279,8 @@ func (_m *MockLeaderboardRepository) EXPECT() *MockLeaderboardRepository_Expecte
 }
 
 // List provides a mock function for the type MockLeaderboardRepository
-func (_mock *MockLeaderboardRepository) List(ctx context.Context, exerciseID int32, weightClassID *int32, gender *string) ([]entity.LeaderboardEntry, error) {
-	ret := _mock.Called(ctx, exerciseID, weightClassID, gender)
+func (_mock *MockLeaderboardRepository) List(ctx context.Context, exerciseID int32, weightClassID *int32, gender *string, page int32) ([]entity.LeaderboardEntry, error) {
+	ret := _mock.Called(ctx, exerciseID, weightClassID, gender, page)
 
 	if len(ret) == 0 {
 		panic("no return value specified for List")
@@ -288,18 +288,18 @@ func (_mock *MockLeaderboardRepository) List(ctx context.Context, exerciseID int
 
 	var r0 []entity.LeaderboardEntry
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int32, *int32, *string) ([]entity.LeaderboardEntry, error)); ok {
-		return returnFunc(ctx, exerciseID, weightClassID, gender)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int32, *int32, *string, int32) ([]entity.LeaderboardEntry, error)); ok {
+		return returnFunc(ctx, exerciseID, weightClassID, gender, page)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int32, *int32, *string) []entity.LeaderboardEntry); ok {
-		r0 = returnFunc(ctx, exerciseID, weightClassID, gender)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int32, *int32, *string, int32) []entity.LeaderboardEntry); ok {
+		r0 = returnFunc(ctx, exerciseID, weightClassID, gender, page)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).([]entity.LeaderboardEntry)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, int32, *int32, *string) error); ok {
-		r1 = returnFunc(ctx, exerciseID, weightClassID, gender)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, int32, *int32, *string, int32) error); ok {
+		r1 = returnFunc(ctx, exerciseID, weightClassID, gender, page)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -316,11 +316,12 @@ type MockLeaderboardRepository_List_Call struct {
 //   - exerciseID int32
 //   - weightClassID *int32
 //   - gender *string
-func (_e *MockLeaderboardRepository_Expecter) List(ctx any, exerciseID any, weightClassID any, gender any) *MockLeaderboardRepository_List_Call {
-	return &MockLeaderboardRepository_List_Call{Call: _e.mock.On("List", ctx, exerciseID, weightClassID, gender)}
+//   - page int32
+func (_e *MockLeaderboardRepository_Expecter) List(ctx any, exerciseID any, weightClassID any, gender any, page any) *MockLeaderboardRepository_List_Call {
+	return &MockLeaderboardRepository_List_Call{Call: _e.mock.On("List", ctx, exerciseID, weightClassID, gender, page)}
 }
 
-func (_c *MockLeaderboardRepository_List_Call) Run(run func(ctx context.Context, exerciseID int32, weightClassID *int32, gender *string)) *MockLeaderboardRepository_List_Call {
+func (_c *MockLeaderboardRepository_List_Call) Run(run func(ctx context.Context, exerciseID int32, weightClassID *int32, gender *string, page int32)) *MockLeaderboardRepository_List_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -338,11 +339,16 @@ func (_c *MockLeaderboardRepository_List_Call) Run(run func(ctx context.Context,
 		if args[3] != nil {
 			arg3 = args[3].(*string)
 		}
+		var arg4 int32
+		if args[4] != nil {
+			arg4 = args[4].(int32)
+		}
 		run(
 			arg0,
 			arg1,
 			arg2,
 			arg3,
+			arg4,
 		)
 	})
 	return _c
@@ -353,7 +359,7 @@ func (_c *MockLeaderboardRepository_List_Call) Return(leaderboardEntrys []entity
 	return _c
 }
 
-func (_c *MockLeaderboardRepository_List_Call) RunAndReturn(run func(ctx context.Context, exerciseID int32, weightClassID *int32, gender *string) ([]entity.LeaderboardEntry, error)) *MockLeaderboardRepository_List_Call {
+func (_c *MockLeaderboardRepository_List_Call) RunAndReturn(run func(ctx context.Context, exerciseID int32, weightClassID *int32, gender *string, page int32) ([]entity.LeaderboardEntry, error)) *MockLeaderboardRepository_List_Call {
 	_c.Call.Return(run)
 	return _c
 }

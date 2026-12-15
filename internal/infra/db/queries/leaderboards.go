@@ -52,9 +52,9 @@ const rankedLeaderboard = `
 	)
 `
 
-// shortcut: top 100 only; add cursor paging if users need ranks below 100.
+// One page of 100; extra param $4 = page (1-based). rank comes from row_number() before LIMIT, so page 2 starts at 101.
 const ListLeaderboard = rankedLeaderboard + `
-	SELECT entry FROM ranked ORDER BY rank LIMIT 100
+	SELECT entry FROM ranked ORDER BY rank LIMIT 100 OFFSET ($4::bigint - 1) * 100
 `
 
 // One row per exercise. Entries are null when absent (no lifters, or the user has no lift). Extra param: $4 userId.

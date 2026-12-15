@@ -23,8 +23,8 @@ func New(pool *pgxpool.Pool) *Repository {
 }
 
 // The receiver is named store because "repository" would shadow the imported domain package.
-func (store *Repository) List(ctx context.Context, exerciseID int32, weightClassID *int32, gender *string) ([]entity.LeaderboardEntry, error) {
-	rows, err := db.Executor(ctx, store.pool).Query(ctx, queries.ListLeaderboard, exerciseID, weightClassID, gender)
+func (store *Repository) List(ctx context.Context, exerciseID int32, weightClassID *int32, gender *string, page int32) ([]entity.LeaderboardEntry, error) {
+	rows, err := db.Executor(ctx, store.pool).Query(ctx, queries.ListLeaderboard, exerciseID, weightClassID, gender, page)
 	if err != nil {
 		return nil, err
 	}

@@ -26,7 +26,7 @@ func New(
 	}
 }
 
-func (usecase *Usecase) List(ctx context.Context, exerciseID int32, weightClassID *int32, gender *string, userID int) ([]entity.LeaderboardEntry, entity.Standing, error) {
+func (usecase *Usecase) List(ctx context.Context, exerciseID int32, weightClassID *int32, gender *string, page int32, userID int) ([]entity.LeaderboardEntry, entity.Standing, error) {
 	exists, err := usecase.exerciseRepository.Exists(ctx, exerciseID)
 	if err != nil {
 		return nil, entity.Standing{}, err
@@ -44,11 +44,11 @@ func (usecase *Usecase) List(ctx context.Context, exerciseID int32, weightClassI
 		}
 	}
 
-	entries, err := usecase.leaderboardRepository.List(ctx, exerciseID, weightClassID, gender)
+	entries, err := usecase.leaderboardRepository.List(ctx, exerciseID, weightClassID, gender, page)
 	if err != nil {
 		return nil, entity.Standing{}, err
 	}
-	// The list is capped at 100, so total and the user's own entry come from a separate query.
+	// The list is one page of 100, so total and the user's own entry come from a separate query.
 	standings, err := usecase.leaderboardRepository.Standings(ctx, &exerciseID, weightClassID, gender, userID)
 	if err != nil {
 		return nil, entity.Standing{}, err
