@@ -2,6 +2,7 @@ package lift
 
 import (
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
 	"unicode/utf8"
@@ -31,11 +32,11 @@ func sessionUserID(c *gin.Context) (int, bool) {
 }
 
 // Same limit as the caption field in the Next form.
-const maxCaptionLength = 300
+const maxCaptionLength = 2200
 
 func validCaption(c *gin.Context, caption *string) bool {
 	if caption != nil && utf8.RuneCountInString(*caption) > maxCaptionLength {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "caption must be at most 300 characters."})
+		c.JSON(http.StatusBadRequest, gin.H{"message": fmt.Sprintf("caption must be at most %d characters.", maxCaptionLength)})
 		return false
 	}
 	return true
