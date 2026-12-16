@@ -21,8 +21,16 @@ func (handler *Handler) Create(c *gin.Context) {
 	if !middleware.DecodeBody(c, &input) {
 		return
 	}
-	if input.ExerciseID <= 0 || input.Reps <= 0 || input.Reps > 100 || input.Weight <= 0 || input.Weight > 1000 {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "exerciseId must be a positive 32-bit integer; weight must be greater than 0 and at most 1000 kg; reps must be between 1 and 100."})
+	if input.ExerciseID <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "exerciseId is required."})
+		return
+	}
+	if input.Weight <= 0 || input.Weight > 1000 {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "weight must be greater than 0 and at most 1000 kg."})
+		return
+	}
+	if input.Reps <= 0 || input.Reps > 100 {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "reps must be between 1 and 100."})
 		return
 	}
 	if input.VideoURL == nil {
