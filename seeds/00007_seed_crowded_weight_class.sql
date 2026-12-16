@@ -14,7 +14,7 @@ SELECT
 FROM generate_series(1, 120) AS n;
 
 INSERT INTO "Lifts"
-    ("userId", "exerciseId", "weightClassId", "weight", "reps", "caption", "videoUrl", "status", "createdAt", "updatedAt")
+    ("userId", "exerciseId", "weightClassId", "weight", "reps", "caption", "videoUrl", "status", "createdAt", "updatedAt", "bodyWeight")
 SELECT
     (SELECT "id" FROM "Users" WHERE "email" = f.email),
     (SELECT "id" FROM "Exercises" WHERE "name" = f.exercise),
@@ -22,7 +22,7 @@ SELECT
     f.base + 2.5 * ((f.n * 7) % 40), 1,
     'mock:00007:' || f.email || ':' || f.exercise,
     'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-    'verified'::"LiftStatus", CURRENT_TIMESTAMP - f.n * interval '1 minute', CURRENT_TIMESTAMP
+    'verified'::"LiftStatus", CURRENT_TIMESTAMP - f.n * interval '1 minute', CURRENT_TIMESTAMP, 75 + f.n % 8
 FROM (
     SELECT n, 'lifter' || lpad(n::text, 3, '0') || '@example.com' AS email, e.exercise, e.base
     FROM generate_series(1, 120) AS n
