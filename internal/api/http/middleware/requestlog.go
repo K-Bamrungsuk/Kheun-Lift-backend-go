@@ -18,7 +18,7 @@ func RequestLog() gin.HandlerFunc {
 			"method", c.Request.Method,
 			"path", c.Request.URL.Path,
 			"status", c.Writer.Status(),
-			"ms", time.Since(start).Microseconds(),
+			"ms", time.Since(start).Milliseconds(),
 			"request_id", id,
 		)
 	}
