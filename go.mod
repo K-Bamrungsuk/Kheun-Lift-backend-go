@@ -5,25 +5,25 @@ go 1.26.0
 toolchain go1.26.12
 
 require (
-	github.com/aws/aws-sdk-go-v2 v1.49.0
-	github.com/aws/aws-sdk-go-v2/credentials v1.21.7
-	github.com/aws/aws-sdk-go-v2/service/s3 v1.117.1
+	github.com/aws/aws-sdk-go-v2 v1.51.0
+	github.com/aws/aws-sdk-go-v2/credentials v1.22.1
+	github.com/aws/aws-sdk-go-v2/service/s3 v1.119.1
 	github.com/gin-gonic/gin v1.12.0
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/stretchr/testify v1.12.1
-	golang.org/x/crypto v0.61.0
+	golang.org/x/crypto v0.62.0
 )
 
 require (
-	github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.7.29 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.15 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.15 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.15 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.27 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/checksum v1.11.16 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.15 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.20.15 // indirect
-	github.com/aws/smithy-go v1.28.11 // indirect
+	github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.8.0 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.18 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.18 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.18 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.30 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/checksum v1.11.19 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.18 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.21.0 // indirect
+	github.com/aws/smithy-go v1.31.0 // indirect
 	github.com/bytedance/gopkg v0.1.3 // indirect
 	github.com/bytedance/sonic v1.15.0 // indirect
 	github.com/bytedance/sonic/loader v0.5.0 // indirect
