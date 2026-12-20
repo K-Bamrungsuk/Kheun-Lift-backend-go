@@ -15,6 +15,7 @@ func CORS(allowedOrigin string) gin.HandlerFunc {
 		if c.GetHeader("Origin") == allowedOrigin {
 			c.Header("Access-Control-Allow-Origin", allowedOrigin)
 			c.Header("Access-Control-Allow-Credentials", "true")
+			c.Header("Access-Control-Expose-Headers", "Retry-After")
 			if c.Request.Method == http.MethodOptions { // preflight
 				c.Header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE")
 				c.Header("Access-Control-Allow-Headers", "Content-Type")
