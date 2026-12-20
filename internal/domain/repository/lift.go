@@ -9,6 +9,9 @@ import (
 type LiftRepository interface {
 	ListByUser(ctx context.Context, userID int) ([]entity.Lift, error)
 	ListVerifiedByUser(ctx context.Context, userID int) ([]entity.Lift, error)
+	ListByStatus(ctx context.Context, status string) ([]entity.Lift, error)
+	LockStatus(ctx context.Context, id int32) (string, error)
+	UpdateStatus(ctx context.Context, id int32, status string, rejectCategory, rejectReason *string) (entity.Lift, error)
 	GetByID(ctx context.Context, id int32, viewerID int) (entity.Lift, error)
 	UpdateCaption(ctx context.Context, id int32, userID int, caption string) (entity.Lift, error)
 	DeleteByID(ctx context.Context, id int32, userID int) error

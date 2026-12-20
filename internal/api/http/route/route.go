@@ -71,6 +71,11 @@ func Setup(
 	protected.PATCH("/lifts/:id", handlers.Lift.Update)
 	protected.DELETE("/lifts/:id", handlers.Lift.Delete)
 
+	// Admin
+	admin := protected.Group("/admin", appmiddleware.RequireAdmin)
+	admin.GET("/lifts", handlers.Lift.ListByStatus)
+	admin.PATCH("/lifts/:id/status", handlers.Lift.UpdateStatus)
+
 	// Session
 	protected.POST("/auth/logout", handlers.Auth.Logout)
 }

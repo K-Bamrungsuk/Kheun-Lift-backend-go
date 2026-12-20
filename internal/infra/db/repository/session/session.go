@@ -37,6 +37,7 @@ func (store *Repository) FindSession(ctx context.Context, tokenHash [32]byte) (e
 		&session.User.ID,
 		&session.User.Username,
 		&session.User.Email,
+		&session.User.Role,
 		&session.User.ProfileImage,
 		&session.User.BodyWeight,
 		&session.User.Height,

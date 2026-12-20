@@ -65,3 +65,13 @@ func SessionFromContext(ctx context.Context) (entity.Session, bool) {
 	session, ok := ctx.Value(sessionContextKey{}).(entity.Session)
 	return session, ok
 }
+
+// RequireAdmin runs after RequireSession, which reads the role from the database on every request.
+func RequireAdmin(c *gin.Context) {
+	session, ok := SessionFromContext(c.Request.Context())
+	if !ok || session.User.Role != "admin" {
+		c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"message": "Admins only."})
+		return
+	}
+	c.Next()
+}

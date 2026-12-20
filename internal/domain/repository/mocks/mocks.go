@@ -771,6 +771,74 @@ func (_c *MockLiftRepository_Insert_Call) RunAndReturn(run func(ctx context.Cont
 	return _c
 }
 
+// ListByStatus provides a mock function for the type MockLiftRepository
+func (_mock *MockLiftRepository) ListByStatus(ctx context.Context, status string) ([]entity.Lift, error) {
+	ret := _mock.Called(ctx, status)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ListByStatus")
+	}
+
+	var r0 []entity.Lift
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) ([]entity.Lift, error)); ok {
+		return returnFunc(ctx, status)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) []entity.Lift); ok {
+		r0 = returnFunc(ctx, status)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]entity.Lift)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string) error); ok {
+		r1 = returnFunc(ctx, status)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockLiftRepository_ListByStatus_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ListByStatus'
+type MockLiftRepository_ListByStatus_Call struct {
+	*mock.Call
+}
+
+// ListByStatus is a helper method to define mock.On call
+//   - ctx context.Context
+//   - status string
+func (_e *MockLiftRepository_Expecter) ListByStatus(ctx any, status any) *MockLiftRepository_ListByStatus_Call {
+	return &MockLiftRepository_ListByStatus_Call{Call: _e.mock.On("ListByStatus", ctx, status)}
+}
+
+func (_c *MockLiftRepository_ListByStatus_Call) Run(run func(ctx context.Context, status string)) *MockLiftRepository_ListByStatus_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockLiftRepository_ListByStatus_Call) Return(lifts []entity.Lift, err error) *MockLiftRepository_ListByStatus_Call {
+	_c.Call.Return(lifts, err)
+	return _c
+}
+
+func (_c *MockLiftRepository_ListByStatus_Call) RunAndReturn(run func(ctx context.Context, status string) ([]entity.Lift, error)) *MockLiftRepository_ListByStatus_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // ListByUser provides a mock function for the type MockLiftRepository
 func (_mock *MockLiftRepository) ListByUser(ctx context.Context, userID int) ([]entity.Lift, error) {
 	ret := _mock.Called(ctx, userID)
@@ -907,6 +975,72 @@ func (_c *MockLiftRepository_ListVerifiedByUser_Call) RunAndReturn(run func(ctx 
 	return _c
 }
 
+// LockStatus provides a mock function for the type MockLiftRepository
+func (_mock *MockLiftRepository) LockStatus(ctx context.Context, id int32) (string, error) {
+	ret := _mock.Called(ctx, id)
+
+	if len(ret) == 0 {
+		panic("no return value specified for LockStatus")
+	}
+
+	var r0 string
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int32) (string, error)); ok {
+		return returnFunc(ctx, id)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int32) string); ok {
+		r0 = returnFunc(ctx, id)
+	} else {
+		r0 = ret.Get(0).(string)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, int32) error); ok {
+		r1 = returnFunc(ctx, id)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockLiftRepository_LockStatus_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'LockStatus'
+type MockLiftRepository_LockStatus_Call struct {
+	*mock.Call
+}
+
+// LockStatus is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id int32
+func (_e *MockLiftRepository_Expecter) LockStatus(ctx any, id any) *MockLiftRepository_LockStatus_Call {
+	return &MockLiftRepository_LockStatus_Call{Call: _e.mock.On("LockStatus", ctx, id)}
+}
+
+func (_c *MockLiftRepository_LockStatus_Call) Run(run func(ctx context.Context, id int32)) *MockLiftRepository_LockStatus_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int32
+		if args[1] != nil {
+			arg1 = args[1].(int32)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockLiftRepository_LockStatus_Call) Return(s string, err error) *MockLiftRepository_LockStatus_Call {
+	_c.Call.Return(s, err)
+	return _c
+}
+
+func (_c *MockLiftRepository_LockStatus_Call) RunAndReturn(run func(ctx context.Context, id int32) (string, error)) *MockLiftRepository_LockStatus_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // UpdateCaption provides a mock function for the type MockLiftRepository
 func (_mock *MockLiftRepository) UpdateCaption(ctx context.Context, id int32, userID int, caption string) (entity.Lift, error) {
 	ret := _mock.Called(ctx, id, userID, caption)
@@ -981,6 +1115,90 @@ func (_c *MockLiftRepository_UpdateCaption_Call) Return(lift entity.Lift, err er
 }
 
 func (_c *MockLiftRepository_UpdateCaption_Call) RunAndReturn(run func(ctx context.Context, id int32, userID int, caption string) (entity.Lift, error)) *MockLiftRepository_UpdateCaption_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// UpdateStatus provides a mock function for the type MockLiftRepository
+func (_mock *MockLiftRepository) UpdateStatus(ctx context.Context, id int32, status string, rejectCategory *string, rejectReason *string) (entity.Lift, error) {
+	ret := _mock.Called(ctx, id, status, rejectCategory, rejectReason)
+
+	if len(ret) == 0 {
+		panic("no return value specified for UpdateStatus")
+	}
+
+	var r0 entity.Lift
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int32, string, *string, *string) (entity.Lift, error)); ok {
+		return returnFunc(ctx, id, status, rejectCategory, rejectReason)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int32, string, *string, *string) entity.Lift); ok {
+		r0 = returnFunc(ctx, id, status, rejectCategory, rejectReason)
+	} else {
+		r0 = ret.Get(0).(entity.Lift)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, int32, string, *string, *string) error); ok {
+		r1 = returnFunc(ctx, id, status, rejectCategory, rejectReason)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockLiftRepository_UpdateStatus_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UpdateStatus'
+type MockLiftRepository_UpdateStatus_Call struct {
+	*mock.Call
+}
+
+// UpdateStatus is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id int32
+//   - status string
+//   - rejectCategory *string
+//   - rejectReason *string
+func (_e *MockLiftRepository_Expecter) UpdateStatus(ctx any, id any, status any, rejectCategory any, rejectReason any) *MockLiftRepository_UpdateStatus_Call {
+	return &MockLiftRepository_UpdateStatus_Call{Call: _e.mock.On("UpdateStatus", ctx, id, status, rejectCategory, rejectReason)}
+}
+
+func (_c *MockLiftRepository_UpdateStatus_Call) Run(run func(ctx context.Context, id int32, status string, rejectCategory *string, rejectReason *string)) *MockLiftRepository_UpdateStatus_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int32
+		if args[1] != nil {
+			arg1 = args[1].(int32)
+		}
+		var arg2 string
+		if args[2] != nil {
+			arg2 = args[2].(string)
+		}
+		var arg3 *string
+		if args[3] != nil {
+			arg3 = args[3].(*string)
+		}
+		var arg4 *string
+		if args[4] != nil {
+			arg4 = args[4].(*string)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+			arg3,
+			arg4,
+		)
+	})
+	return _c
+}
+
+func (_c *MockLiftRepository_UpdateStatus_Call) Return(lift entity.Lift, err error) *MockLiftRepository_UpdateStatus_Call {
+	_c.Call.Return(lift, err)
+	return _c
+}
+
+func (_c *MockLiftRepository_UpdateStatus_Call) RunAndReturn(run func(ctx context.Context, id int32, status string, rejectCategory *string, rejectReason *string) (entity.Lift, error)) *MockLiftRepository_UpdateStatus_Call {
 	_c.Call.Return(run)
 	return _c
 }

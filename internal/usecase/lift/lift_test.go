@@ -67,3 +67,40 @@ func TestCreate(t *testing.T) {
 		})
 	}
 }
+
+func TestUpdateStatus(t *testing.T) {
+	category, reason := "lockout", "left knee"
+	tests := []struct {
+		name       string
+		current    string
+		lockErr    error
+		wantErr    error
+		wantUpdate bool
+	}{
+		{name: "pending", current: "pending", wantUpdate: true},
+		{name: "already verified", current: "verified", wantErr: errs.ErrLiftNotPending},
+		{name: "not found", lockErr: errs.ErrLiftNotFound, wantErr: errs.ErrLiftNotFound},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			transactor := mocks.NewMockTransactor(t)
+			transactor.EXPECT().WithinTransaction(mock.Anything, mock.Anything).RunAndReturn(
+				func(ctx context.Context, fn func(ctx context.Context) error) error { return fn(ctx) },
+			)
+			liftRepository := mocks.NewMockLiftRepository(t)
+			liftRepository.EXPECT().LockStatus(mock.Anything, int32(4)).Return(test.current, test.lockErr)
+			if test.wantUpdate {
+				liftRepository.EXPECT().UpdateStatus(mock.Anything, int32(4), "rejected", &category, &reason).Return(entity.Lift{ID: 4}, nil)
+			}
+
+			usecase := liftusecase.New(transactor, liftRepository, mocks.NewMockUserRepository(t), mocks.NewMockExerciseRepository(t), mocks.NewMockWeightClassRepository(t))
+			lift, err := usecase.UpdateStatus(context.Background(), 4, "rejected", &category, &reason)
+
+			assert.ErrorIs(t, err, test.wantErr)
+			if test.wantUpdate {
+				assert.Equal(t, 4, lift.ID)
+			}
+		})
+	}
+}

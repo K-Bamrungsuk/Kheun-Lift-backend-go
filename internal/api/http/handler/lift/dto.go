@@ -19,19 +19,21 @@ type UpdateLiftRequest struct {
 }
 
 type LiftResponse struct {
-	ID            int       `json:"id"`
-	UserID        int       `json:"userId"`
-	ExerciseID    int       `json:"exerciseId"`
-	WeightClassID int       `json:"weightClassId"`
-	Weight        float64   `json:"weight"`
-	Reps          int       `json:"reps"`
-	BodyWeight    *float64  `json:"bodyWeight"`
-	Caption       *string   `json:"caption"`
-	VideoURL      *string   `json:"videoUrl"`
-	Status        string    `json:"status"`
-	CreatedAt     time.Time `json:"createdAt"`
-	UpdatedAt     time.Time `json:"updatedAt"`
-	User          struct {
+	ID             int       `json:"id"`
+	UserID         int       `json:"userId"`
+	ExerciseID     int       `json:"exerciseId"`
+	WeightClassID  int       `json:"weightClassId"`
+	Weight         float64   `json:"weight"`
+	Reps           int       `json:"reps"`
+	BodyWeight     *float64  `json:"bodyWeight"`
+	Caption        *string   `json:"caption"`
+	VideoURL       *string   `json:"videoUrl"`
+	Status         string    `json:"status"`
+	RejectCategory *string   `json:"rejectCategory"`
+	RejectReason   *string   `json:"rejectReason"`
+	CreatedAt      time.Time `json:"createdAt"`
+	UpdatedAt      time.Time `json:"updatedAt"`
+	User           struct {
 		Username     string  `json:"username"`
 		ProfileImage *string `json:"profileImage"`
 	} `json:"user"`
@@ -57,4 +59,10 @@ func newLiftResponses(lifts []entity.Lift) []LiftResponse {
 		responses = append(responses, newLiftResponse(lift))
 	}
 	return responses
+}
+
+type UpdateLiftStatusRequest struct {
+	Status   string  `json:"status"`
+	Category *string `json:"category"`
+	Reason   *string `json:"reason"`
 }

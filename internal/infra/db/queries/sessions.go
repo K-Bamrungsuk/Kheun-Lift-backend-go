@@ -12,7 +12,7 @@ const CreateSession = `
 
 const FindSessionUser = `
 	SELECT
-		u."id", u."username", u."email", u."profileImage",
+		u."id", u."username", u."email", u."role", u."profileImage",
 		u."bodyWeight", u."height", u."gender", u."dateOfBirth",
 		u."createdAt", u."updatedAt"
 	FROM "Sessions" s

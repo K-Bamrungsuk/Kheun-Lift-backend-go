@@ -4,7 +4,7 @@ const CreateUser = `
 	INSERT INTO "Users" ("username", "email", "password", "updatedAt")
 	VALUES ($1, $2, $3, CURRENT_TIMESTAMP)
 	RETURNING
-		"id", "username", "email", "profileImage",
+		"id", "username", "email", "role", "profileImage",
 		"bodyWeight", "height", "gender", "dateOfBirth",
 		"createdAt", "updatedAt"
 `
@@ -48,7 +48,7 @@ const UpdateUser = `
 		"updatedAt" = CURRENT_TIMESTAMP
 	WHERE "id" = $1
 	RETURNING
-		"id", "username", "email", "profileImage",
+		"id", "username", "email", "role", "profileImage",
 		"bodyWeight", "height", "gender", "dateOfBirth",
 		"createdAt", "updatedAt"
 `

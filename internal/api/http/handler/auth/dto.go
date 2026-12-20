@@ -21,6 +21,7 @@ type UserResponse struct {
 	ID           int        `json:"id"`
 	Username     string     `json:"username"`
 	Email        string     `json:"email"`
+	Role         string     `json:"role"`
 	ProfileImage *string    `json:"profileImage"`
 	BodyWeight   *float64   `json:"bodyWeight"`
 	Height       *float64   `json:"height"`

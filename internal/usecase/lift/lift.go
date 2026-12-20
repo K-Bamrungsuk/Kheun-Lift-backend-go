@@ -110,3 +110,27 @@ func (usecase *Usecase) UpdateCaption(ctx context.Context, id int32, userID int,
 func (usecase *Usecase) Delete(ctx context.Context, id int32, userID int) error {
 	return usecase.liftRepository.DeleteByID(ctx, id, userID)
 }
+
+func (usecase *Usecase) ListByStatus(ctx context.Context, status string) ([]entity.Lift, error) {
+	return usecase.liftRepository.ListByStatus(ctx, status)
+}
+
+// The row lock stops two admins from reviewing the same lift at once.
+func (usecase *Usecase) UpdateStatus(ctx context.Context, id int32, status string, rejectCategory, rejectReason *string) (entity.Lift, error) {
+	var updated entity.Lift
+	err := usecase.transactor.WithinTransaction(ctx, func(ctx context.Context) error {
+		current, err := usecase.liftRepository.LockStatus(ctx, id)
+		if err != nil {
+			return err
+		}
+		if current != "pending" {
+			return errs.ErrLiftNotPending
+		}
+		updated, err = usecase.liftRepository.UpdateStatus(ctx, id, status, rejectCategory, rejectReason)
+		return err
+	})
+	if err != nil {
+		return entity.Lift{}, err
+	}
+	return updated, nil
+}

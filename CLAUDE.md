@@ -77,7 +77,7 @@ per commit, in order. The user commits.
 - Cross-subdomain cookies on prod need `COOKIE_DOMAIN=.<domain>`. The code
   supports it, but it is not yet tested on a real domain.
 - Endpoints match the old Express API: `/auth`, `/users`, `/exercises`,
-  `/lifts`, `/leaderboards`, `/weight-classes`. One difference: the
+  `/lifts`, `/leaderboards`, `/weight-classes`, plus new `/admin`. One difference: the
   `/leaderboards/exercises/...` list returns `{message, data}`, not a bare array.
   Other differences: `/leaderboards/*` require a session, and the
   `/leaderboards/exercises/...` lists return 100 per page via `?page=N` (1-based, default 1); `/exercises`
@@ -88,7 +88,7 @@ per commit, in order. The user commits.
   current class (`data: []` when the profile has no class).
 - Mock users and lifts live in `seeds/` and run only via `make seed` (local
   dev). `make migrate` never loads them.
-- No endpoint exists yet to verify or reject lifts.
+- Admins (`Users.role = 'admin'`, set by SQL in the Neon console) list lifts at `GET /admin/lifts?status=` (all at once, no paging yet) and verify/reject at `PATCH /admin/lifts/:id/status`; reject takes a `category` (enum) plus an optional `reason` note; a rejected lift is resubmitted as a new lift.
 
 ## Code layout
 

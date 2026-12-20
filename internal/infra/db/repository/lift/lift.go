@@ -29,7 +29,7 @@ func scanLift(row pgx.Row) (entity.Lift, error) {
 	err := row.Scan(
 		&lift.ID, &lift.UserID, &lift.ExerciseID, &lift.WeightClassID,
 		&lift.Weight, &lift.Reps, &lift.BodyWeight, &lift.Caption, &lift.VideoURL,
-		&lift.Status, &lift.CreatedAt, &lift.UpdatedAt,
+		&lift.Status, &lift.RejectCategory, &lift.RejectReason, &lift.CreatedAt, &lift.UpdatedAt,
 		&lift.User.Username, &lift.User.ProfileImage, &lift.Exercise.Name,
 		&lift.WeightClass.Name, &lift.WeightClass.Gender,
 	)
@@ -47,8 +47,8 @@ func (store *Repository) ListVerifiedByUser(ctx context.Context, userID int) ([]
 	return store.list(ctx, queries.ListVerifiedLiftsByUser, userID)
 }
 
-func (store *Repository) list(ctx context.Context, query string, userID int) ([]entity.Lift, error) {
-	rows, err := db.Executor(ctx, store.pool).Query(ctx, query, userID)
+func (store *Repository) list(ctx context.Context, query string, args ...any) ([]entity.Lift, error) {
+	rows, err := db.Executor(ctx, store.pool).Query(ctx, query, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -63,6 +63,27 @@ func (store *Repository) list(ctx context.Context, query string, userID int) ([]
 		lifts = append(lifts, lift)
 	}
 	return lifts, rows.Err()
+}
+
+func (store *Repository) ListByStatus(ctx context.Context, status string) ([]entity.Lift, error) {
+	return store.list(ctx, queries.ListLiftsByStatus, status)
+}
+
+func (store *Repository) LockStatus(ctx context.Context, id int32) (string, error) {
+	var status string
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.LockLiftStatus, id).Scan(&status)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", errs.ErrLiftNotFound
+	}
+	return status, err
+}
+
+func (store *Repository) UpdateStatus(ctx context.Context, id int32, status string, rejectCategory, rejectReason *string) (entity.Lift, error) {
+	lift, err := scanLift(db.Executor(ctx, store.pool).QueryRow(ctx, queries.UpdateLiftStatus, id, status, rejectCategory, rejectReason))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return entity.Lift{}, errs.ErrLiftNotFound
+	}
+	return lift, err
 }
 
 func (store *Repository) GetByID(ctx context.Context, id int32, viewerID int) (entity.Lift, error) {

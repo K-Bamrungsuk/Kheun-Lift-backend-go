@@ -6,6 +6,7 @@ type User struct {
 	ID           int
 	Username     string
 	Email        string
+	Role         string
 	ProfileImage *string
 	BodyWeight   *float64
 	Height       *float64

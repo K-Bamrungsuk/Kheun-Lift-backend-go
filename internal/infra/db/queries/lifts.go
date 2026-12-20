@@ -2,7 +2,7 @@ package queries
 
 const liftColumns = `
 	SELECT l."id", l."userId", l."exerciseId", l."weightClassId",
-	       l."weight", l."reps", l."bodyWeight", l."caption", l."videoUrl", l."status",
+	       l."weight", l."reps", l."bodyWeight", l."caption", l."videoUrl", l."status", l."rejectCategory", l."rejectReason",
 	       l."createdAt", l."updatedAt", u."username", u."profileImage", e."name", w."name", w."gender"
 `
 
@@ -24,8 +24,27 @@ const ListVerifiedLiftsByUser = liftColumns + `FROM "Lifts" l` + liftJoins + `
 
 const GetLiftByID = liftColumns + `FROM "Lifts" l` + liftJoins + `
 	WHERE l."id" = $1
-	  AND (l."status" = 'verified' OR l."userId" = $2)
+	  AND (l."status" = 'verified' OR l."userId" = $2
+	       OR EXISTS (SELECT 1 FROM "Users" WHERE "id" = $2 AND "role" = 'admin'))
 `
+
+// Oldest first by id: ids follow insert order.
+// shortcut: no limit, verified and rejected grow forever; add cursor paging (?cursor=<id>, 20 per page) once the admin page lists them.
+const ListLiftsByStatus = liftColumns + `FROM "Lifts" l` + liftJoins + `
+	WHERE l."status" = $1
+	ORDER BY l."id"
+`
+
+const LockLiftStatus = `SELECT "status" FROM "Lifts" WHERE "id" = $1 FOR UPDATE`
+
+const UpdateLiftStatus = `
+	WITH updated AS (
+		UPDATE "Lifts"
+		SET "status" = $2, "rejectCategory" = $3, "rejectReason" = $4, "updatedAt" = CURRENT_TIMESTAMP
+		WHERE "id" = $1
+		RETURNING *
+	)
+` + liftColumns + `FROM updated l` + liftJoins
 
 const LiftExists = `
 	SELECT EXISTS (
