@@ -61,7 +61,7 @@ func (mailer *ResendMailer) SendPasswordReset(ctx context.Context, to, code stri
 		return err
 	}
 	defer response.Body.Close()
-	io.Copy(io.Discard, response.Body)
+	_, _ = io.Copy(io.Discard, response.Body)
 
 	if response.StatusCode < 200 || response.StatusCode > 299 {
 		return fmt.Errorf("resend returned status %d", response.StatusCode)
