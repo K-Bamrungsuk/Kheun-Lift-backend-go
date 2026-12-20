@@ -3,11 +3,13 @@ package email
 import (
 	"bytes"
 	"context"
+	_ "embed"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 
 	"kheun-Lift-backend-go/internal/domain/gateway"
@@ -22,6 +24,9 @@ type ResendMailer struct {
 
 var _ gateway.PasswordResetMailer = (*ResendMailer)(nil)
 
+//go:embed password_reset.html
+var passwordResetHTML string
+
 func NewResendMailer(apiKey, from string) *ResendMailer {
 	return &ResendMailer{apiKey: apiKey, from: from, client: &http.Client{Timeout: 10 * time.Second}}
 }
@@ -35,7 +40,9 @@ func (mailer *ResendMailer) SendPasswordReset(ctx context.Context, to, code stri
 		"from":    mailer.from,
 		"to":      []string{to},
 		"subject": "Your Kheun Lift password reset code",
-		"text":    "Your Kheun Lift password reset code is: " + code + ". It expires in 10 minutes. If you did not ask for it, ignore this email.",
+		// Plain ReplaceAll is safe: the code is 6 digits made by the server, never user input.
+		"html": strings.ReplaceAll(passwordResetHTML, "{{CODE}}", code),
+		"text": "Your Kheun Lift password reset code is: " + code + ". It expires in 10 minutes. If you did not ask for it, ignore this email.",
 	})
 	if err != nil {
 		return err
