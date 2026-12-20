@@ -1,0 +1,26 @@
+info:
+  name: Create Lift Record
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/lifts"
+  body:
+    type: json
+    data: |-
+      {
+        "exerciseId": 3,
+        "weight": 140,
+        "reps": 2,
+        "caption": "ทดสอบยก",
+        "videoUrl": "https://example.com/video"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

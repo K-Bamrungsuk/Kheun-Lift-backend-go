@@ -1,0 +1,20 @@
+info:
+  name: Get Leaderboard by Exercise ID querying by Gender
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{base_url}}/leaderboards/exercises/1?gender=male"
+  params:
+    - name: gender
+      value: male
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
