@@ -16,9 +16,11 @@ import (
 	exerciserepository "kheun-Lift-backend-go/internal/infra/db/repository/exercise"
 	leaderboardrepository "kheun-Lift-backend-go/internal/infra/db/repository/leaderboard"
 	liftrepository "kheun-Lift-backend-go/internal/infra/db/repository/lift"
+	passwordresetrepository "kheun-Lift-backend-go/internal/infra/db/repository/passwordreset"
 	sessionrepository "kheun-Lift-backend-go/internal/infra/db/repository/session"
 	userrepository "kheun-Lift-backend-go/internal/infra/db/repository/user"
 	weightclassrepository "kheun-Lift-backend-go/internal/infra/db/repository/weightclass"
+	"kheun-Lift-backend-go/internal/infra/email"
 	"kheun-Lift-backend-go/internal/infra/r2"
 	authusecase "kheun-Lift-backend-go/internal/usecase/auth"
 	exerciseusecase "kheun-Lift-backend-go/internal/usecase/exercise"
@@ -38,6 +40,9 @@ type dependency struct {
 func newDependency(appConfig config.Config, pool *pgxpool.Pool) dependency {
 	if appConfig.R2.Bucket == "" {
 		log.Println("R2_BUCKET is not set: profile image upload and delete will fail")
+	}
+	if appConfig.ResendAPIKey == "" || appConfig.EmailFrom == "" {
+		log.Println("RESEND_API_KEY or EMAIL_FROM is not set: password reset emails will not be sent")
 	}
 	// Shared: used by more than one feature
 	transactor := db.NewTransactor(pool)
@@ -69,7 +74,9 @@ func newDependency(appConfig config.Config, pool *pgxpool.Pool) dependency {
 
 	// Auth
 	sessionRepository := sessionrepository.New(pool)
-	authUsecase := authusecase.New(userRepository, sessionRepository)
+	passwordResetRepository := passwordresetrepository.New(pool)
+	resendMailer := email.NewResendMailer(appConfig.ResendAPIKey, appConfig.EmailFrom)
+	authUsecase := authusecase.New(transactor, userRepository, sessionRepository, passwordResetRepository, resendMailer)
 	authHandler := authhandler.New(authUsecase, sessionCookie)
 
 	// User

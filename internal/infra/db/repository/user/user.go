@@ -138,3 +138,14 @@ func (store *Repository) Delete(ctx context.Context, userID int) error {
 	}
 	return nil
 }
+
+func (store *Repository) UpdatePassword(ctx context.Context, userID int, passwordHash string) error {
+	result, err := db.Executor(ctx, store.pool).Exec(ctx, queries.UpdatePassword, userID, passwordHash)
+	if err != nil {
+		return err
+	}
+	if result.RowsAffected() == 0 {
+		return errs.ErrUserNotFound
+	}
+	return nil
+}

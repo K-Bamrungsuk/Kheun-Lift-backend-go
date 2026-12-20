@@ -56,3 +56,8 @@ func (store *Repository) DeleteSession(ctx context.Context, tokenHash [32]byte) 
 	_, err := db.Executor(ctx, store.pool).Exec(ctx, queries.DeleteSession, tokenHash[:])
 	return err
 }
+
+func (store *Repository) DeleteByUser(ctx context.Context, userID int) error {
+	_, err := db.Executor(ctx, store.pool).Exec(ctx, queries.DeleteSessionsByUser, userID)
+	return err
+}

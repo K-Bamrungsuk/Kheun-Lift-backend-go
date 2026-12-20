@@ -52,3 +52,9 @@ const UpdateUser = `
 		"bodyWeight", "height", "gender", "dateOfBirth",
 		"createdAt", "updatedAt"
 `
+
+const UpdatePassword = `
+	UPDATE "Users"
+	SET "password" = $2, "updatedAt" = CURRENT_TIMESTAMP
+	WHERE "id" = $1
+`

@@ -23,6 +23,8 @@ type Config struct {
 	CookieDomain          string
 	TrustedPlatformHeader string
 	R2                    R2Config
+	ResendAPIKey          string
+	EmailFrom             string
 }
 
 // Load reads the environment once and checks the required values.
@@ -56,5 +58,7 @@ func Load() (Config, error) {
 			Bucket:          os.Getenv("R2_BUCKET"),
 			PublicURL:       os.Getenv("R2_PUBLIC_URL"),
 		},
+		ResendAPIKey: os.Getenv("RESEND_API_KEY"),
+		EmailFrom:    os.Getenv("EMAIL_FROM"),
 	}, nil
 }

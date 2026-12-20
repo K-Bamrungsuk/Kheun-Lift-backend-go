@@ -40,6 +40,10 @@ func Setup(
 	authRateLimit := appmiddleware.RateLimit()
 	router.POST("/auth/register", authRateLimit, handlers.Auth.Register)
 	router.POST("/auth/login", authRateLimit, handlers.Auth.Login)
+	// Own limiter: a login burst must not block reset, and the reverse.
+	passwordRateLimit := appmiddleware.RateLimit()
+	router.POST("/auth/password/forgot", passwordRateLimit, handlers.Auth.ForgotPassword)
+	router.POST("/auth/password/reset", passwordRateLimit, handlers.Auth.ResetPassword)
 
 	// Public reference data: Next caches it without a cookie.
 	router.GET("/exercises", handlers.Exercise.List)

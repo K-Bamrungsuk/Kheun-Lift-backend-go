@@ -10,16 +10,32 @@ import (
 
 	"kheun-Lift-backend-go/internal/domain/entity"
 	"kheun-Lift-backend-go/internal/domain/errs"
+	"kheun-Lift-backend-go/internal/domain/gateway"
 	"kheun-Lift-backend-go/internal/domain/repository"
 )
 
 type Usecase struct {
-	userRepository    repository.UserRepository
-	sessionRepository repository.SessionRepository
+	transactor              repository.Transactor
+	userRepository          repository.UserRepository
+	sessionRepository       repository.SessionRepository
+	passwordResetRepository repository.PasswordResetRepository
+	mailer                  gateway.PasswordResetMailer
 }
 
-func New(userRepository repository.UserRepository, sessionRepository repository.SessionRepository) *Usecase {
-	return &Usecase{userRepository: userRepository, sessionRepository: sessionRepository}
+func New(
+	transactor repository.Transactor,
+	userRepository repository.UserRepository,
+	sessionRepository repository.SessionRepository,
+	passwordResetRepository repository.PasswordResetRepository,
+	mailer gateway.PasswordResetMailer,
+) *Usecase {
+	return &Usecase{
+		transactor:              transactor,
+		userRepository:          userRepository,
+		sessionRepository:       sessionRepository,
+		passwordResetRepository: passwordResetRepository,
+		mailer:                  mailer,
+	}
 }
 
 type RegisterInput struct {

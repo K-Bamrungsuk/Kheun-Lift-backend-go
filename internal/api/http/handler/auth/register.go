@@ -16,26 +16,34 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+func validateEmail(email string) string {
+	address, err := mail.ParseAddress(email)
+	if err != nil || address.Address != email ||
+		len(email) > 254 ||
+		strings.ContainsAny(email, "\r\n") {
+		return "Please enter a valid email address."
+	}
+	return ""
+}
+
+func validatePassword(password string) string {
+	if utf8.RuneCountInString(password) < 6 {
+		return "Password must be at least 6 characters."
+	}
+	if len(password) > 1024 {
+		return "Password must be at most 1024 bytes."
+	}
+	return ""
+}
+
 func validateRegister(input RegisterRequest) string {
 	if usernameLength := utf8.RuneCountInString(input.Username); usernameLength < 1 || usernameLength > 20 {
 		return "Username must be between 1 and 20 characters."
 	}
-
-	address, err := mail.ParseAddress(input.Email)
-	if err != nil || address.Address != input.Email ||
-		len(input.Email) > 254 ||
-		strings.ContainsAny(input.Email, "\r\n") {
-		return "Please enter a valid email address."
+	if message := validateEmail(input.Email); message != "" {
+		return message
 	}
-
-	if utf8.RuneCountInString(input.Password) < 6 {
-		return "Password must be at least 6 characters."
-	}
-	if len(input.Password) > 1024 {
-		return "Password must be at most 1024 bytes."
-	}
-
-	return ""
+	return validatePassword(input.Password)
 }
 
 func (handler *Handler) Register(c *gin.Context) {

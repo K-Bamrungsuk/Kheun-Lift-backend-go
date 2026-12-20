@@ -25,3 +25,8 @@ const DeleteSession = `
 	DELETE FROM "Sessions"
 	WHERE "tokenHash" = $1
 `
+
+const DeleteSessionsByUser = `
+	DELETE FROM "Sessions"
+	WHERE "userId" = $1
+`

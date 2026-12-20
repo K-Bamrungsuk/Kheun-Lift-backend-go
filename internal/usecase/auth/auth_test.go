@@ -52,7 +52,7 @@ func TestLogin(t *testing.T) {
 				)
 			}
 
-			result, err := New(userRepository, sessionRepository).Login(context.Background(), LoginInput{Email: user.Email, Password: test.password})
+			result, err := New(nil, userRepository, sessionRepository, nil, nil).Login(context.Background(), LoginInput{Email: user.Email, Password: test.password})
 
 			assert.ErrorIs(t, err, test.wantErr)
 			if test.wantSession {
