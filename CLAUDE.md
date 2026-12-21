@@ -63,6 +63,11 @@ that message. When work is ready, suggest a short commit message and list
 its files. If the work should be split, give one message and file list
 per commit, in order. The user commits.
 
+### 7. Ask before adding a dependency
+Adding a Go module or npm package is allowed. First name the package,
+what it pulls in, and why the standard library or an installed package
+is not enough, then wait for approval.
+
 ## How the apps fit together
 
 - This API runs on port `3001`; Next runs on `3002` (port 3000 is taken on
