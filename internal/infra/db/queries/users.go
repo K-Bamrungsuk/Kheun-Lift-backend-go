@@ -3,6 +3,8 @@ package queries
 const CreateUser = `
 	INSERT INTO "Users" ("username", "email", "password", "updatedAt")
 	VALUES ($1, $2, $3, CURRENT_TIMESTAMP)
+	-- A taken username returns no row instead of an error, so a surrounding transaction stays usable for a retry.
+	ON CONFLICT ("username") DO NOTHING
 	RETURNING
 		"id", "username", "email", "role", "profileImage",
 		"bodyWeight", "height", "gender", "dateOfBirth",

@@ -11,7 +11,6 @@ import (
 
 	"kheun-Lift-backend-go/internal/api/http/middleware"
 	"kheun-Lift-backend-go/internal/domain/errs"
-	authusecase "kheun-Lift-backend-go/internal/usecase/auth"
 
 	"github.com/gin-gonic/gin"
 )
@@ -36,16 +35,6 @@ func validatePassword(password string) string {
 	return ""
 }
 
-func validateRegister(input RegisterRequest) string {
-	if usernameLength := utf8.RuneCountInString(input.Username); usernameLength < 1 || usernameLength > 20 {
-		return "Username must be between 1 and 20 characters."
-	}
-	if message := validateEmail(input.Email); message != "" {
-		return message
-	}
-	return validatePassword(input.Password)
-}
-
 func (handler *Handler) Register(c *gin.Context) {
 	c.Header("Cache-Control", "no-store")
 
@@ -54,14 +43,44 @@ func (handler *Handler) Register(c *gin.Context) {
 		return
 	}
 
-	input.Username = strings.TrimSpace(input.Username)
 	// Mail providers ignore case, so Bob@ and bob@ must be one account.
 	input.Email = strings.ToLower(strings.TrimSpace(input.Email))
+	if message := validateEmail(input.Email); message != "" {
+		c.JSON(http.StatusBadRequest, gin.H{"message": message})
+		return
+	}
 
-	if message := validateRegister(input); message != "" {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"message": message,
-		})
+	if err := handler.authUsecase.Register(c.Request.Context(), input.Email); err != nil {
+		log.Printf("Request sign-up code failed: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Unable to send sign-up code."})
+		return
+	}
+
+	// Same answer for a registered email, cooldown and daily cap, so it never reveals which emails exist.
+	c.JSON(http.StatusOK, gin.H{"message": "If this email is not registered yet, we sent a 6-digit code."})
+}
+
+func (handler *Handler) VerifyRegistration(c *gin.Context) {
+	c.Header("Cache-Control", "no-store")
+
+	var input VerifyRegistrationRequest
+	if !middleware.DecodeBody(c, &input) {
+		return
+	}
+
+	input.Email = strings.ToLower(strings.TrimSpace(input.Email))
+	input.Code = strings.TrimSpace(input.Code)
+
+	if message := validateEmail(input.Email); message != "" {
+		c.JSON(http.StatusBadRequest, gin.H{"message": message})
+		return
+	}
+	if message := validatePassword(input.Password); message != "" {
+		c.JSON(http.StatusBadRequest, gin.H{"message": message})
+		return
+	}
+	if !isSixDigits(input.Code) {
+		c.JSON(http.StatusBadRequest, gin.H{"message": errs.ErrSignupCodeInvalid.Error()})
 		return
 	}
 
@@ -69,35 +88,30 @@ func (handler *Handler) Register(c *gin.Context) {
 	case handler.registerSlots <- struct{}{}:
 		defer func() { <-handler.registerSlots }()
 	case <-c.Request.Context().Done():
-		c.JSON(http.StatusServiceUnavailable, gin.H{
-			"message": "Registration is busy. Please try again.",
-		})
+		c.JSON(http.StatusServiceUnavailable, gin.H{"message": "Registration is busy. Please try again."})
 		return
 	case <-time.After(5 * time.Second):
-		c.JSON(http.StatusServiceUnavailable, gin.H{
-			"message": "Registration is busy. Please try again.",
-		})
+		c.JSON(http.StatusServiceUnavailable, gin.H{"message": "Registration is busy. Please try again."})
 		return
 	}
 
-	user, err := handler.authUsecase.Register(c.Request.Context(), authusecase.RegisterInput(input))
-	if err != nil {
-		if errors.Is(err, errs.ErrUserAlreadyRegistered) {
-			c.JSON(http.StatusConflict, gin.H{
-				"message": "Username or email is already registered.",
-			})
-			return
-		}
-
-		log.Printf("Create user failed: %v", err)
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Unable to register.",
-		})
+	result, err := handler.authUsecase.VerifyRegistration(c.Request.Context(), input.Email, input.Code, input.Password)
+	switch {
+	case errors.Is(err, errs.ErrSignupCodeInvalid):
+		c.JSON(http.StatusBadRequest, gin.H{"message": errs.ErrSignupCodeInvalid.Error()})
+		return
+	case errors.Is(err, errs.ErrUserAlreadyRegistered):
+		c.JSON(http.StatusConflict, gin.H{"message": errs.ErrUserAlreadyRegistered.Error()})
+		return
+	case err != nil:
+		log.Printf("Verify sign-up failed: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Unable to register."})
 		return
 	}
 
-	c.JSON(http.StatusCreated, map[string]any{
+	handler.sessionCookie.Set(c.Writer, result.Token, result.ExpiresAt)
+	c.JSON(http.StatusCreated, gin.H{
 		"message": "Registration successful! Ready to smash your PR?",
-		"data":    newUserResponse(user),
+		"data":    newLoginUserResponse(result.User),
 	})
 }

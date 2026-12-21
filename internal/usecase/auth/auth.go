@@ -18,30 +18,27 @@ type Usecase struct {
 	transactor              repository.Transactor
 	userRepository          repository.UserRepository
 	sessionRepository       repository.SessionRepository
+	registrationRepository  repository.RegistrationRepository
 	passwordResetRepository repository.PasswordResetRepository
-	mailer                  gateway.PasswordResetMailer
+	mailer                  gateway.AuthMailer
 }
 
 func New(
 	transactor repository.Transactor,
 	userRepository repository.UserRepository,
 	sessionRepository repository.SessionRepository,
+	registrationRepository repository.RegistrationRepository,
 	passwordResetRepository repository.PasswordResetRepository,
-	mailer gateway.PasswordResetMailer,
+	mailer gateway.AuthMailer,
 ) *Usecase {
 	return &Usecase{
 		transactor:              transactor,
 		userRepository:          userRepository,
 		sessionRepository:       sessionRepository,
+		registrationRepository:  registrationRepository,
 		passwordResetRepository: passwordResetRepository,
 		mailer:                  mailer,
 	}
-}
-
-type RegisterInput struct {
-	Username string
-	Email    string
-	Password string
 }
 
 type LoginInput struct {
@@ -53,16 +50,6 @@ type LoginResult struct {
 	User      entity.LoginUser
 	Token     string
 	ExpiresAt time.Time
-}
-
-func (usecase *Usecase) Register(ctx context.Context, input RegisterInput) (entity.User, error) {
-	passwordHash := hashPassword(input.Password)
-
-	// Started after hashing so the slow hash does not use up the database budget.
-	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
-	defer cancel()
-
-	return usecase.userRepository.CreateUser(ctx, input.Username, input.Email, passwordHash)
 }
 
 func (usecase *Usecase) Login(ctx context.Context, input LoginInput) (LoginResult, error) {

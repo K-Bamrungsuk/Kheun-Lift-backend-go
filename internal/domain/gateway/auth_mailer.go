@@ -2,6 +2,7 @@ package gateway
 
 import "context"
 
-type PasswordResetMailer interface {
+type AuthMailer interface {
+	SendSignupCode(ctx context.Context, to, code string) error
 	SendPasswordReset(ctx context.Context, to, code string) error
 }

@@ -37,8 +37,11 @@ func Setup(
 	router.GET("/health", healthcheck.Handle)
 
 	// Public authentication
+	// Own limiter: sign-up sends mail and hashes, and a burst of it must not block login.
+	signupRateLimit := appmiddleware.RateLimit()
+	router.POST("/auth/register", signupRateLimit, handlers.Auth.Register)
+	router.POST("/auth/register/verify", signupRateLimit, handlers.Auth.VerifyRegistration)
 	authRateLimit := appmiddleware.RateLimit()
-	router.POST("/auth/register", authRateLimit, handlers.Auth.Register)
 	router.POST("/auth/login", authRateLimit, handlers.Auth.Login)
 	// Own limiter: a login burst must not block reset, and the reverse.
 	passwordRateLimit := appmiddleware.RateLimit()

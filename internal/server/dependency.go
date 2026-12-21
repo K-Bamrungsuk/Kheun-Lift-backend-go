@@ -17,6 +17,7 @@ import (
 	leaderboardrepository "kheun-Lift-backend-go/internal/infra/db/repository/leaderboard"
 	liftrepository "kheun-Lift-backend-go/internal/infra/db/repository/lift"
 	passwordresetrepository "kheun-Lift-backend-go/internal/infra/db/repository/passwordreset"
+	registrationrepository "kheun-Lift-backend-go/internal/infra/db/repository/registration"
 	sessionrepository "kheun-Lift-backend-go/internal/infra/db/repository/session"
 	userrepository "kheun-Lift-backend-go/internal/infra/db/repository/user"
 	weightclassrepository "kheun-Lift-backend-go/internal/infra/db/repository/weightclass"
@@ -74,9 +75,10 @@ func newDependency(appConfig config.Config, pool *pgxpool.Pool) dependency {
 
 	// Auth
 	sessionRepository := sessionrepository.New(pool)
+	registrationRepository := registrationrepository.New(pool)
 	passwordResetRepository := passwordresetrepository.New(pool)
 	resendMailer := email.NewResendMailer(appConfig.ResendAPIKey, appConfig.EmailFrom)
-	authUsecase := authusecase.New(transactor, userRepository, sessionRepository, passwordResetRepository, resendMailer)
+	authUsecase := authusecase.New(transactor, userRepository, sessionRepository, registrationRepository, passwordResetRepository, resendMailer)
 	authHandler := authhandler.New(authUsecase, sessionCookie)
 
 	// User

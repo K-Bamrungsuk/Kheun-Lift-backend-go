@@ -2,12 +2,9 @@ package auth
 
 import (
 	"context"
-	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
-	"fmt"
 	"log"
-	"math/big"
 	"time"
 
 	"kheun-Lift-backend-go/internal/domain/errs"
@@ -15,11 +12,10 @@ import (
 
 // ForgotPassword answers nil for unknown emails and for a failed mail, so the caller cannot tell which emails exist.
 func (usecase *Usecase) ForgotPassword(ctx context.Context, email string) error {
-	number, err := rand.Int(rand.Reader, big.NewInt(1_000_000))
+	code, err := sixDigits()
 	if err != nil {
 		return err
 	}
-	code := fmt.Sprintf("%06d", number)
 
 	dbCtx, cancelDB := context.WithTimeout(ctx, 5*time.Second)
 	defer cancelDB()

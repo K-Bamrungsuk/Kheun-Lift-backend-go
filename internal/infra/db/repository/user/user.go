@@ -51,7 +51,10 @@ func (store *Repository) CreateUser(ctx context.Context, username, email, passwo
 		&user.CreatedAt,
 		&user.UpdatedAt,
 	)
-	if db.IsUniqueViolation(err) {
+	if errors.Is(err, pgx.ErrNoRows) {
+		return entity.User{}, errs.ErrUsernameTaken
+	}
+	if db.IsUniqueViolationOn(err, "Users_email_key") {
 		return entity.User{}, errs.ErrUserAlreadyRegistered
 	}
 	return user, err

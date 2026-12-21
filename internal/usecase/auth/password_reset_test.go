@@ -15,6 +15,11 @@ import (
 
 type fakeMailer struct{ codes []string }
 
+func (mailer *fakeMailer) SendSignupCode(ctx context.Context, to, code string) error {
+	mailer.codes = append(mailer.codes, code)
+	return nil
+}
+
 func (mailer *fakeMailer) SendPasswordReset(ctx context.Context, to, code string) error {
 	mailer.codes = append(mailer.codes, code)
 	return nil
@@ -43,7 +48,7 @@ func TestForgotPassword(t *testing.T) {
 			)
 			mailer := &fakeMailer{}
 
-			err := New(nil, nil, nil, passwordResetRepository, mailer).ForgotPassword(context.Background(), "lifter@example.com")
+			err := New(nil, nil, nil, nil, passwordResetRepository, mailer).ForgotPassword(context.Background(), "lifter@example.com")
 
 			assert.NoError(t, err)
 			if !test.wantMail {
@@ -112,7 +117,7 @@ func TestResetPassword(t *testing.T) {
 				)
 			}
 
-			err := New(transactor, userRepository, sessionRepository, passwordResetRepository, &fakeMailer{}).
+			err := New(transactor, userRepository, sessionRepository, nil, passwordResetRepository, &fakeMailer{}).
 				ResetPassword(context.Background(), "lifter@example.com", test.code, "new password")
 
 			assert.ErrorIs(t, err, test.wantErr)

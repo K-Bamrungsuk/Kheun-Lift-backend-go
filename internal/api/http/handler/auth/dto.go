@@ -7,8 +7,12 @@ import (
 )
 
 type RegisterRequest struct {
-	Username string `json:"username"`
+	Email string `json:"email"`
+}
+
+type VerifyRegistrationRequest struct {
 	Email    string `json:"email"`
+	Code     string `json:"code"`
 	Password string `json:"password"`
 }
 
@@ -45,11 +49,6 @@ type LoginUserResponse struct {
 	ID       int    `json:"id"`
 	Username string `json:"username"`
 	Email    string `json:"email"`
-}
-
-func newUserResponse(user entity.User) UserResponse {
-	// Struct conversion ignores tags; it stops compiling if the entity and DTO fields differ.
-	return UserResponse(user)
 }
 
 func newLoginUserResponse(user entity.LoginUser) LoginUserResponse {
