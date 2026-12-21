@@ -12,7 +12,7 @@ type RegisterRequest struct {
 
 type VerifyRegistrationRequest struct {
 	Email    string `json:"email"`
-	Code     string `json:"code"`
+	OTP      string `json:"otp"`
 	Password string `json:"password"`
 }
 
@@ -27,7 +27,7 @@ type ForgotPasswordRequest struct {
 
 type ResetPasswordRequest struct {
 	Email    string `json:"email"`
-	Code     string `json:"code"`
+	OTP      string `json:"otp"`
 	Password string `json:"password"`
 }
 

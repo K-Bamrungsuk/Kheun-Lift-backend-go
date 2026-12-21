@@ -24,11 +24,11 @@ type ResendMailer struct {
 
 var _ gateway.AuthMailer = (*ResendMailer)(nil)
 
-//go:embed code.html
-var codeHTML string
+//go:embed otp.html
+var otpHTML string
 
-// codeEmail holds the lines that differ between the code emails; the rest of code.html is shared.
-type codeEmail struct {
+// otpEmail holds the lines that differ between the OTP emails; the rest of otp.html is shared.
+type otpEmail struct {
 	subject string
 	heading string
 	intro   string
@@ -36,16 +36,16 @@ type codeEmail struct {
 }
 
 var (
-	signupEmail = codeEmail{
-		subject: "Your Kheun Lift sign-up code",
+	signupEmail = otpEmail{
+		subject: "Your Kheun Lift sign-up OTP",
 		heading: "Confirm your email",
-		intro:   "Enter this code on the Kheun Lift sign-up page to choose your password and finish creating your account.",
-		ignore:  "Didn't ask for this? Ignore this email. No account is created without the code.",
+		intro:   "Enter this OTP on the Kheun Lift sign-up page to choose your password and finish creating your account.",
+		ignore:  "Didn't ask for this? Ignore this email. No account is created without the OTP.",
 	}
-	passwordResetEmail = codeEmail{
-		subject: "Your Kheun Lift password reset code",
+	passwordResetEmail = otpEmail{
+		subject: "Your Kheun Lift password reset OTP",
 		heading: "Reset your password",
-		intro:   "Enter this code on the Kheun Lift reset page to choose a new password.",
+		intro:   "Enter this OTP on the Kheun Lift reset page to choose a new password.",
 		ignore:  "Didn't ask for this? Ignore this email. Your password stays the same.",
 	}
 )
@@ -54,34 +54,34 @@ func NewResendMailer(apiKey, from string) *ResendMailer {
 	return &ResendMailer{apiKey: apiKey, from: from, client: &http.Client{Timeout: 10 * time.Second}}
 }
 
-func (mailer *ResendMailer) SendSignupCode(ctx context.Context, to, code string) error {
-	return mailer.sendCode(ctx, to, code, signupEmail)
+func (mailer *ResendMailer) SendSignupOTP(ctx context.Context, to, otp string) error {
+	return mailer.sendOTP(ctx, to, otp, signupEmail)
 }
 
-func (mailer *ResendMailer) SendPasswordReset(ctx context.Context, to, code string) error {
-	return mailer.sendCode(ctx, to, code, passwordResetEmail)
+func (mailer *ResendMailer) SendPasswordReset(ctx context.Context, to, otp string) error {
+	return mailer.sendOTP(ctx, to, otp, passwordResetEmail)
 }
 
-func (mailer *ResendMailer) sendCode(ctx context.Context, to, code string, content codeEmail) error {
+func (mailer *ResendMailer) sendOTP(ctx context.Context, to, otp string, content otpEmail) error {
 	if mailer.apiKey == "" {
 		return errors.New("RESEND_API_KEY is not set")
 	}
 
-	// Plain replacement is safe: the code is 6 digits made by the server and the other values are constants above, never user input.
+	// Plain replacement is safe: the OTP is 6 digits made by the server and the other values are constants above, never user input.
 	html := strings.NewReplacer(
 		"{{TITLE}}", content.subject,
 		"{{HEADING}}", content.heading,
 		"{{INTRO}}", content.intro,
 		"{{IGNORE}}", content.ignore,
-		"{{CODE}}", code,
-	).Replace(codeHTML)
+		"{{OTP}}", otp,
+	).Replace(otpHTML)
 
 	body, err := json.Marshal(map[string]any{
 		"from":    mailer.from,
 		"to":      []string{to},
 		"subject": content.subject,
 		"html":    html,
-		"text":    content.subject + ": " + code + ". It expires in 10 minutes. " + content.ignore,
+		"text":    content.subject + ": " + otp + ". It expires in 10 minutes. " + content.ignore,
 	})
 	if err != nil {
 		return err
@@ -96,7 +96,7 @@ func (mailer *ResendMailer) sendCode(ctx context.Context, to, code string, conte
 
 	response, err := mailer.client.Do(request)
 	if err != nil {
-		// The client error holds only the URL and the cause: no key, body or code.
+		// The client error holds only the URL and the cause: no key, body or OTP.
 		return err
 	}
 	defer response.Body.Close()

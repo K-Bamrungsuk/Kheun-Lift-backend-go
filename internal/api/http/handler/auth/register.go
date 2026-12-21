@@ -51,13 +51,13 @@ func (handler *Handler) Register(c *gin.Context) {
 	}
 
 	if err := handler.authUsecase.Register(c.Request.Context(), input.Email); err != nil {
-		log.Printf("Request sign-up code failed: %v", err)
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Unable to send sign-up code."})
+		log.Printf("Request sign-up OTP failed: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Unable to send sign-up OTP."})
 		return
 	}
 
 	// Same answer for a registered email, cooldown and daily cap, so it never reveals which emails exist.
-	c.JSON(http.StatusOK, gin.H{"message": "If this email is not registered yet, we sent a 6-digit code."})
+	c.JSON(http.StatusOK, gin.H{"message": "If this email is not registered yet, we sent a 6-digit OTP."})
 }
 
 func (handler *Handler) VerifyRegistration(c *gin.Context) {
@@ -69,7 +69,7 @@ func (handler *Handler) VerifyRegistration(c *gin.Context) {
 	}
 
 	input.Email = strings.ToLower(strings.TrimSpace(input.Email))
-	input.Code = strings.TrimSpace(input.Code)
+	input.OTP = strings.TrimSpace(input.OTP)
 
 	if message := validateEmail(input.Email); message != "" {
 		c.JSON(http.StatusBadRequest, gin.H{"message": message})
@@ -79,8 +79,8 @@ func (handler *Handler) VerifyRegistration(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"message": message})
 		return
 	}
-	if !isSixDigits(input.Code) {
-		c.JSON(http.StatusBadRequest, gin.H{"message": errs.ErrSignupCodeInvalid.Error()})
+	if !isSixDigits(input.OTP) {
+		c.JSON(http.StatusBadRequest, gin.H{"message": errs.ErrSignupOTPInvalid.Error()})
 		return
 	}
 
@@ -95,10 +95,10 @@ func (handler *Handler) VerifyRegistration(c *gin.Context) {
 		return
 	}
 
-	result, err := handler.authUsecase.VerifyRegistration(c.Request.Context(), input.Email, input.Code, input.Password)
+	result, err := handler.authUsecase.VerifyRegistration(c.Request.Context(), input.Email, input.OTP, input.Password)
 	switch {
-	case errors.Is(err, errs.ErrSignupCodeInvalid):
-		c.JSON(http.StatusBadRequest, gin.H{"message": errs.ErrSignupCodeInvalid.Error()})
+	case errors.Is(err, errs.ErrSignupOTPInvalid):
+		c.JSON(http.StatusBadRequest, gin.H{"message": errs.ErrSignupOTPInvalid.Error()})
 		return
 	case errors.Is(err, errs.ErrUserAlreadyRegistered):
 		c.JSON(http.StatusConflict, gin.H{"message": errs.ErrUserAlreadyRegistered.Error()})

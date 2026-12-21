@@ -13,15 +13,15 @@ import (
 	"github.com/stretchr/testify/mock"
 )
 
-type fakeMailer struct{ codes []string }
+type fakeMailer struct{ otps []string }
 
-func (mailer *fakeMailer) SendSignupCode(ctx context.Context, to, code string) error {
-	mailer.codes = append(mailer.codes, code)
+func (mailer *fakeMailer) SendSignupOTP(ctx context.Context, to, otp string) error {
+	mailer.otps = append(mailer.otps, otp)
 	return nil
 }
 
-func (mailer *fakeMailer) SendPasswordReset(ctx context.Context, to, code string) error {
-	mailer.codes = append(mailer.codes, code)
+func (mailer *fakeMailer) SendPasswordReset(ctx context.Context, to, otp string) error {
+	mailer.otps = append(mailer.otps, otp)
 	return nil
 }
 
@@ -41,8 +41,8 @@ func TestForgotPassword(t *testing.T) {
 			var savedHash [32]byte
 			passwordResetRepository := mocks.NewMockPasswordResetRepository(t)
 			passwordResetRepository.EXPECT().Request(mock.Anything, "lifter@example.com", mock.Anything).RunAndReturn(
-				func(ctx context.Context, email string, codeHash [32]byte) (bool, error) {
-					savedHash = codeHash
+				func(ctx context.Context, email string, otpHash [32]byte) (bool, error) {
+					savedHash = otpHash
 					return test.sent, nil
 				},
 			)
@@ -52,12 +52,12 @@ func TestForgotPassword(t *testing.T) {
 
 			assert.NoError(t, err)
 			if !test.wantMail {
-				assert.Empty(t, mailer.codes)
+				assert.Empty(t, mailer.otps)
 				return
 			}
-			if assert.Len(t, mailer.codes, 1) {
-				assert.Regexp(t, regexp.MustCompile(`^\d{6}$`), mailer.codes[0])
-				assert.Equal(t, sha256.Sum256([]byte(mailer.codes[0])), savedHash)
+			if assert.Len(t, mailer.otps, 1) {
+				assert.Regexp(t, regexp.MustCompile(`^\d{6}$`), mailer.otps[0])
+				assert.Equal(t, sha256.Sum256([]byte(mailer.otps[0])), savedHash)
 			}
 		})
 	}
@@ -70,16 +70,16 @@ func TestResetPassword(t *testing.T) {
 	tests := []struct {
 		name        string
 		consumeErr  error
-		code        string
+		otp         string
 		deleteErr   error
 		wantErr     error
 		wantUpdated bool
 	}{
-		{name: "no usable code", consumeErr: errs.ErrResetCodeInvalid, code: "123456", wantErr: errs.ErrResetCodeInvalid},
-		{name: "wrong code", code: "000000", wantErr: errs.ErrResetCodeInvalid},
-		// Another request already used the code: nothing may change.
-		{name: "replay", code: "123456", deleteErr: errs.ErrResetCodeInvalid, wantErr: errs.ErrResetCodeInvalid},
-		{name: "success", code: "123456", wantUpdated: true},
+		{name: "no usable OTP", consumeErr: errs.ErrResetOTPInvalid, otp: "123456", wantErr: errs.ErrResetOTPInvalid},
+		{name: "wrong OTP", otp: "000000", wantErr: errs.ErrResetOTPInvalid},
+		// Another request already used the OTP: nothing may change.
+		{name: "replay", otp: "123456", deleteErr: errs.ErrResetOTPInvalid, wantErr: errs.ErrResetOTPInvalid},
+		{name: "success", otp: "123456", wantUpdated: true},
 	}
 
 	for _, test := range tests {
@@ -91,12 +91,12 @@ func TestResetPassword(t *testing.T) {
 			transactor := mocks.NewMockTransactor(t)
 			userRepository := mocks.NewMockUserRepository(t)
 			sessionRepository := mocks.NewMockSessionRepository(t)
-			if test.consumeErr == nil && test.code == "123456" {
+			if test.consumeErr == nil && test.otp == "123456" {
 				transactor.EXPECT().WithinTransaction(mock.Anything, mock.Anything).RunAndReturn(
 					func(ctx context.Context, fn func(ctx context.Context) error) error { return fn(ctx) },
 				)
 				passwordResetRepository.EXPECT().Delete(mock.Anything, userID, storedHash).RunAndReturn(
-					func(ctx context.Context, userID int, codeHash [32]byte) error {
+					func(ctx context.Context, userID int, otpHash [32]byte) error {
 						calls = append(calls, "delete")
 						return test.deleteErr
 					},
@@ -118,7 +118,7 @@ func TestResetPassword(t *testing.T) {
 			}
 
 			err := New(transactor, userRepository, sessionRepository, nil, passwordResetRepository, &fakeMailer{}).
-				ResetPassword(context.Background(), "lifter@example.com", test.code, "new password")
+				ResetPassword(context.Background(), "lifter@example.com", test.otp, "new password")
 
 			assert.ErrorIs(t, err, test.wantErr)
 			if test.wantUpdated {

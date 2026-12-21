@@ -24,8 +24,8 @@ func New(pool *pgxpool.Pool) *Repository {
 }
 
 // The receiver is named store because "repository" would shadow the imported domain package.
-func (store *Repository) Request(ctx context.Context, email string, codeHash [32]byte) (bool, error) {
-	result, err := db.Executor(ctx, store.pool).Exec(ctx, queries.RequestRegistration, email, codeHash[:])
+func (store *Repository) Request(ctx context.Context, email string, otpHash [32]byte) (bool, error) {
+	result, err := db.Executor(ctx, store.pool).Exec(ctx, queries.RequestRegistration, email, otpHash[:])
 	if err != nil {
 		return false, err
 	}
@@ -36,27 +36,27 @@ func (store *Repository) ConsumeAttempt(ctx context.Context, email string) ([32]
 	var stored []byte
 	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.ConsumeRegistrationAttempt, email).Scan(&stored)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return [32]byte{}, errs.ErrSignupCodeInvalid
+		return [32]byte{}, errs.ErrSignupOTPInvalid
 	}
 	if err != nil {
 		return [32]byte{}, err
 	}
 
-	var codeHash [32]byte
-	if len(stored) != len(codeHash) {
-		return [32]byte{}, errors.New("stored sign-up code hash must be 32 bytes")
+	var otpHash [32]byte
+	if len(stored) != len(otpHash) {
+		return [32]byte{}, errors.New("stored sign-up OTP hash must be 32 bytes")
 	}
-	copy(codeHash[:], stored)
-	return codeHash, nil
+	copy(otpHash[:], stored)
+	return otpHash, nil
 }
 
-func (store *Repository) Delete(ctx context.Context, email string, codeHash [32]byte) error {
-	result, err := db.Executor(ctx, store.pool).Exec(ctx, queries.DeleteRegistration, email, codeHash[:])
+func (store *Repository) Delete(ctx context.Context, email string, otpHash [32]byte) error {
+	result, err := db.Executor(ctx, store.pool).Exec(ctx, queries.DeleteRegistration, email, otpHash[:])
 	if err != nil {
 		return err
 	}
 	if result.RowsAffected() == 0 {
-		return errs.ErrSignupCodeInvalid
+		return errs.ErrSignupOTPInvalid
 	}
 	return nil
 }

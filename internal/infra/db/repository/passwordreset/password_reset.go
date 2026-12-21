@@ -24,8 +24,8 @@ func New(pool *pgxpool.Pool) *Repository {
 }
 
 // The receiver is named store because "repository" would shadow the imported domain package.
-func (store *Repository) Request(ctx context.Context, email string, codeHash [32]byte) (bool, error) {
-	result, err := db.Executor(ctx, store.pool).Exec(ctx, queries.RequestPasswordReset, email, codeHash[:])
+func (store *Repository) Request(ctx context.Context, email string, otpHash [32]byte) (bool, error) {
+	result, err := db.Executor(ctx, store.pool).Exec(ctx, queries.RequestPasswordReset, email, otpHash[:])
 	if err != nil {
 		return false, err
 	}
@@ -37,27 +37,27 @@ func (store *Repository) ConsumeAttempt(ctx context.Context, email string) (int,
 	var stored []byte
 	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.ConsumeResetAttempt, email).Scan(&userID, &stored)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return 0, [32]byte{}, errs.ErrResetCodeInvalid
+		return 0, [32]byte{}, errs.ErrResetOTPInvalid
 	}
 	if err != nil {
 		return 0, [32]byte{}, err
 	}
 
-	var codeHash [32]byte
-	if len(stored) != len(codeHash) {
-		return 0, [32]byte{}, errors.New("stored reset code hash must be 32 bytes")
+	var otpHash [32]byte
+	if len(stored) != len(otpHash) {
+		return 0, [32]byte{}, errors.New("stored reset OTP hash must be 32 bytes")
 	}
-	copy(codeHash[:], stored)
-	return userID, codeHash, nil
+	copy(otpHash[:], stored)
+	return userID, otpHash, nil
 }
 
-func (store *Repository) Delete(ctx context.Context, userID int, codeHash [32]byte) error {
-	result, err := db.Executor(ctx, store.pool).Exec(ctx, queries.DeletePasswordReset, userID, codeHash[:])
+func (store *Repository) Delete(ctx context.Context, userID int, otpHash [32]byte) error {
+	result, err := db.Executor(ctx, store.pool).Exec(ctx, queries.DeletePasswordReset, userID, otpHash[:])
 	if err != nil {
 		return err
 	}
 	if result.RowsAffected() == 0 {
-		return errs.ErrResetCodeInvalid
+		return errs.ErrResetOTPInvalid
 	}
 	return nil
 }

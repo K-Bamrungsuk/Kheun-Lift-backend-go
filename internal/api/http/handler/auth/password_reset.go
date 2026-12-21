@@ -28,12 +28,12 @@ func (handler *Handler) ForgotPassword(c *gin.Context) {
 
 	if err := handler.authUsecase.ForgotPassword(c.Request.Context(), input.Email); err != nil {
 		log.Printf("Request password reset failed: %v", err)
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Unable to send reset code."})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Unable to send reset OTP."})
 		return
 	}
 
 	// Same answer for unknown emails, cooldown and daily cap, so it never reveals which emails exist.
-	c.JSON(http.StatusOK, gin.H{"message": "If the email is registered, a reset code has been sent."})
+	c.JSON(http.StatusOK, gin.H{"message": "If the email is registered, a reset OTP has been sent."})
 }
 
 func (handler *Handler) ResetPassword(c *gin.Context) {
@@ -45,7 +45,7 @@ func (handler *Handler) ResetPassword(c *gin.Context) {
 	}
 
 	input.Email = strings.ToLower(strings.TrimSpace(input.Email))
-	input.Code = strings.TrimSpace(input.Code)
+	input.OTP = strings.TrimSpace(input.OTP)
 
 	if message := validateEmail(input.Email); message != "" {
 		c.JSON(http.StatusBadRequest, gin.H{"message": message})
@@ -55,14 +55,14 @@ func (handler *Handler) ResetPassword(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"message": message})
 		return
 	}
-	if !isSixDigits(input.Code) {
-		c.JSON(http.StatusBadRequest, gin.H{"message": errs.ErrResetCodeInvalid.Error()})
+	if !isSixDigits(input.OTP) {
+		c.JSON(http.StatusBadRequest, gin.H{"message": errs.ErrResetOTPInvalid.Error()})
 		return
 	}
 
-	err := handler.authUsecase.ResetPassword(c.Request.Context(), input.Email, input.Code, input.Password)
-	if errors.Is(err, errs.ErrResetCodeInvalid) {
-		c.JSON(http.StatusBadRequest, gin.H{"message": errs.ErrResetCodeInvalid.Error()})
+	err := handler.authUsecase.ResetPassword(c.Request.Context(), input.Email, input.OTP, input.Password)
+	if errors.Is(err, errs.ErrResetOTPInvalid) {
+		c.JSON(http.StatusBadRequest, gin.H{"message": errs.ErrResetOTPInvalid.Error()})
 		return
 	}
 	if err != nil {
@@ -74,11 +74,11 @@ func (handler *Handler) ResetPassword(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Password updated. Please login."})
 }
 
-func isSixDigits(code string) bool {
-	if len(code) != 6 {
+func isSixDigits(otp string) bool {
+	if len(otp) != 6 {
 		return false
 	}
-	for _, char := range code {
+	for _, char := range otp {
 		if char < '0' || char > '9' {
 			return false
 		}

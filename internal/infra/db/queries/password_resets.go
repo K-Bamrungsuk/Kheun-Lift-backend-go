@@ -2,12 +2,12 @@ package queries
 
 // Sends at most 5 per user per 24h and one per 60s; RowsAffected is 0 when the email is unknown or a limit blocks it.
 const RequestPasswordReset = `
-	INSERT INTO "PasswordResets" ("userId", "codeHash", "expiresAt", "attempts", "sentAt", "sendCount", "windowStart")
+	INSERT INTO "PasswordResets" ("userId", "otpHash", "expiresAt", "attempts", "sentAt", "sendCount", "windowStart")
 	SELECT "id", $2::bytea, CURRENT_TIMESTAMP + interval '10 minutes', 0, CURRENT_TIMESTAMP, 1, CURRENT_TIMESTAMP
 	FROM "Users"
 	WHERE "email" = $1
 	ON CONFLICT ("userId") DO UPDATE SET
-		"codeHash" = EXCLUDED."codeHash",
+		"otpHash" = EXCLUDED."otpHash",
 		"expiresAt" = EXCLUDED."expiresAt",
 		"attempts" = 0,
 		"sentAt" = CURRENT_TIMESTAMP,
@@ -31,10 +31,10 @@ const ConsumeResetAttempt = `
 		AND u."email" = $1
 		AND pr."expiresAt" > CURRENT_TIMESTAMP
 		AND pr."attempts" < 5
-	RETURNING pr."userId", pr."codeHash"
+	RETURNING pr."userId", pr."otpHash"
 `
 
 const DeletePasswordReset = `
 	DELETE FROM "PasswordResets"
-	WHERE "userId" = $1 AND "codeHash" = $2
+	WHERE "userId" = $1 AND "otpHash" = $2
 `

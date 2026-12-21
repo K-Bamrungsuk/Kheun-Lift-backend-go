@@ -31,8 +31,8 @@ func TestRegister(t *testing.T) {
 			var savedHash [32]byte
 			registrationRepository := mocks.NewMockRegistrationRepository(t)
 			registrationRepository.EXPECT().Request(mock.Anything, "lifter@example.com", mock.Anything).RunAndReturn(
-				func(ctx context.Context, email string, codeHash [32]byte) (bool, error) {
-					savedHash = codeHash
+				func(ctx context.Context, email string, otpHash [32]byte) (bool, error) {
+					savedHash = otpHash
 					return test.sent, nil
 				},
 			)
@@ -42,12 +42,12 @@ func TestRegister(t *testing.T) {
 
 			assert.NoError(t, err)
 			if !test.wantMail {
-				assert.Empty(t, mailer.codes)
+				assert.Empty(t, mailer.otps)
 				return
 			}
-			if assert.Len(t, mailer.codes, 1) {
-				assert.Regexp(t, regexp.MustCompile(`^\d{6}$`), mailer.codes[0])
-				assert.Equal(t, sha256.Sum256([]byte(mailer.codes[0])), savedHash)
+			if assert.Len(t, mailer.otps, 1) {
+				assert.Regexp(t, regexp.MustCompile(`^\d{6}$`), mailer.otps[0])
+				assert.Equal(t, sha256.Sum256([]byte(mailer.otps[0])), savedHash)
 			}
 		})
 	}
@@ -61,14 +61,14 @@ func TestVerifyRegistration(t *testing.T) {
 	tests := []struct {
 		name       string
 		consumeErr error
-		code       string
+		otp        string
 		taken      int // CreateUser answers ErrUsernameTaken this many times first
 		wantErr    error
 	}{
-		{name: "no usable code", consumeErr: errs.ErrSignupCodeInvalid, code: "123456", wantErr: errs.ErrSignupCodeInvalid},
-		{name: "wrong code", code: "654321", wantErr: errs.ErrSignupCodeInvalid},
-		{name: "success", code: "123456"},
-		{name: "username clash", code: "123456", taken: 2},
+		{name: "no usable OTP", consumeErr: errs.ErrSignupOTPInvalid, otp: "123456", wantErr: errs.ErrSignupOTPInvalid},
+		{name: "wrong OTP", otp: "654321", wantErr: errs.ErrSignupOTPInvalid},
+		{name: "success", otp: "123456"},
+		{name: "username clash", otp: "123456", taken: 2},
 	}
 
 	for _, test := range tests {
@@ -110,7 +110,7 @@ func TestVerifyRegistration(t *testing.T) {
 			}
 
 			result, err := New(transactor, userRepository, sessionRepository, registrationRepository, nil, &fakeMailer{}).
-				VerifyRegistration(context.Background(), email, test.code, password)
+				VerifyRegistration(context.Background(), email, test.otp, password)
 
 			assert.ErrorIs(t, err, test.wantErr)
 			if test.wantErr != nil {

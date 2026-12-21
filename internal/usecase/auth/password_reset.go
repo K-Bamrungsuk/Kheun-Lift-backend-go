@@ -12,7 +12,7 @@ import (
 
 // ForgotPassword answers nil for unknown emails and for a failed mail, so the caller cannot tell which emails exist.
 func (usecase *Usecase) ForgotPassword(ctx context.Context, email string) error {
-	code, err := sixDigits()
+	otp, err := sixDigits()
 	if err != nil {
 		return err
 	}
@@ -20,7 +20,7 @@ func (usecase *Usecase) ForgotPassword(ctx context.Context, email string) error 
 	dbCtx, cancelDB := context.WithTimeout(ctx, 5*time.Second)
 	defer cancelDB()
 
-	sent, err := usecase.passwordResetRepository.Request(dbCtx, email, sha256.Sum256([]byte(code)))
+	sent, err := usecase.passwordResetRepository.Request(dbCtx, email, sha256.Sum256([]byte(otp)))
 	if err != nil || !sent {
 		return err
 	}
@@ -30,13 +30,13 @@ func (usecase *Usecase) ForgotPassword(ctx context.Context, email string) error 
 	defer cancelMail()
 
 	// Sent inline: a goroutine would be lost on shutdown and the mail is the whole point of the request.
-	if err := usecase.mailer.SendPasswordReset(mailCtx, email, code); err != nil {
+	if err := usecase.mailer.SendPasswordReset(mailCtx, email, otp); err != nil {
 		log.Printf("Send password reset email failed: %v", err)
 	}
 	return nil
 }
 
-func (usecase *Usecase) ResetPassword(ctx context.Context, email, code, newPassword string) error {
+func (usecase *Usecase) ResetPassword(ctx context.Context, email, otp, newPassword string) error {
 	// Own context: the attempt count is saved at once and must survive a failed reset.
 	attemptCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
@@ -46,19 +46,19 @@ func (usecase *Usecase) ResetPassword(ctx context.Context, email, code, newPassw
 		return err
 	}
 
-	gotHash := sha256.Sum256([]byte(code))
+	gotHash := sha256.Sum256([]byte(otp))
 	if subtle.ConstantTimeCompare(gotHash[:], storedHash[:]) != 1 {
-		return errs.ErrResetCodeInvalid
+		return errs.ErrResetOTPInvalid
 	}
 
-	// Hashed only after the code matched, and before the transaction so the slow hash holds no DB connection.
+	// Hashed only after the OTP matched, and before the transaction so the slow hash holds no DB connection.
 	passwordHash := hashPassword(newPassword)
 
 	ctx, cancel = context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 
 	return usecase.transactor.WithinTransaction(ctx, func(ctx context.Context) error {
-		// First, so a replayed code fails before anything changes.
+		// First, so a replayed OTP fails before anything changes.
 		if err := usecase.passwordResetRepository.Delete(ctx, userID, storedHash); err != nil {
 			return err
 		}

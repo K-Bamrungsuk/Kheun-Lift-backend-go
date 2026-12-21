@@ -1303,8 +1303,8 @@ func (_c *MockPasswordResetRepository_ConsumeAttempt_Call) Run(run func(ctx cont
 	return _c
 }
 
-func (_c *MockPasswordResetRepository_ConsumeAttempt_Call) Return(userID int, codeHash [32]byte, err error) *MockPasswordResetRepository_ConsumeAttempt_Call {
-	_c.Call.Return(userID, codeHash, err)
+func (_c *MockPasswordResetRepository_ConsumeAttempt_Call) Return(userID int, otpHash [32]byte, err error) *MockPasswordResetRepository_ConsumeAttempt_Call {
+	_c.Call.Return(userID, otpHash, err)
 	return _c
 }
 
@@ -1314,8 +1314,8 @@ func (_c *MockPasswordResetRepository_ConsumeAttempt_Call) RunAndReturn(run func
 }
 
 // Delete provides a mock function for the type MockPasswordResetRepository
-func (_mock *MockPasswordResetRepository) Delete(ctx context.Context, userID int, codeHash [32]byte) error {
-	ret := _mock.Called(ctx, userID, codeHash)
+func (_mock *MockPasswordResetRepository) Delete(ctx context.Context, userID int, otpHash [32]byte) error {
+	ret := _mock.Called(ctx, userID, otpHash)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Delete")
@@ -1323,7 +1323,7 @@ func (_mock *MockPasswordResetRepository) Delete(ctx context.Context, userID int
 
 	var r0 error
 	if returnFunc, ok := ret.Get(0).(func(context.Context, int, [32]byte) error); ok {
-		r0 = returnFunc(ctx, userID, codeHash)
+		r0 = returnFunc(ctx, userID, otpHash)
 	} else {
 		r0 = ret.Error(0)
 	}
@@ -1338,12 +1338,12 @@ type MockPasswordResetRepository_Delete_Call struct {
 // Delete is a helper method to define mock.On call
 //   - ctx context.Context
 //   - userID int
-//   - codeHash [32]byte
-func (_e *MockPasswordResetRepository_Expecter) Delete(ctx any, userID any, codeHash any) *MockPasswordResetRepository_Delete_Call {
-	return &MockPasswordResetRepository_Delete_Call{Call: _e.mock.On("Delete", ctx, userID, codeHash)}
+//   - otpHash [32]byte
+func (_e *MockPasswordResetRepository_Expecter) Delete(ctx any, userID any, otpHash any) *MockPasswordResetRepository_Delete_Call {
+	return &MockPasswordResetRepository_Delete_Call{Call: _e.mock.On("Delete", ctx, userID, otpHash)}
 }
 
-func (_c *MockPasswordResetRepository_Delete_Call) Run(run func(ctx context.Context, userID int, codeHash [32]byte)) *MockPasswordResetRepository_Delete_Call {
+func (_c *MockPasswordResetRepository_Delete_Call) Run(run func(ctx context.Context, userID int, otpHash [32]byte)) *MockPasswordResetRepository_Delete_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -1371,14 +1371,14 @@ func (_c *MockPasswordResetRepository_Delete_Call) Return(err error) *MockPasswo
 	return _c
 }
 
-func (_c *MockPasswordResetRepository_Delete_Call) RunAndReturn(run func(ctx context.Context, userID int, codeHash [32]byte) error) *MockPasswordResetRepository_Delete_Call {
+func (_c *MockPasswordResetRepository_Delete_Call) RunAndReturn(run func(ctx context.Context, userID int, otpHash [32]byte) error) *MockPasswordResetRepository_Delete_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // Request provides a mock function for the type MockPasswordResetRepository
-func (_mock *MockPasswordResetRepository) Request(ctx context.Context, email string, codeHash [32]byte) (bool, error) {
-	ret := _mock.Called(ctx, email, codeHash)
+func (_mock *MockPasswordResetRepository) Request(ctx context.Context, email string, otpHash [32]byte) (bool, error) {
+	ret := _mock.Called(ctx, email, otpHash)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Request")
@@ -1387,15 +1387,15 @@ func (_mock *MockPasswordResetRepository) Request(ctx context.Context, email str
 	var r0 bool
 	var r1 error
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string, [32]byte) (bool, error)); ok {
-		return returnFunc(ctx, email, codeHash)
+		return returnFunc(ctx, email, otpHash)
 	}
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string, [32]byte) bool); ok {
-		r0 = returnFunc(ctx, email, codeHash)
+		r0 = returnFunc(ctx, email, otpHash)
 	} else {
 		r0 = ret.Get(0).(bool)
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, string, [32]byte) error); ok {
-		r1 = returnFunc(ctx, email, codeHash)
+		r1 = returnFunc(ctx, email, otpHash)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -1410,12 +1410,12 @@ type MockPasswordResetRepository_Request_Call struct {
 // Request is a helper method to define mock.On call
 //   - ctx context.Context
 //   - email string
-//   - codeHash [32]byte
-func (_e *MockPasswordResetRepository_Expecter) Request(ctx any, email any, codeHash any) *MockPasswordResetRepository_Request_Call {
-	return &MockPasswordResetRepository_Request_Call{Call: _e.mock.On("Request", ctx, email, codeHash)}
+//   - otpHash [32]byte
+func (_e *MockPasswordResetRepository_Expecter) Request(ctx any, email any, otpHash any) *MockPasswordResetRepository_Request_Call {
+	return &MockPasswordResetRepository_Request_Call{Call: _e.mock.On("Request", ctx, email, otpHash)}
 }
 
-func (_c *MockPasswordResetRepository_Request_Call) Run(run func(ctx context.Context, email string, codeHash [32]byte)) *MockPasswordResetRepository_Request_Call {
+func (_c *MockPasswordResetRepository_Request_Call) Run(run func(ctx context.Context, email string, otpHash [32]byte)) *MockPasswordResetRepository_Request_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -1443,7 +1443,7 @@ func (_c *MockPasswordResetRepository_Request_Call) Return(sent bool, err error)
 	return _c
 }
 
-func (_c *MockPasswordResetRepository_Request_Call) RunAndReturn(run func(ctx context.Context, email string, codeHash [32]byte) (bool, error)) *MockPasswordResetRepository_Request_Call {
+func (_c *MockPasswordResetRepository_Request_Call) RunAndReturn(run func(ctx context.Context, email string, otpHash [32]byte) (bool, error)) *MockPasswordResetRepository_Request_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -1542,8 +1542,8 @@ func (_c *MockRegistrationRepository_ConsumeAttempt_Call) Run(run func(ctx conte
 	return _c
 }
 
-func (_c *MockRegistrationRepository_ConsumeAttempt_Call) Return(codeHash [32]byte, err error) *MockRegistrationRepository_ConsumeAttempt_Call {
-	_c.Call.Return(codeHash, err)
+func (_c *MockRegistrationRepository_ConsumeAttempt_Call) Return(otpHash [32]byte, err error) *MockRegistrationRepository_ConsumeAttempt_Call {
+	_c.Call.Return(otpHash, err)
 	return _c
 }
 
@@ -1553,8 +1553,8 @@ func (_c *MockRegistrationRepository_ConsumeAttempt_Call) RunAndReturn(run func(
 }
 
 // Delete provides a mock function for the type MockRegistrationRepository
-func (_mock *MockRegistrationRepository) Delete(ctx context.Context, email string, codeHash [32]byte) error {
-	ret := _mock.Called(ctx, email, codeHash)
+func (_mock *MockRegistrationRepository) Delete(ctx context.Context, email string, otpHash [32]byte) error {
+	ret := _mock.Called(ctx, email, otpHash)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Delete")
@@ -1562,7 +1562,7 @@ func (_mock *MockRegistrationRepository) Delete(ctx context.Context, email strin
 
 	var r0 error
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string, [32]byte) error); ok {
-		r0 = returnFunc(ctx, email, codeHash)
+		r0 = returnFunc(ctx, email, otpHash)
 	} else {
 		r0 = ret.Error(0)
 	}
@@ -1577,12 +1577,12 @@ type MockRegistrationRepository_Delete_Call struct {
 // Delete is a helper method to define mock.On call
 //   - ctx context.Context
 //   - email string
-//   - codeHash [32]byte
-func (_e *MockRegistrationRepository_Expecter) Delete(ctx any, email any, codeHash any) *MockRegistrationRepository_Delete_Call {
-	return &MockRegistrationRepository_Delete_Call{Call: _e.mock.On("Delete", ctx, email, codeHash)}
+//   - otpHash [32]byte
+func (_e *MockRegistrationRepository_Expecter) Delete(ctx any, email any, otpHash any) *MockRegistrationRepository_Delete_Call {
+	return &MockRegistrationRepository_Delete_Call{Call: _e.mock.On("Delete", ctx, email, otpHash)}
 }
 
-func (_c *MockRegistrationRepository_Delete_Call) Run(run func(ctx context.Context, email string, codeHash [32]byte)) *MockRegistrationRepository_Delete_Call {
+func (_c *MockRegistrationRepository_Delete_Call) Run(run func(ctx context.Context, email string, otpHash [32]byte)) *MockRegistrationRepository_Delete_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -1610,14 +1610,14 @@ func (_c *MockRegistrationRepository_Delete_Call) Return(err error) *MockRegistr
 	return _c
 }
 
-func (_c *MockRegistrationRepository_Delete_Call) RunAndReturn(run func(ctx context.Context, email string, codeHash [32]byte) error) *MockRegistrationRepository_Delete_Call {
+func (_c *MockRegistrationRepository_Delete_Call) RunAndReturn(run func(ctx context.Context, email string, otpHash [32]byte) error) *MockRegistrationRepository_Delete_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // Request provides a mock function for the type MockRegistrationRepository
-func (_mock *MockRegistrationRepository) Request(ctx context.Context, email string, codeHash [32]byte) (bool, error) {
-	ret := _mock.Called(ctx, email, codeHash)
+func (_mock *MockRegistrationRepository) Request(ctx context.Context, email string, otpHash [32]byte) (bool, error) {
+	ret := _mock.Called(ctx, email, otpHash)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Request")
@@ -1626,15 +1626,15 @@ func (_mock *MockRegistrationRepository) Request(ctx context.Context, email stri
 	var r0 bool
 	var r1 error
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string, [32]byte) (bool, error)); ok {
-		return returnFunc(ctx, email, codeHash)
+		return returnFunc(ctx, email, otpHash)
 	}
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string, [32]byte) bool); ok {
-		r0 = returnFunc(ctx, email, codeHash)
+		r0 = returnFunc(ctx, email, otpHash)
 	} else {
 		r0 = ret.Get(0).(bool)
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, string, [32]byte) error); ok {
-		r1 = returnFunc(ctx, email, codeHash)
+		r1 = returnFunc(ctx, email, otpHash)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -1649,12 +1649,12 @@ type MockRegistrationRepository_Request_Call struct {
 // Request is a helper method to define mock.On call
 //   - ctx context.Context
 //   - email string
-//   - codeHash [32]byte
-func (_e *MockRegistrationRepository_Expecter) Request(ctx any, email any, codeHash any) *MockRegistrationRepository_Request_Call {
-	return &MockRegistrationRepository_Request_Call{Call: _e.mock.On("Request", ctx, email, codeHash)}
+//   - otpHash [32]byte
+func (_e *MockRegistrationRepository_Expecter) Request(ctx any, email any, otpHash any) *MockRegistrationRepository_Request_Call {
+	return &MockRegistrationRepository_Request_Call{Call: _e.mock.On("Request", ctx, email, otpHash)}
 }
 
-func (_c *MockRegistrationRepository_Request_Call) Run(run func(ctx context.Context, email string, codeHash [32]byte)) *MockRegistrationRepository_Request_Call {
+func (_c *MockRegistrationRepository_Request_Call) Run(run func(ctx context.Context, email string, otpHash [32]byte)) *MockRegistrationRepository_Request_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -1682,7 +1682,7 @@ func (_c *MockRegistrationRepository_Request_Call) Return(sent bool, err error) 
 	return _c
 }
 
-func (_c *MockRegistrationRepository_Request_Call) RunAndReturn(run func(ctx context.Context, email string, codeHash [32]byte) (bool, error)) *MockRegistrationRepository_Request_Call {
+func (_c *MockRegistrationRepository_Request_Call) RunAndReturn(run func(ctx context.Context, email string, otpHash [32]byte) (bool, error)) *MockRegistrationRepository_Request_Call {
 	_c.Call.Return(run)
 	return _c
 }
