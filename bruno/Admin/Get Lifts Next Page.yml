@@ -20,6 +20,10 @@ http:
       value: "1"
       type: query
       disabled: true
+    - name: search
+      value: a
+      type: query
+      disabled: true
   auth: inherit
 
 runtime:

@@ -94,8 +94,9 @@ is not enough, then wait for approval.
 - Mock users and lifts live in `seeds/` and run only via `make seed` (local
   dev). `make migrate` never loads them.
 - Admins (`Users.role = 'admin'`, set by SQL in the Neon console) use `/admin/*`:
-  - `GET /admin/lifts?status=&exerciseId=&cursor=`: default `pending`, oldest first; other statuses
-    and `all` newest first. Deleted lifts are never listed here.
+  - `GET /admin/lifts?status=&exerciseId=&search=&cursor=`: default `pending`, oldest first; other
+    statuses and `all` newest first. `search` matches the lift's owner with the same rules as
+    `/admin/users`. Deleted lifts are never listed here.
   - `PATCH /admin/lifts/:id/status` `{currentStatus, status, category, reason}`: only
     pending → verified, pending → rejected and verified → revoked (else 400). 409 when
     `currentStatus` no longer matches the DB. Reject and revoke need a `category`; `reason`
