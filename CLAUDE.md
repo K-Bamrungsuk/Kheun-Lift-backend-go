@@ -93,7 +93,17 @@ is not enough, then wait for approval.
   current class (`data: []` when the profile has no class).
 - Mock users and lifts live in `seeds/` and run only via `make seed` (local
   dev). `make migrate` never loads them.
-- Admins (`Users.role = 'admin'`, set by SQL in the Neon console) list lifts at `GET /admin/lifts?status=` (all at once, no paging yet) and verify/reject at `PATCH /admin/lifts/:id/status`; reject takes a `category` (enum) plus an optional `reason` note; a rejected lift is resubmitted as a new lift.
+- Admins (`Users.role = 'admin'`, set by SQL in the Neon console) use `/admin/*`:
+  - `GET /admin/lifts?status=&cursor=`: default `pending`, oldest first; other statuses newest first.
+  - `PATCH /admin/lifts/:id/status` `{currentStatus, status, category, reason}`: only
+    pending → verified, pending → rejected and verified → revoked (else 400). 409 when
+    `currentStatus` no longer matches the DB. Reject and revoke need a `category`; `reason`
+    is optional except for `other`.
+  - `GET /admin/users?search=&cursor=`: search matches any part of username or email.
+  - `GET /admin/users/:id/lifts?cursor=`: every status, deleted lifts included.
+  - Lists return 20 per page with `nextCursor` (null at the end) and `total`.
+  - `reviewer`, `reviewedAt` and `deletedAt` are sent only under `/admin/*`.
+- Rejected and revoked are final: the owner posts a new lift.
 
 ## Code layout
 
