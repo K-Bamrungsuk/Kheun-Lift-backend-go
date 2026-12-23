@@ -52,19 +52,27 @@ func reviewInputError(input *UpdateLiftStatusRequest) string {
 	return ""
 }
 
-func (handler *Handler) ListByStatus(c *gin.Context) {
-	status := c.DefaultQuery("status", "pending")
-	if !slices.Contains(liftStatuses, status) {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "status must be one of: " + strings.Join(liftStatuses, ", ") + "."})
+func (handler *Handler) ListForAdmin(c *gin.Context) {
+	var status *string // nil means every status
+	if value := c.DefaultQuery("status", "pending"); value != "all" {
+		if !slices.Contains(liftStatuses, value) {
+			c.JSON(http.StatusBadRequest, gin.H{"message": "status must be one of: " + strings.Join(liftStatuses, ", ") + ", all."})
+			return
+		}
+		status = &value
+	}
+	// ParseQueryID also rejects a malformed query string, which c.DefaultQuery would silently drop.
+	cursor, ok := middleware.ParseQueryID(c, "cursor")
+	if !ok {
 		return
 	}
-	cursor, ok := middleware.ParseCursor(c)
+	exerciseID, ok := middleware.ParseQueryID(c, "exerciseId")
 	if !ok {
 		return
 	}
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
-	page, err := handler.liftUsecase.ListByStatus(ctx, status, cursor)
+	page, err := handler.liftUsecase.ListForAdmin(ctx, status, exerciseID, cursor)
 	if err != nil {
 		respondError(c, err)
 		return
@@ -77,7 +85,7 @@ func (handler *Handler) ListByUserForAdmin(c *gin.Context) {
 	if !ok {
 		return
 	}
-	cursor, ok := middleware.ParseCursor(c)
+	cursor, ok := middleware.ParseQueryID(c, "cursor")
 	if !ok {
 		return
 	}

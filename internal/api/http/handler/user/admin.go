@@ -29,8 +29,8 @@ func searchInputError(search string) string {
 }
 
 func (handler *Handler) ListForAdmin(c *gin.Context) {
-	// ParseCursor also rejects a malformed query string, which c.Query would silently drop.
-	cursor, ok := middleware.ParseCursor(c)
+	// ParseQueryID also rejects a malformed query string, which c.Query would silently drop.
+	cursor, ok := middleware.ParseQueryID(c, "cursor")
 	if !ok {
 		return
 	}

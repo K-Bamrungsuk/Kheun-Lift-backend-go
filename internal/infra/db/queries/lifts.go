@@ -36,20 +36,23 @@ const liftColumnsForAdmin = liftColumns + `, l."reviewedAt", r."id", r."username
 const liftJoinsForAdmin = liftJoins + `LEFT JOIN "Users" r ON r."id" = l."reviewedBy"
 `
 
-// Ids follow insert order: the pending queue is oldest first, reviewed lifts are newest first.
+// A NULL status or exercise means no filter.
+const liftFilterForAdmin = `($1::"LiftStatus" IS NULL OR l."status" = $1) AND ($2::integer IS NULL OR l."exerciseId" = $2) AND l."deletedAt" IS NULL`
+
+// Ids follow insert order: the pending queue is oldest first, everything else is newest first.
 const ListPendingLifts = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `
-	WHERE l."status" = $1 AND l."deletedAt" IS NULL AND ($2::integer IS NULL OR l."id" > $2)
+	WHERE ` + liftFilterForAdmin + ` AND ($3::integer IS NULL OR l."id" > $3)
 	ORDER BY l."id"
-	LIMIT $3
+	LIMIT $4
 `
 
-const ListReviewedLifts = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `
-	WHERE l."status" = $1 AND l."deletedAt" IS NULL AND ($2::integer IS NULL OR l."id" < $2)
+const ListLiftsNewestForAdmin = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `
+	WHERE ` + liftFilterForAdmin + ` AND ($3::integer IS NULL OR l."id" < $3)
 	ORDER BY l."id" DESC
-	LIMIT $3
+	LIMIT $4
 `
 
-const CountLiftsByStatus = `SELECT count(*) FROM "Lifts" WHERE "status" = $1 AND "deletedAt" IS NULL`
+const CountLiftsForAdmin = `SELECT count(*) FROM "Lifts" l WHERE ` + liftFilterForAdmin
 
 const LockLiftStatus = `SELECT "status" FROM "Lifts" WHERE "id" = $1 AND "deletedAt" IS NULL FOR UPDATE`
 

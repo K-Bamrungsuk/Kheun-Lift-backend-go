@@ -74,17 +74,17 @@ func collect[T any](ctx context.Context, pool *pgxpool.Pool, scan func(pgx.Row) 
 
 // Admin only
 
-func (store *Repository) ListByStatus(ctx context.Context, status string, cursor *int32, limit int32) ([]entity.LiftForAdmin, error) {
-	query := queries.ListReviewedLifts
-	if status == "pending" {
+func (store *Repository) ListForAdmin(ctx context.Context, status *string, exerciseID, cursor *int32, limit int32) ([]entity.LiftForAdmin, error) {
+	query := queries.ListLiftsNewestForAdmin
+	if status != nil && *status == "pending" {
 		query = queries.ListPendingLifts
 	}
-	return collect(ctx, store.pool, scanLiftForAdmin, query, status, cursor, limit)
+	return collect(ctx, store.pool, scanLiftForAdmin, query, status, exerciseID, cursor, limit)
 }
 
-func (store *Repository) CountByStatus(ctx context.Context, status string) (int, error) {
+func (store *Repository) CountForAdmin(ctx context.Context, status *string, exerciseID *int32) (int, error) {
 	var total int
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountLiftsByStatus, status).Scan(&total)
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountLiftsForAdmin, status, exerciseID).Scan(&total)
 	return total, err
 }
 

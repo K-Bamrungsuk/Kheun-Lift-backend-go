@@ -45,22 +45,22 @@ func ParseID(c *gin.Context, name string) (int32, bool) {
 	return int32(id), true
 }
 
-// ParseCursor reads the optional ?cursor= id; nil means the first page. On failure it answers 400 and returns false.
-func ParseCursor(c *gin.Context) (*int32, bool) {
+// ParseQueryID reads an optional positive id from the query string; nil means absent. On failure it answers 400 and returns false.
+func ParseQueryID(c *gin.Context, name string) (*int32, bool) {
 	query, err := url.ParseQuery(c.Request.URL.RawQuery)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid query string."})
 		return nil, false
 	}
-	values, present := query["cursor"]
+	values, present := query[name]
 	if !present {
 		return nil, true
 	}
 	id, err := strconv.ParseInt(values[0], 10, 32) // ParseQuery gives a present key at least one value
 	if len(values) != 1 || err != nil || id <= 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "cursor must be a positive 32-bit integer."})
+		c.JSON(http.StatusBadRequest, gin.H{"message": name + " must be a positive 32-bit integer."})
 		return nil, false
 	}
-	cursor := int32(id)
-	return &cursor, true
+	value := int32(id)
+	return &value, true
 }

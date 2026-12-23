@@ -80,7 +80,7 @@ func Setup(
 
 	// Admin
 	admin := protected.Group("/admin", appmiddleware.RequireAdmin)
-	admin.GET("/lifts", handlers.Lift.ListByStatus)
+	admin.GET("/lifts", handlers.Lift.ListForAdmin)
 	admin.GET("/users", handlers.User.ListForAdmin)
 	admin.GET("/users/:id/lifts", handlers.Lift.ListByUserForAdmin)
 	admin.PATCH("/lifts/:id/status", handlers.Lift.UpdateStatus)
