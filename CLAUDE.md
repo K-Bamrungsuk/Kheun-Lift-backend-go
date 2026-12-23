@@ -106,7 +106,11 @@ is not enough, then wait for approval.
   - `GET /admin/users?search=&page=`: search matches any part of username or email, or an exact id.
     Each user carries `weightClass` (current class, or null) and `liftCounts` (`pending`, `verified`,
     `rejected`, `revoked` without deleted lifts, plus `deleted`).
-  - `GET /admin/users/:id/lifts?page=`: every status, deleted lifts included.
+  - `GET /admin/users/:id`: the same user object as the list; 404 when missing.
+  - `GET /admin/users/:id/lifts?status=&page=`: default `all`, every status with deleted lifts.
+    `pending`, `verified`, `rejected` and `revoked` leave deleted lifts out; `deleted` lists only those.
+    `data` is `{lifts, total, pageSize, counts}`: `total` follows `status`, `counts` (the four statuses
+    plus `deleted`) covers all of that user's lifts.
   - All three lists take `page` (from 1, default 1), 50 per page, and send `total` and `pageSize`
     in `data`; a page past the end is an empty list.
   - `reviewer`, `reviewedAt`, `deletedAt` and the lift owner's `user.email` are sent only under
@@ -134,5 +138,5 @@ rules and the order for adding a feature.
   (config in `.mockery.yaml`, output in `internal/domain/repository/mocks`).
 - Lifts are soft-deleted. Every query that reads or updates `"Lifts"` needs
   `"deletedAt" IS NULL`, except the admin history (`ListLiftsByUserForAdmin`,
-  `CountLiftsByUserForAdmin`), the `deleted` count in `ListUsersForAdmin`, and
+  `CountLiftsByUserForAdmin`), the `deleted` count in `liftCountColumnsForAdmin`, and
   queries on ids already filtered in the same statement or transaction.

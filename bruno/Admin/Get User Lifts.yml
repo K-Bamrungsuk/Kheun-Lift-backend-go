@@ -10,6 +10,10 @@ http:
     - name: Cookie
       value: "{{sessionCookie}}"
   params:
+    - name: status
+      value: deleted
+      type: query
+      disabled: true
     - name: page
       value: "2"
       type: query
