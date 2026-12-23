@@ -94,12 +94,15 @@ is not enough, then wait for approval.
 - Mock users and lifts live in `seeds/` and run only via `make seed` (local
   dev). `make migrate` never loads them.
 - Admins (`Users.role = 'admin'`, set by SQL in the Neon console) use `/admin/*`:
-  - `GET /admin/lifts?status=&cursor=`: default `pending`, oldest first; other statuses newest first.
+  - `GET /admin/lifts?status=&exerciseId=&cursor=`: default `pending`, oldest first; other statuses
+    and `all` newest first. Deleted lifts are never listed here.
   - `PATCH /admin/lifts/:id/status` `{currentStatus, status, category, reason}`: only
     pending → verified, pending → rejected and verified → revoked (else 400). 409 when
     `currentStatus` no longer matches the DB. Reject and revoke need a `category`; `reason`
     is optional except for `other`.
-  - `GET /admin/users?search=&cursor=`: search matches any part of username or email.
+  - `GET /admin/users?search=&cursor=`: search matches any part of username or email, or an exact id.
+    Each user carries `weightClass` (current class, or null) and `liftCounts` (`pending`, `verified`,
+    `rejected`, `revoked` without deleted lifts, plus `deleted`).
   - `GET /admin/users/:id/lifts?cursor=`: every status, deleted lifts included.
   - Lists return 20 per page with `nextCursor` (null at the end) and `total`.
   - `reviewer`, `reviewedAt` and `deletedAt` are sent only under `/admin/*`.
