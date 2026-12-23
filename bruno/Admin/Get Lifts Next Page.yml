@@ -5,13 +5,13 @@ info:
 
 http:
   method: GET
-  url: "{{base_url}}/admin/lifts?status=pending&cursor={{nextCursor}}"
+  url: "{{base_url}}/admin/lifts?status=verified&cursor={{nextCursor}}"
   headers:
     - name: Cookie
       value: "{{sessionCookie}}"
   params:
     - name: status
-      value: pending
+      value: verified
       type: query
     - name: cursor
       value: "{{nextCursor}}"
@@ -19,10 +19,12 @@ http:
   auth: inherit
 
 runtime:
+  variables:
+    - name: nextCursor
+      value: "5621"
   scripts:
     - type: after-response
-      code: |-
-        bru.setVar("nextCursor", res.getBody()?.data?.nextCursor);
+      code: bru.setVar("nextCursor", res.getBody()?.data?.nextCursor);
 
 settings:
   encodeUrl: true
