@@ -12,9 +12,9 @@ type LiftRepository interface {
 
 	// Admin only
 
-	// ListForAdmin returns pending lifts oldest first, otherwise newest first; a nil filter matches all, a nil cursor is the first page.
-	ListForAdmin(ctx context.Context, status *string, exerciseID, cursor *int32, limit int32) ([]entity.LiftForAdmin, error)
-	CountForAdmin(ctx context.Context, status *string, exerciseID *int32) (int, error)
+	// ListForAdmin returns pending lifts oldest first, otherwise newest first; an empty search or nil filter matches all, a nil cursor is the first page.
+	ListForAdmin(ctx context.Context, search string, status *string, exerciseID, cursor *int32, limit int32) ([]entity.LiftForAdmin, error)
+	CountForAdmin(ctx context.Context, search string, status *string, exerciseID *int32) (int, error)
 	// ListByUserForAdmin returns every status, deleted lifts included, newest first.
 	ListByUserForAdmin(ctx context.Context, userID int, cursor *int32, limit int32) ([]entity.LiftForAdmin, error)
 	CountByUserForAdmin(ctx context.Context, userID int) (int, error)

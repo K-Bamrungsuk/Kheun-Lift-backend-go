@@ -553,8 +553,8 @@ func (_c *MockLiftRepository_CountByUserForAdmin_Call) RunAndReturn(run func(ctx
 }
 
 // CountForAdmin provides a mock function for the type MockLiftRepository
-func (_mock *MockLiftRepository) CountForAdmin(ctx context.Context, status *string, exerciseID *int32) (int, error) {
-	ret := _mock.Called(ctx, status, exerciseID)
+func (_mock *MockLiftRepository) CountForAdmin(ctx context.Context, search string, status *string, exerciseID *int32) (int, error) {
+	ret := _mock.Called(ctx, search, status, exerciseID)
 
 	if len(ret) == 0 {
 		panic("no return value specified for CountForAdmin")
@@ -562,16 +562,16 @@ func (_mock *MockLiftRepository) CountForAdmin(ctx context.Context, status *stri
 
 	var r0 int
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, *string, *int32) (int, error)); ok {
-		return returnFunc(ctx, status, exerciseID)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, *string, *int32) (int, error)); ok {
+		return returnFunc(ctx, search, status, exerciseID)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, *string, *int32) int); ok {
-		r0 = returnFunc(ctx, status, exerciseID)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, *string, *int32) int); ok {
+		r0 = returnFunc(ctx, search, status, exerciseID)
 	} else {
 		r0 = ret.Get(0).(int)
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, *string, *int32) error); ok {
-		r1 = returnFunc(ctx, status, exerciseID)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, *string, *int32) error); ok {
+		r1 = returnFunc(ctx, search, status, exerciseID)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -585,30 +585,36 @@ type MockLiftRepository_CountForAdmin_Call struct {
 
 // CountForAdmin is a helper method to define mock.On call
 //   - ctx context.Context
+//   - search string
 //   - status *string
 //   - exerciseID *int32
-func (_e *MockLiftRepository_Expecter) CountForAdmin(ctx any, status any, exerciseID any) *MockLiftRepository_CountForAdmin_Call {
-	return &MockLiftRepository_CountForAdmin_Call{Call: _e.mock.On("CountForAdmin", ctx, status, exerciseID)}
+func (_e *MockLiftRepository_Expecter) CountForAdmin(ctx any, search any, status any, exerciseID any) *MockLiftRepository_CountForAdmin_Call {
+	return &MockLiftRepository_CountForAdmin_Call{Call: _e.mock.On("CountForAdmin", ctx, search, status, exerciseID)}
 }
 
-func (_c *MockLiftRepository_CountForAdmin_Call) Run(run func(ctx context.Context, status *string, exerciseID *int32)) *MockLiftRepository_CountForAdmin_Call {
+func (_c *MockLiftRepository_CountForAdmin_Call) Run(run func(ctx context.Context, search string, status *string, exerciseID *int32)) *MockLiftRepository_CountForAdmin_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
 			arg0 = args[0].(context.Context)
 		}
-		var arg1 *string
+		var arg1 string
 		if args[1] != nil {
-			arg1 = args[1].(*string)
+			arg1 = args[1].(string)
 		}
-		var arg2 *int32
+		var arg2 *string
 		if args[2] != nil {
-			arg2 = args[2].(*int32)
+			arg2 = args[2].(*string)
+		}
+		var arg3 *int32
+		if args[3] != nil {
+			arg3 = args[3].(*int32)
 		}
 		run(
 			arg0,
 			arg1,
 			arg2,
+			arg3,
 		)
 	})
 	return _c
@@ -619,7 +625,7 @@ func (_c *MockLiftRepository_CountForAdmin_Call) Return(n int, err error) *MockL
 	return _c
 }
 
-func (_c *MockLiftRepository_CountForAdmin_Call) RunAndReturn(run func(ctx context.Context, status *string, exerciseID *int32) (int, error)) *MockLiftRepository_CountForAdmin_Call {
+func (_c *MockLiftRepository_CountForAdmin_Call) RunAndReturn(run func(ctx context.Context, search string, status *string, exerciseID *int32) (int, error)) *MockLiftRepository_CountForAdmin_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -1058,8 +1064,8 @@ func (_c *MockLiftRepository_ListByUserForAdmin_Call) RunAndReturn(run func(ctx 
 }
 
 // ListForAdmin provides a mock function for the type MockLiftRepository
-func (_mock *MockLiftRepository) ListForAdmin(ctx context.Context, status *string, exerciseID *int32, cursor *int32, limit int32) ([]entity.LiftForAdmin, error) {
-	ret := _mock.Called(ctx, status, exerciseID, cursor, limit)
+func (_mock *MockLiftRepository) ListForAdmin(ctx context.Context, search string, status *string, exerciseID *int32, cursor *int32, limit int32) ([]entity.LiftForAdmin, error) {
+	ret := _mock.Called(ctx, search, status, exerciseID, cursor, limit)
 
 	if len(ret) == 0 {
 		panic("no return value specified for ListForAdmin")
@@ -1067,18 +1073,18 @@ func (_mock *MockLiftRepository) ListForAdmin(ctx context.Context, status *strin
 
 	var r0 []entity.LiftForAdmin
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, *string, *int32, *int32, int32) ([]entity.LiftForAdmin, error)); ok {
-		return returnFunc(ctx, status, exerciseID, cursor, limit)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, *string, *int32, *int32, int32) ([]entity.LiftForAdmin, error)); ok {
+		return returnFunc(ctx, search, status, exerciseID, cursor, limit)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, *string, *int32, *int32, int32) []entity.LiftForAdmin); ok {
-		r0 = returnFunc(ctx, status, exerciseID, cursor, limit)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, *string, *int32, *int32, int32) []entity.LiftForAdmin); ok {
+		r0 = returnFunc(ctx, search, status, exerciseID, cursor, limit)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).([]entity.LiftForAdmin)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, *string, *int32, *int32, int32) error); ok {
-		r1 = returnFunc(ctx, status, exerciseID, cursor, limit)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, *string, *int32, *int32, int32) error); ok {
+		r1 = returnFunc(ctx, search, status, exerciseID, cursor, limit)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -1092,35 +1098,40 @@ type MockLiftRepository_ListForAdmin_Call struct {
 
 // ListForAdmin is a helper method to define mock.On call
 //   - ctx context.Context
+//   - search string
 //   - status *string
 //   - exerciseID *int32
 //   - cursor *int32
 //   - limit int32
-func (_e *MockLiftRepository_Expecter) ListForAdmin(ctx any, status any, exerciseID any, cursor any, limit any) *MockLiftRepository_ListForAdmin_Call {
-	return &MockLiftRepository_ListForAdmin_Call{Call: _e.mock.On("ListForAdmin", ctx, status, exerciseID, cursor, limit)}
+func (_e *MockLiftRepository_Expecter) ListForAdmin(ctx any, search any, status any, exerciseID any, cursor any, limit any) *MockLiftRepository_ListForAdmin_Call {
+	return &MockLiftRepository_ListForAdmin_Call{Call: _e.mock.On("ListForAdmin", ctx, search, status, exerciseID, cursor, limit)}
 }
 
-func (_c *MockLiftRepository_ListForAdmin_Call) Run(run func(ctx context.Context, status *string, exerciseID *int32, cursor *int32, limit int32)) *MockLiftRepository_ListForAdmin_Call {
+func (_c *MockLiftRepository_ListForAdmin_Call) Run(run func(ctx context.Context, search string, status *string, exerciseID *int32, cursor *int32, limit int32)) *MockLiftRepository_ListForAdmin_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
 			arg0 = args[0].(context.Context)
 		}
-		var arg1 *string
+		var arg1 string
 		if args[1] != nil {
-			arg1 = args[1].(*string)
+			arg1 = args[1].(string)
 		}
-		var arg2 *int32
+		var arg2 *string
 		if args[2] != nil {
-			arg2 = args[2].(*int32)
+			arg2 = args[2].(*string)
 		}
 		var arg3 *int32
 		if args[3] != nil {
 			arg3 = args[3].(*int32)
 		}
-		var arg4 int32
+		var arg4 *int32
 		if args[4] != nil {
-			arg4 = args[4].(int32)
+			arg4 = args[4].(*int32)
+		}
+		var arg5 int32
+		if args[5] != nil {
+			arg5 = args[5].(int32)
 		}
 		run(
 			arg0,
@@ -1128,6 +1139,7 @@ func (_c *MockLiftRepository_ListForAdmin_Call) Run(run func(ctx context.Context
 			arg2,
 			arg3,
 			arg4,
+			arg5,
 		)
 	})
 	return _c
@@ -1138,7 +1150,7 @@ func (_c *MockLiftRepository_ListForAdmin_Call) Return(liftForAdmins []entity.Li
 	return _c
 }
 
-func (_c *MockLiftRepository_ListForAdmin_Call) RunAndReturn(run func(ctx context.Context, status *string, exerciseID *int32, cursor *int32, limit int32) ([]entity.LiftForAdmin, error)) *MockLiftRepository_ListForAdmin_Call {
+func (_c *MockLiftRepository_ListForAdmin_Call) RunAndReturn(run func(ctx context.Context, search string, status *string, exerciseID *int32, cursor *int32, limit int32) ([]entity.LiftForAdmin, error)) *MockLiftRepository_ListForAdmin_Call {
 	_c.Call.Return(run)
 	return _c
 }

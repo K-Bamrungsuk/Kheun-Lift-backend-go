@@ -63,7 +63,7 @@ const UpdatePassword = `
 
 // Admin only
 
-// strpos matches %, _ and \ literally, and an empty search matches every row.
+// Shared with the lift queue, so the search is always $1. strpos matches %, _ and \ literally, and an empty search matches every row.
 const userSearchForAdmin = `(strpos(lower(u."username"), lower($1::text)) > 0 OR strpos(lower(u."email"), lower($1::text)) > 0 OR u."id"::text = $1)`
 
 // The class boundaries must match FindUserWeightClass in weightclasses.go.

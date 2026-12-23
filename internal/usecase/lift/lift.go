@@ -115,13 +115,13 @@ func (usecase *Usecase) Delete(ctx context.Context, id int32, userID int) error 
 
 const pageSize = 20
 
-func (usecase *Usecase) ListForAdmin(ctx context.Context, status *string, exerciseID, cursor *int32) (entity.LiftPageForAdmin, error) {
+func (usecase *Usecase) ListForAdmin(ctx context.Context, search string, status *string, exerciseID, cursor *int32) (entity.LiftPageForAdmin, error) {
 	// One extra row tells whether a next page exists.
-	lifts, err := usecase.liftRepository.ListForAdmin(ctx, status, exerciseID, cursor, pageSize+1)
+	lifts, err := usecase.liftRepository.ListForAdmin(ctx, search, status, exerciseID, cursor, pageSize+1)
 	if err != nil {
 		return entity.LiftPageForAdmin{}, err
 	}
-	total, err := usecase.liftRepository.CountForAdmin(ctx, status, exerciseID)
+	total, err := usecase.liftRepository.CountForAdmin(ctx, search, status, exerciseID)
 	if err != nil {
 		return entity.LiftPageForAdmin{}, err
 	}

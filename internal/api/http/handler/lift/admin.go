@@ -70,9 +70,13 @@ func (handler *Handler) ListForAdmin(c *gin.Context) {
 	if !ok {
 		return
 	}
+	search, ok := middleware.ParseSearch(c)
+	if !ok {
+		return
+	}
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
-	page, err := handler.liftUsecase.ListForAdmin(ctx, status, exerciseID, cursor)
+	page, err := handler.liftUsecase.ListForAdmin(ctx, search, status, exerciseID, cursor)
 	if err != nil {
 		respondError(c, err)
 		return

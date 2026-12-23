@@ -2,10 +2,13 @@ package middleware
 
 import (
 	"encoding/json"
+	"fmt"
 	"mime"
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/gin-gonic/gin"
 )
@@ -63,4 +66,21 @@ func ParseQueryID(c *gin.Context, name string) (*int32, bool) {
 	}
 	value := int32(id)
 	return &value, true
+}
+
+const maxSearchLength = 100
+
+// ParseSearch reads the optional search query, trimmed; "" means no search. On failure it answers 400 and returns false.
+func ParseSearch(c *gin.Context) (string, bool) {
+	search := strings.TrimSpace(c.Query("search"))
+	// Postgres rejects invalid UTF-8 and NUL bytes, which would surface as a 500.
+	if !utf8.ValidString(search) || strings.ContainsRune(search, 0) {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "search must be valid text."})
+		return "", false
+	}
+	if utf8.RuneCountInString(search) > maxSearchLength {
+		c.JSON(http.StatusBadRequest, gin.H{"message": fmt.Sprintf("search must be at most %d characters.", maxSearchLength)})
+		return "", false
+	}
+	return search, true
 }
