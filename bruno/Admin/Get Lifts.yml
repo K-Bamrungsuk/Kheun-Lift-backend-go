@@ -21,12 +21,11 @@ http:
       value: a
       type: query
       disabled: true
+    - name: page
+      value: "2"
+      type: query
+      disabled: true
   auth: inherit
-
-runtime:
-  scripts:
-    - type: after-response
-      code: bru.setVar("nextCursor", res.getBody()?.data?.nextCursor);
 
 settings:
   encodeUrl: true

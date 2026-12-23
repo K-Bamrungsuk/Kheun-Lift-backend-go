@@ -94,19 +94,23 @@ is not enough, then wait for approval.
 - Mock users and lifts live in `seeds/` and run only via `make seed` (local
   dev). `make migrate` never loads them.
 - Admins (`Users.role = 'admin'`, set by SQL in the Neon console) use `/admin/*`:
-  - `GET /admin/lifts?status=&exerciseId=&search=&cursor=`: default `pending`, oldest first; other
+  - `GET /admin/lifts?status=&exerciseId=&search=&page=`: default `pending`, oldest first; other
     statuses and `all` newest first. `search` matches the lift's owner with the same rules as
-    `/admin/users`. Deleted lifts are never listed here.
+    `/admin/users`. Deleted lifts are never listed here. `data` is `{lifts, total, pageSize, counts}`:
+    `total` follows the filters, `counts` (`pending`, `verified`, `rejected`, `revoked`) covers every lift
+    that is not deleted and ignores them.
   - `PATCH /admin/lifts/:id/status` `{currentStatus, status, category, reason}`: only
     pending → verified, pending → rejected and verified → revoked (else 400). 409 when
     `currentStatus` no longer matches the DB. Reject and revoke need a `category`; `reason`
     is optional except for `other`.
-  - `GET /admin/users?search=&cursor=`: search matches any part of username or email, or an exact id.
+  - `GET /admin/users?search=&page=`: search matches any part of username or email, or an exact id.
     Each user carries `weightClass` (current class, or null) and `liftCounts` (`pending`, `verified`,
     `rejected`, `revoked` without deleted lifts, plus `deleted`).
-  - `GET /admin/users/:id/lifts?cursor=`: every status, deleted lifts included.
-  - Lists return 20 per page with `nextCursor` (null at the end) and `total`.
-  - `reviewer`, `reviewedAt` and `deletedAt` are sent only under `/admin/*`.
+  - `GET /admin/users/:id/lifts?page=`: every status, deleted lifts included.
+  - All three lists take `page` (from 1, default 1), 50 per page, and send `total` and `pageSize`
+    in `data`; a page past the end is an empty list.
+  - `reviewer`, `reviewedAt`, `deletedAt` and the lift owner's `user.email` are sent only under
+    `/admin/*`.
 - Rejected and revoked are final: the owner posts a new lift.
 
 ## Code layout

@@ -10,16 +10,11 @@ http:
     - name: Cookie
       value: "{{sessionCookie}}"
   params:
-    - name: cursor
-      value: "{{nextCursor}}"
+    - name: page
+      value: "2"
       type: query
       disabled: true
   auth: inherit
-
-runtime:
-  scripts:
-    - type: after-response
-      code: bru.setVar("nextCursor", res.getBody()?.data?.nextCursor);
 
 settings:
   encodeUrl: true
