@@ -43,7 +43,7 @@ func scanLiftForAdmin(row pgx.Row) (entity.LiftForAdmin, error) {
 	var reviewerID *int
 	var reviewerUsername *string
 	var err error
-	lift.Lift, err = scanLift(row, &lift.ReviewedAt, &reviewerID, &reviewerUsername, &lift.DeletedAt)
+	lift.Lift, err = scanLift(row, &lift.ReviewedAt, &reviewerID, &reviewerUsername, &lift.DeletedAt, &lift.Email)
 	if reviewerID != nil {
 		lift.Reviewer = &entity.Reviewer{ID: *reviewerID, Username: *reviewerUsername}
 	}
@@ -74,12 +74,12 @@ func collect[T any](ctx context.Context, pool *pgxpool.Pool, scan func(pgx.Row) 
 
 // Admin only
 
-func (store *Repository) ListForAdmin(ctx context.Context, search string, status *string, exerciseID, cursor *int32, limit int32) ([]entity.LiftForAdmin, error) {
+func (store *Repository) ListForAdmin(ctx context.Context, search string, status *string, exerciseID *int32, limit int32, offset int64) ([]entity.LiftForAdmin, error) {
 	query := queries.ListLiftsNewestForAdmin
 	if status != nil && *status == "pending" {
 		query = queries.ListLiftsOldestForAdmin
 	}
-	return collect(ctx, store.pool, scanLiftForAdmin, query, search, status, exerciseID, cursor, limit)
+	return collect(ctx, store.pool, scanLiftForAdmin, query, search, status, exerciseID, limit, offset)
 }
 
 func (store *Repository) CountForAdmin(ctx context.Context, search string, status *string, exerciseID *int32) (int, error) {
@@ -88,8 +88,15 @@ func (store *Repository) CountForAdmin(ctx context.Context, search string, statu
 	return total, err
 }
 
-func (store *Repository) ListByUserForAdmin(ctx context.Context, userID int, cursor *int32, limit int32) ([]entity.LiftForAdmin, error) {
-	return collect(ctx, store.pool, scanLiftForAdmin, queries.ListLiftsByUserForAdmin, userID, cursor, limit)
+func (store *Repository) CountByStatusForAdmin(ctx context.Context) (entity.LiftStatusCounts, error) {
+	var counts entity.LiftStatusCounts
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountLiftsByStatusForAdmin).
+		Scan(&counts.Pending, &counts.Verified, &counts.Rejected, &counts.Revoked)
+	return counts, err
+}
+
+func (store *Repository) ListByUserForAdmin(ctx context.Context, userID int, limit int32, offset int64) ([]entity.LiftForAdmin, error) {
+	return collect(ctx, store.pool, scanLiftForAdmin, queries.ListLiftsByUserForAdmin, userID, limit, offset)
 }
 
 func (store *Repository) CountByUserForAdmin(ctx context.Context, userID int) (int, error) {

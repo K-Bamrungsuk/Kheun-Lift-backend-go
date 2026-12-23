@@ -113,23 +113,29 @@ func (usecase *Usecase) Delete(ctx context.Context, id int32, userID int) error 
 
 // Admin only
 
-const pageSize = 20
+const pageSize = 50
 
-func (usecase *Usecase) ListForAdmin(ctx context.Context, search string, status *string, exerciseID, cursor *int32) (entity.LiftPageForAdmin, error) {
-	// One extra row tells whether a next page exists.
-	lifts, err := usecase.liftRepository.ListForAdmin(ctx, search, status, exerciseID, cursor, pageSize+1)
+func (usecase *Usecase) ListForAdmin(ctx context.Context, search string, status *string, exerciseID *int32, page int32) (entity.LiftQueueForAdmin, error) {
+	// int64 so a huge page number cannot overflow.
+	offset := int64(page-1) * pageSize
+	lifts, err := usecase.liftRepository.ListForAdmin(ctx, search, status, exerciseID, pageSize, offset)
 	if err != nil {
-		return entity.LiftPageForAdmin{}, err
+		return entity.LiftQueueForAdmin{}, err
 	}
 	total, err := usecase.liftRepository.CountForAdmin(ctx, search, status, exerciseID)
 	if err != nil {
-		return entity.LiftPageForAdmin{}, err
+		return entity.LiftQueueForAdmin{}, err
 	}
-	return newPageForAdmin(lifts, total), nil
+	counts, err := usecase.liftRepository.CountByStatusForAdmin(ctx)
+	if err != nil {
+		return entity.LiftQueueForAdmin{}, err
+	}
+	return entity.LiftQueueForAdmin{Lifts: lifts, Total: total, PageSize: pageSize, Counts: counts}, nil
 }
 
-func (usecase *Usecase) ListByUserForAdmin(ctx context.Context, userID int, cursor *int32) (entity.LiftPageForAdmin, error) {
-	lifts, err := usecase.liftRepository.ListByUserForAdmin(ctx, userID, cursor, pageSize+1)
+func (usecase *Usecase) ListByUserForAdmin(ctx context.Context, userID int, page int32) (entity.LiftPageForAdmin, error) {
+	offset := int64(page-1) * pageSize
+	lifts, err := usecase.liftRepository.ListByUserForAdmin(ctx, userID, pageSize, offset)
 	if err != nil {
 		return entity.LiftPageForAdmin{}, err
 	}
@@ -137,17 +143,7 @@ func (usecase *Usecase) ListByUserForAdmin(ctx context.Context, userID int, curs
 	if err != nil {
 		return entity.LiftPageForAdmin{}, err
 	}
-	return newPageForAdmin(lifts, total), nil
-}
-
-// newPageForAdmin takes up to pageSize+1 lifts.
-func newPageForAdmin(lifts []entity.LiftForAdmin, total int) entity.LiftPageForAdmin {
-	page := entity.LiftPageForAdmin{Lifts: lifts, Total: total}
-	if len(lifts) > pageSize {
-		page.Lifts = lifts[:pageSize]
-		page.NextCursor = &page.Lifts[pageSize-1].ID
-	}
-	return page
+	return entity.LiftPageForAdmin{Lifts: lifts, Total: total, PageSize: pageSize}, nil
 }
 
 type UpdateStatusInput struct {

@@ -76,7 +76,7 @@ type UserForAdmin struct {
 }
 
 type UserPageForAdmin struct {
-	Users      []UserForAdmin
-	NextCursor *int
-	Total      int
+	Users    []UserForAdmin
+	Total    int
+	PageSize int
 }

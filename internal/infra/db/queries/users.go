@@ -81,9 +81,9 @@ const ListUsersForAdmin = `
 		       count("deletedAt")
 		FROM "Lifts" WHERE "userId" = u."id"
 	) c
-	WHERE ` + userSearchForAdmin + ` AND ($2::integer IS NULL OR u."id" < $2)
+	WHERE ` + userSearchForAdmin + `
 	ORDER BY u."id" DESC
-	LIMIT $3
+	LIMIT $2 OFFSET $3
 `
 
 const CountUsersForAdmin = `SELECT count(*) FROM "Users" u WHERE ` + userSearchForAdmin

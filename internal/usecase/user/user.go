@@ -90,11 +90,12 @@ func (usecase *Usecase) DeleteAccount(ctx context.Context, userID int) (imageErr
 
 // Admin only
 
-const pageSize = 20
+const pageSize = 50
 
-func (usecase *Usecase) ListForAdmin(ctx context.Context, search string, cursor *int32) (entity.UserPageForAdmin, error) {
-	// One extra row tells whether a next page exists.
-	users, err := usecase.userRepository.ListForAdmin(ctx, search, cursor, pageSize+1)
+func (usecase *Usecase) ListForAdmin(ctx context.Context, search string, page int32) (entity.UserPageForAdmin, error) {
+	// int64 so a huge page number cannot overflow.
+	offset := int64(page-1) * pageSize
+	users, err := usecase.userRepository.ListForAdmin(ctx, search, pageSize, offset)
 	if err != nil {
 		return entity.UserPageForAdmin{}, err
 	}
@@ -102,10 +103,5 @@ func (usecase *Usecase) ListForAdmin(ctx context.Context, search string, cursor 
 	if err != nil {
 		return entity.UserPageForAdmin{}, err
 	}
-	page := entity.UserPageForAdmin{Users: users, Total: total}
-	if len(users) > pageSize {
-		page.Users = users[:pageSize]
-		page.NextCursor = &page.Users[pageSize-1].ID
-	}
-	return page, nil
+	return entity.UserPageForAdmin{Users: users, Total: total, PageSize: pageSize}, nil
 }

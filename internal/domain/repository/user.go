@@ -19,7 +19,7 @@ type UserRepository interface {
 
 	// Admin only
 
-	// ListForAdmin returns users newest first, with ids below cursor; an empty search matches everyone.
-	ListForAdmin(ctx context.Context, search string, cursor *int32, limit int32) ([]entity.UserForAdmin, error)
+	// ListForAdmin returns users newest first, an empty search matches everyone.
+	ListForAdmin(ctx context.Context, search string, limit int32, offset int64) ([]entity.UserForAdmin, error)
 	CountForAdmin(ctx context.Context, search string) (int, error)
 }

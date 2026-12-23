@@ -30,7 +30,7 @@ const GetLiftByID = liftColumns + `FROM "Lifts" l` + liftJoins + `
 
 // Admin only
 
-const liftColumnsForAdmin = liftColumns + `, l."reviewedAt", r."id", r."username", l."deletedAt"
+const liftColumnsForAdmin = liftColumns + `, l."reviewedAt", r."id", r."username", l."deletedAt", u."email"
 `
 
 const liftJoinsForAdmin = liftJoins + `LEFT JOIN "Users" r ON r."id" = l."reviewedBy"
@@ -41,18 +41,25 @@ const liftFilterForAdmin = userSearchForAdmin + ` AND ($2::"LiftStatus" IS NULL 
 
 // Ids follow insert order: the pending queue is oldest first, everything else is newest first.
 const ListLiftsOldestForAdmin = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `
-	WHERE ` + liftFilterForAdmin + ` AND ($4::integer IS NULL OR l."id" > $4)
+	WHERE ` + liftFilterForAdmin + `
 	ORDER BY l."id"
-	LIMIT $5
+	LIMIT $4 OFFSET $5
 `
 
 const ListLiftsNewestForAdmin = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `
-	WHERE ` + liftFilterForAdmin + ` AND ($4::integer IS NULL OR l."id" < $4)
+	WHERE ` + liftFilterForAdmin + `
 	ORDER BY l."id" DESC
-	LIMIT $5
+	LIMIT $4 OFFSET $5
 `
 
 const CountLiftsForAdmin = `SELECT count(*) FROM "Lifts" l JOIN "Users" u ON u."id" = l."userId" WHERE ` + liftFilterForAdmin
+
+// Ignores the list filters; FILTER on one row keeps an empty status at 0.
+const CountLiftsByStatusForAdmin = `
+	SELECT count(*) FILTER (WHERE "status" = 'pending'), count(*) FILTER (WHERE "status" = 'verified'),
+	       count(*) FILTER (WHERE "status" = 'rejected'), count(*) FILTER (WHERE "status" = 'revoked')
+	FROM "Lifts" WHERE "deletedAt" IS NULL
+`
 
 const LockLiftStatus = `SELECT "status" FROM "Lifts" WHERE "id" = $1 AND "deletedAt" IS NULL FOR UPDATE`
 
@@ -68,9 +75,9 @@ const UpdateLiftStatus = `
 
 // Deleted lifts are included in both the list and the count.
 const ListLiftsByUserForAdmin = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `
-	WHERE l."userId" = $1 AND ($2::integer IS NULL OR l."id" < $2)
+	WHERE l."userId" = $1
 	ORDER BY l."id" DESC
-	LIMIT $3
+	LIMIT $2 OFFSET $3
 `
 
 const CountLiftsByUserForAdmin = `SELECT count(*) FROM "Lifts" WHERE "userId" = $1`

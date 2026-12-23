@@ -118,9 +118,9 @@ type UserForAdminResponse struct {
 }
 
 type UserPageForAdminResponse struct {
-	Users      []UserForAdminResponse `json:"users"`
-	NextCursor *int                   `json:"nextCursor"`
-	Total      int                    `json:"total"`
+	Users    []UserForAdminResponse `json:"users"`
+	Total    int                    `json:"total"`
+	PageSize int                    `json:"pageSize"`
 }
 
 func newUserPageForAdminResponse(page entity.UserPageForAdmin) UserPageForAdminResponse {
@@ -128,5 +128,5 @@ func newUserPageForAdminResponse(page entity.UserPageForAdmin) UserPageForAdminR
 	for _, user := range page.Users {
 		users = append(users, UserForAdminResponse(user))
 	}
-	return UserPageForAdminResponse{Users: users, NextCursor: page.NextCursor, Total: page.Total}
+	return UserPageForAdminResponse{Users: users, Total: page.Total, PageSize: page.PageSize}
 }

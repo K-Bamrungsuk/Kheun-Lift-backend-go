@@ -155,8 +155,8 @@ func (store *Repository) UpdatePassword(ctx context.Context, userID int, passwor
 
 // Admin only
 
-func (store *Repository) ListForAdmin(ctx context.Context, search string, cursor *int32, limit int32) ([]entity.UserForAdmin, error) {
-	rows, err := db.Executor(ctx, store.pool).Query(ctx, queries.ListUsersForAdmin, search, cursor, limit)
+func (store *Repository) ListForAdmin(ctx context.Context, search string, limit int32, offset int64) ([]entity.UserForAdmin, error) {
+	rows, err := db.Executor(ctx, store.pool).Query(ctx, queries.ListUsersForAdmin, search, limit, offset)
 	if err != nil {
 		return nil, err
 	}

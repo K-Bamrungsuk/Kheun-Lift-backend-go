@@ -48,8 +48,8 @@ func ParseID(c *gin.Context, name string) (int32, bool) {
 	return int32(id), true
 }
 
-// ParseQueryID reads an optional positive id from the query string; nil means absent. On failure it answers 400 and returns false.
-func ParseQueryID(c *gin.Context, name string) (*int32, bool) {
+// ParseQueryInt reads an optional positive 32-bit integer from the query string; nil means absent. On failure it answers 400 and returns false.
+func ParseQueryInt(c *gin.Context, name string) (*int32, bool) {
 	query, err := url.ParseQuery(c.Request.URL.RawQuery)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid query string."})
@@ -59,13 +59,22 @@ func ParseQueryID(c *gin.Context, name string) (*int32, bool) {
 	if !present {
 		return nil, true
 	}
-	id, err := strconv.ParseInt(values[0], 10, 32) // ParseQuery gives a present key at least one value
-	if len(values) != 1 || err != nil || id <= 0 {
+	number, err := strconv.ParseInt(values[0], 10, 32) // ParseQuery gives a present key at least one value
+	if len(values) != 1 || err != nil || number <= 0 {
 		c.JSON(http.StatusBadRequest, gin.H{"message": name + " must be a positive 32-bit integer."})
 		return nil, false
 	}
-	value := int32(id)
+	value := int32(number)
 	return &value, true
+}
+
+// ParsePage reads the page query, 1 when absent. On failure it answers 400 and returns false.
+func ParsePage(c *gin.Context) (int32, bool) {
+	page, ok := ParseQueryInt(c, "page")
+	if !ok || page == nil {
+		return 1, ok
+	}
+	return *page, true
 }
 
 const maxSearchLength = 100

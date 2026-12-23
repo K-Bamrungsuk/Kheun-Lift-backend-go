@@ -43,10 +43,25 @@ type LiftForAdmin struct {
 	ReviewedAt *time.Time
 	Reviewer   *Reviewer
 	DeletedAt  *time.Time
+	Email      string // the owner's
 }
 
 type LiftPageForAdmin struct {
-	Lifts      []LiftForAdmin
-	NextCursor *int
-	Total      int
+	Lifts    []LiftForAdmin
+	Total    int
+	PageSize int
+}
+
+type LiftStatusCounts struct {
+	Pending  int
+	Verified int
+	Rejected int
+	Revoked  int
+}
+
+type LiftQueueForAdmin struct {
+	Lifts    []LiftForAdmin
+	Total    int
+	PageSize int
+	Counts   LiftStatusCounts
 }

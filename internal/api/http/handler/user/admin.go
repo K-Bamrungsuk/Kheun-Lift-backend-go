@@ -12,8 +12,8 @@ import (
 )
 
 func (handler *Handler) ListForAdmin(c *gin.Context) {
-	// ParseQueryID also rejects a malformed query string, which c.Query would silently drop.
-	cursor, ok := middleware.ParseQueryID(c, "cursor")
+	// ParsePage also rejects a malformed query string, which c.Query would silently drop.
+	pageNumber, ok := middleware.ParsePage(c)
 	if !ok {
 		return
 	}
@@ -23,7 +23,7 @@ func (handler *Handler) ListForAdmin(c *gin.Context) {
 	}
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
-	page, err := handler.userUsecase.ListForAdmin(ctx, search, cursor)
+	page, err := handler.userUsecase.ListForAdmin(ctx, search, pageNumber)
 	if err != nil {
 		log.Printf("List users failed: %v", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Unable to load users."})

@@ -68,8 +68,16 @@ type ReviewerResponse struct {
 	Username string `json:"username"`
 }
 
+type LiftOwnerResponse struct {
+	Username     string  `json:"username"`
+	ProfileImage *string `json:"profileImage"`
+	Email        string  `json:"email"`
+}
+
 type LiftForAdminResponse struct {
 	LiftResponse
+	// Shallower than LiftResponse.User, so it replaces that "user" key.
+	User       LiftOwnerResponse `json:"user"`
 	ReviewedAt *time.Time        `json:"reviewedAt"`
 	Reviewer   *ReviewerResponse `json:"reviewer"`
 	DeletedAt  *time.Time        `json:"deletedAt"`
@@ -78,6 +86,7 @@ type LiftForAdminResponse struct {
 func newLiftForAdminResponse(lift entity.LiftForAdmin) LiftForAdminResponse {
 	return LiftForAdminResponse{
 		LiftResponse: newLiftResponse(lift.Lift),
+		User:         LiftOwnerResponse{Username: lift.User.Username, ProfileImage: lift.User.ProfileImage, Email: lift.Email},
 		ReviewedAt:   lift.ReviewedAt,
 		Reviewer:     (*ReviewerResponse)(lift.Reviewer),
 		DeletedAt:    lift.DeletedAt,
@@ -85,17 +94,44 @@ func newLiftForAdminResponse(lift entity.LiftForAdmin) LiftForAdminResponse {
 }
 
 type LiftPageForAdminResponse struct {
-	Lifts      []LiftForAdminResponse `json:"lifts"`
-	NextCursor *int                   `json:"nextCursor"`
-	Total      int                    `json:"total"`
+	Lifts    []LiftForAdminResponse `json:"lifts"`
+	Total    int                    `json:"total"`
+	PageSize int                    `json:"pageSize"`
+}
+
+func newLiftForAdminResponses(lifts []entity.LiftForAdmin) []LiftForAdminResponse {
+	responses := make([]LiftForAdminResponse, 0, len(lifts))
+	for _, lift := range lifts {
+		responses = append(responses, newLiftForAdminResponse(lift))
+	}
+	return responses
 }
 
 func newLiftPageForAdminResponse(page entity.LiftPageForAdmin) LiftPageForAdminResponse {
-	lifts := make([]LiftForAdminResponse, 0, len(page.Lifts))
-	for _, lift := range page.Lifts {
-		lifts = append(lifts, newLiftForAdminResponse(lift))
+	return LiftPageForAdminResponse{Lifts: newLiftForAdminResponses(page.Lifts), Total: page.Total, PageSize: page.PageSize}
+}
+
+type LiftStatusCountsResponse struct {
+	Pending  int `json:"pending"`
+	Verified int `json:"verified"`
+	Rejected int `json:"rejected"`
+	Revoked  int `json:"revoked"`
+}
+
+type LiftQueueForAdminResponse struct {
+	Lifts    []LiftForAdminResponse   `json:"lifts"`
+	Total    int                      `json:"total"`
+	PageSize int                      `json:"pageSize"`
+	Counts   LiftStatusCountsResponse `json:"counts"`
+}
+
+func newLiftQueueForAdminResponse(queue entity.LiftQueueForAdmin) LiftQueueForAdminResponse {
+	return LiftQueueForAdminResponse{
+		Lifts:    newLiftForAdminResponses(queue.Lifts),
+		Total:    queue.Total,
+		PageSize: queue.PageSize,
+		Counts:   LiftStatusCountsResponse(queue.Counts),
 	}
-	return LiftPageForAdminResponse{Lifts: lifts, NextCursor: page.NextCursor, Total: page.Total}
 }
 
 type UpdateLiftStatusRequest struct {

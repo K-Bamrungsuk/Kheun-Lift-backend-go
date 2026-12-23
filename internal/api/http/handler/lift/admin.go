@@ -61,12 +61,12 @@ func (handler *Handler) ListForAdmin(c *gin.Context) {
 		}
 		status = &value
 	}
-	// ParseQueryID also rejects a malformed query string, which c.DefaultQuery would silently drop.
-	cursor, ok := middleware.ParseQueryID(c, "cursor")
+	// ParsePage also rejects a malformed query string, which c.DefaultQuery would silently drop.
+	pageNumber, ok := middleware.ParsePage(c)
 	if !ok {
 		return
 	}
-	exerciseID, ok := middleware.ParseQueryID(c, "exerciseId")
+	exerciseID, ok := middleware.ParseQueryInt(c, "exerciseId")
 	if !ok {
 		return
 	}
@@ -76,12 +76,12 @@ func (handler *Handler) ListForAdmin(c *gin.Context) {
 	}
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
-	page, err := handler.liftUsecase.ListForAdmin(ctx, search, status, exerciseID, cursor)
+	queue, err := handler.liftUsecase.ListForAdmin(ctx, search, status, exerciseID, pageNumber)
 	if err != nil {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"message": "Get lifts successfully", "data": newLiftPageForAdminResponse(page)})
+	c.JSON(http.StatusOK, gin.H{"message": "Get lifts successfully", "data": newLiftQueueForAdminResponse(queue)})
 }
 
 func (handler *Handler) ListByUserForAdmin(c *gin.Context) {
@@ -89,13 +89,13 @@ func (handler *Handler) ListByUserForAdmin(c *gin.Context) {
 	if !ok {
 		return
 	}
-	cursor, ok := middleware.ParseQueryID(c, "cursor")
+	pageNumber, ok := middleware.ParsePage(c)
 	if !ok {
 		return
 	}
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
-	page, err := handler.liftUsecase.ListByUserForAdmin(ctx, int(userID), cursor)
+	page, err := handler.liftUsecase.ListByUserForAdmin(ctx, int(userID), pageNumber)
 	if err != nil {
 		respondError(c, err)
 		return
