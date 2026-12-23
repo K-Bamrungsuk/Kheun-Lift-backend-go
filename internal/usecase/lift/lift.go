@@ -133,7 +133,7 @@ func (usecase *Usecase) ListByUserForAdmin(ctx context.Context, userID int, curs
 	if err != nil {
 		return entity.LiftPageForAdmin{}, err
 	}
-	total, err := usecase.liftRepository.CountByUser(ctx, userID)
+	total, err := usecase.liftRepository.CountByUserForAdmin(ctx, userID)
 	if err != nil {
 		return entity.LiftPageForAdmin{}, err
 	}

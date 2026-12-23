@@ -552,12 +552,12 @@ func (_c *MockLiftRepository_CountByStatus_Call) RunAndReturn(run func(ctx conte
 	return _c
 }
 
-// CountByUser provides a mock function for the type MockLiftRepository
-func (_mock *MockLiftRepository) CountByUser(ctx context.Context, userID int) (int, error) {
+// CountByUserForAdmin provides a mock function for the type MockLiftRepository
+func (_mock *MockLiftRepository) CountByUserForAdmin(ctx context.Context, userID int) (int, error) {
 	ret := _mock.Called(ctx, userID)
 
 	if len(ret) == 0 {
-		panic("no return value specified for CountByUser")
+		panic("no return value specified for CountByUserForAdmin")
 	}
 
 	var r0 int
@@ -578,19 +578,19 @@ func (_mock *MockLiftRepository) CountByUser(ctx context.Context, userID int) (i
 	return r0, r1
 }
 
-// MockLiftRepository_CountByUser_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CountByUser'
-type MockLiftRepository_CountByUser_Call struct {
+// MockLiftRepository_CountByUserForAdmin_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CountByUserForAdmin'
+type MockLiftRepository_CountByUserForAdmin_Call struct {
 	*mock.Call
 }
 
-// CountByUser is a helper method to define mock.On call
+// CountByUserForAdmin is a helper method to define mock.On call
 //   - ctx context.Context
 //   - userID int
-func (_e *MockLiftRepository_Expecter) CountByUser(ctx any, userID any) *MockLiftRepository_CountByUser_Call {
-	return &MockLiftRepository_CountByUser_Call{Call: _e.mock.On("CountByUser", ctx, userID)}
+func (_e *MockLiftRepository_Expecter) CountByUserForAdmin(ctx any, userID any) *MockLiftRepository_CountByUserForAdmin_Call {
+	return &MockLiftRepository_CountByUserForAdmin_Call{Call: _e.mock.On("CountByUserForAdmin", ctx, userID)}
 }
 
-func (_c *MockLiftRepository_CountByUser_Call) Run(run func(ctx context.Context, userID int)) *MockLiftRepository_CountByUser_Call {
+func (_c *MockLiftRepository_CountByUserForAdmin_Call) Run(run func(ctx context.Context, userID int)) *MockLiftRepository_CountByUserForAdmin_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -608,12 +608,12 @@ func (_c *MockLiftRepository_CountByUser_Call) Run(run func(ctx context.Context,
 	return _c
 }
 
-func (_c *MockLiftRepository_CountByUser_Call) Return(n int, err error) *MockLiftRepository_CountByUser_Call {
+func (_c *MockLiftRepository_CountByUserForAdmin_Call) Return(n int, err error) *MockLiftRepository_CountByUserForAdmin_Call {
 	_c.Call.Return(n, err)
 	return _c
 }
 
-func (_c *MockLiftRepository_CountByUser_Call) RunAndReturn(run func(ctx context.Context, userID int) (int, error)) *MockLiftRepository_CountByUser_Call {
+func (_c *MockLiftRepository_CountByUserForAdmin_Call) RunAndReturn(run func(ctx context.Context, userID int) (int, error)) *MockLiftRepository_CountByUserForAdmin_Call {
 	_c.Call.Return(run)
 	return _c
 }

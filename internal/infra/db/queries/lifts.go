@@ -63,14 +63,14 @@ const UpdateLiftStatus = `
 	)
 ` + liftColumnsForAdmin + `FROM updated l` + liftJoinsForAdmin
 
-// Deleted lifts are included.
+// Deleted lifts are included in both the list and the count.
 const ListLiftsByUserForAdmin = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `
 	WHERE l."userId" = $1 AND ($2::integer IS NULL OR l."id" < $2)
 	ORDER BY l."id" DESC
 	LIMIT $3
 `
 
-const CountLiftsByUser = `SELECT count(*) FROM "Lifts" WHERE "userId" = $1`
+const CountLiftsByUserForAdmin = `SELECT count(*) FROM "Lifts" WHERE "userId" = $1`
 
 // All users
 

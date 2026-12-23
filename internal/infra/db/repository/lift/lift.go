@@ -92,9 +92,9 @@ func (store *Repository) ListByUserForAdmin(ctx context.Context, userID int, cur
 	return collect(ctx, store.pool, scanLiftForAdmin, queries.ListLiftsByUserForAdmin, userID, cursor, limit)
 }
 
-func (store *Repository) CountByUser(ctx context.Context, userID int) (int, error) {
+func (store *Repository) CountByUserForAdmin(ctx context.Context, userID int) (int, error) {
 	var total int
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountLiftsByUser, userID).Scan(&total)
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountLiftsByUserForAdmin, userID).Scan(&total)
 	return total, err
 }
 
