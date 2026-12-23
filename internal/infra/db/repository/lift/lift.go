@@ -77,7 +77,7 @@ func collect[T any](ctx context.Context, pool *pgxpool.Pool, scan func(pgx.Row) 
 func (store *Repository) ListForAdmin(ctx context.Context, status *string, exerciseID, cursor *int32, limit int32) ([]entity.LiftForAdmin, error) {
 	query := queries.ListLiftsNewestForAdmin
 	if status != nil && *status == "pending" {
-		query = queries.ListPendingLifts
+		query = queries.ListLiftsOldestForAdmin
 	}
 	return collect(ctx, store.pool, scanLiftForAdmin, query, status, exerciseID, cursor, limit)
 }

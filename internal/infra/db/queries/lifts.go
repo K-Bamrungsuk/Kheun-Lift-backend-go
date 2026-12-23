@@ -40,7 +40,7 @@ const liftJoinsForAdmin = liftJoins + `LEFT JOIN "Users" r ON r."id" = l."review
 const liftFilterForAdmin = `($1::"LiftStatus" IS NULL OR l."status" = $1) AND ($2::integer IS NULL OR l."exerciseId" = $2) AND l."deletedAt" IS NULL`
 
 // Ids follow insert order: the pending queue is oldest first, everything else is newest first.
-const ListPendingLifts = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `
+const ListLiftsOldestForAdmin = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `
 	WHERE ` + liftFilterForAdmin + ` AND ($3::integer IS NULL OR l."id" > $3)
 	ORDER BY l."id"
 	LIMIT $4
