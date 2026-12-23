@@ -72,6 +72,7 @@ type LiftForAdminResponse struct {
 	LiftResponse
 	ReviewedAt *time.Time        `json:"reviewedAt"`
 	Reviewer   *ReviewerResponse `json:"reviewer"`
+	DeletedAt  *time.Time        `json:"deletedAt"`
 }
 
 func newLiftForAdminResponse(lift entity.LiftForAdmin) LiftForAdminResponse {
@@ -79,6 +80,7 @@ func newLiftForAdminResponse(lift entity.LiftForAdmin) LiftForAdminResponse {
 		LiftResponse: newLiftResponse(lift.Lift),
 		ReviewedAt:   lift.ReviewedAt,
 		Reviewer:     (*ReviewerResponse)(lift.Reviewer),
+		DeletedAt:    lift.DeletedAt,
 	}
 }
 

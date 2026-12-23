@@ -42,6 +42,7 @@ type LiftForAdmin struct {
 	Lift
 	ReviewedAt *time.Time
 	Reviewer   *Reviewer
+	DeletedAt  *time.Time
 }
 
 type LiftPageForAdmin struct {

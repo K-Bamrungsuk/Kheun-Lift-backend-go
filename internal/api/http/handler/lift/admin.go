@@ -72,6 +72,25 @@ func (handler *Handler) ListByStatus(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Get lifts successfully", "data": newLiftPageForAdminResponse(page)})
 }
 
+func (handler *Handler) ListByUserForAdmin(c *gin.Context) {
+	userID, ok := middleware.ParseID(c, "id")
+	if !ok {
+		return
+	}
+	cursor, ok := middleware.ParseCursor(c)
+	if !ok {
+		return
+	}
+	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
+	defer cancel()
+	page, err := handler.liftUsecase.ListByUserForAdmin(ctx, int(userID), cursor)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"message": "Get lifts successfully", "data": newLiftPageForAdminResponse(page)})
+}
+
 func (handler *Handler) UpdateStatus(c *gin.Context) {
 	reviewerID, ok := sessionUserID(c)
 	if !ok {

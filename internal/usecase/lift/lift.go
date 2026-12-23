@@ -125,12 +125,29 @@ func (usecase *Usecase) ListByStatus(ctx context.Context, status string, cursor 
 	if err != nil {
 		return entity.LiftPageForAdmin{}, err
 	}
+	return newPageForAdmin(lifts, total), nil
+}
+
+func (usecase *Usecase) ListByUserForAdmin(ctx context.Context, userID int, cursor *int32) (entity.LiftPageForAdmin, error) {
+	lifts, err := usecase.liftRepository.ListByUserForAdmin(ctx, userID, cursor, pageSize+1)
+	if err != nil {
+		return entity.LiftPageForAdmin{}, err
+	}
+	total, err := usecase.liftRepository.CountByUser(ctx, userID)
+	if err != nil {
+		return entity.LiftPageForAdmin{}, err
+	}
+	return newPageForAdmin(lifts, total), nil
+}
+
+// newPageForAdmin takes up to pageSize+1 lifts.
+func newPageForAdmin(lifts []entity.LiftForAdmin, total int) entity.LiftPageForAdmin {
 	page := entity.LiftPageForAdmin{Lifts: lifts, Total: total}
 	if len(lifts) > pageSize {
 		page.Lifts = lifts[:pageSize]
 		page.NextCursor = &page.Lifts[pageSize-1].ID
 	}
-	return page, nil
+	return page
 }
 
 type UpdateStatusInput struct {

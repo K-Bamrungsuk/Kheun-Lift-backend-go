@@ -552,6 +552,72 @@ func (_c *MockLiftRepository_CountByStatus_Call) RunAndReturn(run func(ctx conte
 	return _c
 }
 
+// CountByUser provides a mock function for the type MockLiftRepository
+func (_mock *MockLiftRepository) CountByUser(ctx context.Context, userID int) (int, error) {
+	ret := _mock.Called(ctx, userID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CountByUser")
+	}
+
+	var r0 int
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int) (int, error)); ok {
+		return returnFunc(ctx, userID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int) int); ok {
+		r0 = returnFunc(ctx, userID)
+	} else {
+		r0 = ret.Get(0).(int)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, int) error); ok {
+		r1 = returnFunc(ctx, userID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockLiftRepository_CountByUser_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CountByUser'
+type MockLiftRepository_CountByUser_Call struct {
+	*mock.Call
+}
+
+// CountByUser is a helper method to define mock.On call
+//   - ctx context.Context
+//   - userID int
+func (_e *MockLiftRepository_Expecter) CountByUser(ctx any, userID any) *MockLiftRepository_CountByUser_Call {
+	return &MockLiftRepository_CountByUser_Call{Call: _e.mock.On("CountByUser", ctx, userID)}
+}
+
+func (_c *MockLiftRepository_CountByUser_Call) Run(run func(ctx context.Context, userID int)) *MockLiftRepository_CountByUser_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int
+		if args[1] != nil {
+			arg1 = args[1].(int)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockLiftRepository_CountByUser_Call) Return(n int, err error) *MockLiftRepository_CountByUser_Call {
+	_c.Call.Return(n, err)
+	return _c
+}
+
+func (_c *MockLiftRepository_CountByUser_Call) RunAndReturn(run func(ctx context.Context, userID int) (int, error)) *MockLiftRepository_CountByUser_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // DeleteByID provides a mock function for the type MockLiftRepository
 func (_mock *MockLiftRepository) DeleteByID(ctx context.Context, id int32, userID int) error {
 	ret := _mock.Called(ctx, id, userID)
@@ -981,6 +1047,86 @@ func (_c *MockLiftRepository_ListByUser_Call) Return(lifts []entity.Lift, err er
 }
 
 func (_c *MockLiftRepository_ListByUser_Call) RunAndReturn(run func(ctx context.Context, userID int) ([]entity.Lift, error)) *MockLiftRepository_ListByUser_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// ListByUserForAdmin provides a mock function for the type MockLiftRepository
+func (_mock *MockLiftRepository) ListByUserForAdmin(ctx context.Context, userID int, cursor *int32, limit int32) ([]entity.LiftForAdmin, error) {
+	ret := _mock.Called(ctx, userID, cursor, limit)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ListByUserForAdmin")
+	}
+
+	var r0 []entity.LiftForAdmin
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int, *int32, int32) ([]entity.LiftForAdmin, error)); ok {
+		return returnFunc(ctx, userID, cursor, limit)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int, *int32, int32) []entity.LiftForAdmin); ok {
+		r0 = returnFunc(ctx, userID, cursor, limit)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]entity.LiftForAdmin)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, int, *int32, int32) error); ok {
+		r1 = returnFunc(ctx, userID, cursor, limit)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockLiftRepository_ListByUserForAdmin_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ListByUserForAdmin'
+type MockLiftRepository_ListByUserForAdmin_Call struct {
+	*mock.Call
+}
+
+// ListByUserForAdmin is a helper method to define mock.On call
+//   - ctx context.Context
+//   - userID int
+//   - cursor *int32
+//   - limit int32
+func (_e *MockLiftRepository_Expecter) ListByUserForAdmin(ctx any, userID any, cursor any, limit any) *MockLiftRepository_ListByUserForAdmin_Call {
+	return &MockLiftRepository_ListByUserForAdmin_Call{Call: _e.mock.On("ListByUserForAdmin", ctx, userID, cursor, limit)}
+}
+
+func (_c *MockLiftRepository_ListByUserForAdmin_Call) Run(run func(ctx context.Context, userID int, cursor *int32, limit int32)) *MockLiftRepository_ListByUserForAdmin_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int
+		if args[1] != nil {
+			arg1 = args[1].(int)
+		}
+		var arg2 *int32
+		if args[2] != nil {
+			arg2 = args[2].(*int32)
+		}
+		var arg3 int32
+		if args[3] != nil {
+			arg3 = args[3].(int32)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+			arg3,
+		)
+	})
+	return _c
+}
+
+func (_c *MockLiftRepository_ListByUserForAdmin_Call) Return(liftForAdmins []entity.LiftForAdmin, err error) *MockLiftRepository_ListByUserForAdmin_Call {
+	_c.Call.Return(liftForAdmins, err)
+	return _c
+}
+
+func (_c *MockLiftRepository_ListByUserForAdmin_Call) RunAndReturn(run func(ctx context.Context, userID int, cursor *int32, limit int32) ([]entity.LiftForAdmin, error)) *MockLiftRepository_ListByUserForAdmin_Call {
 	_c.Call.Return(run)
 	return _c
 }

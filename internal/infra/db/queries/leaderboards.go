@@ -7,7 +7,7 @@ const rankedLeaderboard = `
 		SELECT DISTINCT ON (l."exerciseId", l."userId")
 		       l."id", l."userId", l."exerciseId", l."weight", l."reps", l."createdAt"
 		FROM "Lifts" l
-		WHERE l."status" = 'verified'
+		WHERE l."status" = 'verified' AND l."deletedAt" IS NULL
 		  AND ($1::integer IS NULL OR l."exerciseId" = $1)
 		  AND ($2::integer IS NULL OR l."weightClassId" = $2)
 		  -- Use the class the lift was filed under, so changing profile gender does not move old lifts.

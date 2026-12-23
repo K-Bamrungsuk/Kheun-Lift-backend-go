@@ -43,7 +43,7 @@ func scanLiftForAdmin(row pgx.Row) (entity.LiftForAdmin, error) {
 	var reviewerID *int
 	var reviewerUsername *string
 	var err error
-	lift.Lift, err = scanLift(row, &lift.ReviewedAt, &reviewerID, &reviewerUsername)
+	lift.Lift, err = scanLift(row, &lift.ReviewedAt, &reviewerID, &reviewerUsername, &lift.DeletedAt)
 	if reviewerID != nil {
 		lift.Reviewer = &entity.Reviewer{ID: *reviewerID, Username: *reviewerUsername}
 	}
@@ -60,21 +60,16 @@ func (store *Repository) ListVerifiedByUser(ctx context.Context, userID int) ([]
 }
 
 func (store *Repository) list(ctx context.Context, query string, args ...any) ([]entity.Lift, error) {
-	rows, err := db.Executor(ctx, store.pool).Query(ctx, query, args...)
+	return collect(ctx, store.pool, func(row pgx.Row) (entity.Lift, error) { return scanLift(row) }, query, args...)
+}
+
+// collect returns an empty slice, never nil, when there are no rows.
+func collect[T any](ctx context.Context, pool *pgxpool.Pool, scan func(pgx.Row) (T, error), query string, args ...any) ([]T, error) {
+	rows, err := db.Executor(ctx, pool).Query(ctx, query, args...)
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
-
-	lifts := make([]entity.Lift, 0)
-	for rows.Next() {
-		lift, err := scanLift(rows)
-		if err != nil {
-			return nil, err
-		}
-		lifts = append(lifts, lift)
-	}
-	return lifts, rows.Err()
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (T, error) { return scan(row) })
 }
 
 // Admin only
@@ -84,26 +79,22 @@ func (store *Repository) ListByStatus(ctx context.Context, status string, cursor
 	if status == "pending" {
 		query = queries.ListPendingLifts
 	}
-	rows, err := db.Executor(ctx, store.pool).Query(ctx, query, status, cursor, limit)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	lifts := make([]entity.LiftForAdmin, 0)
-	for rows.Next() {
-		lift, err := scanLiftForAdmin(rows)
-		if err != nil {
-			return nil, err
-		}
-		lifts = append(lifts, lift)
-	}
-	return lifts, rows.Err()
+	return collect(ctx, store.pool, scanLiftForAdmin, query, status, cursor, limit)
 }
 
 func (store *Repository) CountByStatus(ctx context.Context, status string) (int, error) {
 	var total int
 	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountLiftsByStatus, status).Scan(&total)
+	return total, err
+}
+
+func (store *Repository) ListByUserForAdmin(ctx context.Context, userID int, cursor *int32, limit int32) ([]entity.LiftForAdmin, error) {
+	return collect(ctx, store.pool, scanLiftForAdmin, queries.ListLiftsByUserForAdmin, userID, cursor, limit)
+}
+
+func (store *Repository) CountByUser(ctx context.Context, userID int) (int, error) {
+	var total int
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountLiftsByUser, userID).Scan(&total)
 	return total, err
 }
 

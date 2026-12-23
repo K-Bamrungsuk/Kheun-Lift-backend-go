@@ -13,24 +13,24 @@ const liftJoins = `
 `
 
 const ListLiftsByUser = liftColumns + `FROM "Lifts" l` + liftJoins + `
-	WHERE l."userId" = $1
+	WHERE l."userId" = $1 AND l."deletedAt" IS NULL
 	ORDER BY l."createdAt" DESC, l."id" DESC
 `
 
 const ListVerifiedLiftsByUser = liftColumns + `FROM "Lifts" l` + liftJoins + `
-	WHERE l."userId" = $1 AND l."status" = 'verified'
+	WHERE l."userId" = $1 AND l."status" = 'verified' AND l."deletedAt" IS NULL
 	ORDER BY l."createdAt" DESC, l."id" DESC
 `
 
 const GetLiftByID = liftColumns + `FROM "Lifts" l` + liftJoins + `
-	WHERE l."id" = $1
+	WHERE l."id" = $1 AND l."deletedAt" IS NULL
 	  AND (l."status" = 'verified' OR l."userId" = $2
 	       OR EXISTS (SELECT 1 FROM "Users" WHERE "id" = $2 AND "role" = 'admin'))
 `
 
 // Admin only
 
-const liftColumnsForAdmin = liftColumns + `, l."reviewedAt", r."id", r."username"
+const liftColumnsForAdmin = liftColumns + `, l."reviewedAt", r."id", r."username", l."deletedAt"
 `
 
 const liftJoinsForAdmin = liftJoins + `LEFT JOIN "Users" r ON r."id" = l."reviewedBy"
@@ -38,20 +38,20 @@ const liftJoinsForAdmin = liftJoins + `LEFT JOIN "Users" r ON r."id" = l."review
 
 // Ids follow insert order: the pending queue is oldest first, reviewed lifts are newest first.
 const ListPendingLifts = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `
-	WHERE l."status" = $1 AND ($2::integer IS NULL OR l."id" > $2)
+	WHERE l."status" = $1 AND l."deletedAt" IS NULL AND ($2::integer IS NULL OR l."id" > $2)
 	ORDER BY l."id"
 	LIMIT $3
 `
 
 const ListReviewedLifts = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `
-	WHERE l."status" = $1 AND ($2::integer IS NULL OR l."id" < $2)
+	WHERE l."status" = $1 AND l."deletedAt" IS NULL AND ($2::integer IS NULL OR l."id" < $2)
 	ORDER BY l."id" DESC
 	LIMIT $3
 `
 
-const CountLiftsByStatus = `SELECT count(*) FROM "Lifts" WHERE "status" = $1`
+const CountLiftsByStatus = `SELECT count(*) FROM "Lifts" WHERE "status" = $1 AND "deletedAt" IS NULL`
 
-const LockLiftStatus = `SELECT "status" FROM "Lifts" WHERE "id" = $1 FOR UPDATE`
+const LockLiftStatus = `SELECT "status" FROM "Lifts" WHERE "id" = $1 AND "deletedAt" IS NULL FOR UPDATE`
 
 const UpdateLiftStatus = `
 	WITH updated AS (
@@ -63,6 +63,15 @@ const UpdateLiftStatus = `
 	)
 ` + liftColumnsForAdmin + `FROM updated l` + liftJoinsForAdmin
 
+// Deleted lifts are included.
+const ListLiftsByUserForAdmin = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `
+	WHERE l."userId" = $1 AND ($2::integer IS NULL OR l."id" < $2)
+	ORDER BY l."id" DESC
+	LIMIT $3
+`
+
+const CountLiftsByUser = `SELECT count(*) FROM "Lifts" WHERE "userId" = $1`
+
 // All users
 
 const LiftExists = `
@@ -71,6 +80,7 @@ const LiftExists = `
 		WHERE "userId" = $1 AND "exerciseId" = $2
 		  AND "weight" = $3 AND "reps" = $4
 		  AND "status" NOT IN ('rejected', 'revoked')
+		  AND "deletedAt" IS NULL
 	)
 `
 
@@ -89,9 +99,13 @@ const UpdateLiftCaption = `
 	WITH updated AS (
 		UPDATE "Lifts"
 		SET "caption" = $3, "updatedAt" = CURRENT_TIMESTAMP
-		WHERE "id" = $1 AND "userId" = $2
+		WHERE "id" = $1 AND "userId" = $2 AND "deletedAt" IS NULL
 		RETURNING *
 	)
 ` + liftColumns + `FROM updated l` + liftJoins
 
-const DeleteLift = `DELETE FROM "Lifts" WHERE "id" = $1 AND "userId" = $2`
+const DeleteLift = `
+	UPDATE "Lifts"
+	SET "deletedAt" = CURRENT_TIMESTAMP, "updatedAt" = CURRENT_TIMESTAMP
+	WHERE "id" = $1 AND "userId" = $2 AND "deletedAt" IS NULL
+`
