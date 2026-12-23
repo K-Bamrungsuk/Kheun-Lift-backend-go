@@ -2,6 +2,7 @@ package user
 
 import (
 	"encoding/json"
+	"time"
 
 	authhandler "kheun-Lift-backend-go/internal/api/http/handler/auth"
 	weightclasshandler "kheun-Lift-backend-go/internal/api/http/handler/weightclass"
@@ -89,4 +90,31 @@ func newMeResponse(user entity.User, weightClass *entity.WeightClass) MeResponse
 func newUserResponse(user entity.User) authhandler.UserResponse {
 	// Struct conversion ignores tags; it stops compiling if the entity and DTO fields differ.
 	return authhandler.UserResponse(user)
+}
+
+// Admin only
+
+type UserForAdminResponse struct {
+	ID           int       `json:"id"`
+	Username     string    `json:"username"`
+	Email        string    `json:"email"`
+	ProfileImage *string   `json:"profileImage"`
+	Role         string    `json:"role"`
+	Gender       *string   `json:"gender"`
+	BodyWeight   *float64  `json:"bodyWeight"`
+	CreatedAt    time.Time `json:"createdAt"`
+}
+
+type UserPageForAdminResponse struct {
+	Users      []UserForAdminResponse `json:"users"`
+	NextCursor *int                   `json:"nextCursor"`
+	Total      int                    `json:"total"`
+}
+
+func newUserPageForAdminResponse(page entity.UserPageForAdmin) UserPageForAdminResponse {
+	users := make([]UserForAdminResponse, 0, len(page.Users))
+	for _, user := range page.Users {
+		users = append(users, UserForAdminResponse(user))
+	}
+	return UserPageForAdminResponse{Users: users, NextCursor: page.NextCursor, Total: page.Total}
 }

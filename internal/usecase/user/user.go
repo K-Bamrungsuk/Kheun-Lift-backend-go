@@ -87,3 +87,25 @@ func (usecase *Usecase) DeleteAccount(ctx context.Context, userID int) (imageErr
 	defer cancel()
 	return usecase.profileImageStorage.Delete(ctx, userID), nil
 }
+
+// Admin only
+
+const pageSize = 20
+
+func (usecase *Usecase) ListForAdmin(ctx context.Context, search string, cursor *int32) (entity.UserPageForAdmin, error) {
+	// One extra row tells whether a next page exists.
+	users, err := usecase.userRepository.ListForAdmin(ctx, search, cursor, pageSize+1)
+	if err != nil {
+		return entity.UserPageForAdmin{}, err
+	}
+	total, err := usecase.userRepository.CountForAdmin(ctx, search)
+	if err != nil {
+		return entity.UserPageForAdmin{}, err
+	}
+	page := entity.UserPageForAdmin{Users: users, Total: total}
+	if len(users) > pageSize {
+		page.Users = users[:pageSize]
+		page.NextCursor = &page.Users[pageSize-1].ID
+	}
+	return page, nil
+}

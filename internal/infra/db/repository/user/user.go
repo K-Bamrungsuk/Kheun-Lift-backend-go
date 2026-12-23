@@ -152,3 +152,32 @@ func (store *Repository) UpdatePassword(ctx context.Context, userID int, passwor
 	}
 	return nil
 }
+
+// Admin only
+
+func (store *Repository) ListForAdmin(ctx context.Context, search string, cursor *int32, limit int32) ([]entity.UserForAdmin, error) {
+	rows, err := db.Executor(ctx, store.pool).Query(ctx, queries.ListUsersForAdmin, search, cursor, limit)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (entity.UserForAdmin, error) {
+		var user entity.UserForAdmin
+		err := row.Scan(
+			&user.ID,
+			&user.Username,
+			&user.Email,
+			&user.ProfileImage,
+			&user.Role,
+			&user.Gender,
+			&user.BodyWeight,
+			&user.CreatedAt,
+		)
+		return user, err
+	})
+}
+
+func (store *Repository) CountForAdmin(ctx context.Context, search string) (int, error) {
+	var total int
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountUsersForAdmin, search).Scan(&total)
+	return total, err
+}

@@ -48,3 +48,23 @@ type UserUpdate struct {
 	ClearHeight      bool
 	ClearDateOfBirth bool
 }
+
+// Admin only
+
+// UserForAdmin leaves out the password and date of birth.
+type UserForAdmin struct {
+	ID           int
+	Username     string
+	Email        string
+	ProfileImage *string
+	Role         string
+	Gender       *string
+	BodyWeight   *float64
+	CreatedAt    time.Time
+}
+
+type UserPageForAdmin struct {
+	Users      []UserForAdmin
+	NextCursor *int
+	Total      int
+}

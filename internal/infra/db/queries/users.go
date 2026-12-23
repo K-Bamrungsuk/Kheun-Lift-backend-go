@@ -60,3 +60,18 @@ const UpdatePassword = `
 	SET "password" = $2, "updatedAt" = CURRENT_TIMESTAMP
 	WHERE "id" = $1
 `
+
+// Admin only
+
+// strpos matches %, _ and \ literally, and an empty search matches every row.
+const userSearchForAdmin = `(strpos(lower("username"), lower($1::text)) > 0 OR strpos(lower("email"), lower($1::text)) > 0)`
+
+const ListUsersForAdmin = `
+	SELECT "id", "username", "email", "profileImage", "role", "gender", "bodyWeight", "createdAt"
+	FROM "Users"
+	WHERE ` + userSearchForAdmin + ` AND ($2::integer IS NULL OR "id" < $2)
+	ORDER BY "id" DESC
+	LIMIT $3
+`
+
+const CountUsersForAdmin = `SELECT count(*) FROM "Users" WHERE ` + userSearchForAdmin

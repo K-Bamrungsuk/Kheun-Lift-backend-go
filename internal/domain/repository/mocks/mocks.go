@@ -2388,6 +2388,72 @@ func (_c *MockUserRepository_ClearProfileImage_Call) RunAndReturn(run func(ctx c
 	return _c
 }
 
+// CountForAdmin provides a mock function for the type MockUserRepository
+func (_mock *MockUserRepository) CountForAdmin(ctx context.Context, search string) (int, error) {
+	ret := _mock.Called(ctx, search)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CountForAdmin")
+	}
+
+	var r0 int
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) (int, error)); ok {
+		return returnFunc(ctx, search)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) int); ok {
+		r0 = returnFunc(ctx, search)
+	} else {
+		r0 = ret.Get(0).(int)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string) error); ok {
+		r1 = returnFunc(ctx, search)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockUserRepository_CountForAdmin_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CountForAdmin'
+type MockUserRepository_CountForAdmin_Call struct {
+	*mock.Call
+}
+
+// CountForAdmin is a helper method to define mock.On call
+//   - ctx context.Context
+//   - search string
+func (_e *MockUserRepository_Expecter) CountForAdmin(ctx any, search any) *MockUserRepository_CountForAdmin_Call {
+	return &MockUserRepository_CountForAdmin_Call{Call: _e.mock.On("CountForAdmin", ctx, search)}
+}
+
+func (_c *MockUserRepository_CountForAdmin_Call) Run(run func(ctx context.Context, search string)) *MockUserRepository_CountForAdmin_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockUserRepository_CountForAdmin_Call) Return(n int, err error) *MockUserRepository_CountForAdmin_Call {
+	_c.Call.Return(n, err)
+	return _c
+}
+
+func (_c *MockUserRepository_CountForAdmin_Call) RunAndReturn(run func(ctx context.Context, search string) (int, error)) *MockUserRepository_CountForAdmin_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // CreateUser provides a mock function for the type MockUserRepository
 func (_mock *MockUserRepository) CreateUser(ctx context.Context, username string, email string, passwordHash string) (entity.User, error) {
 	ret := _mock.Called(ctx, username, email, passwordHash)
@@ -2657,6 +2723,86 @@ func (_c *MockUserRepository_GetByID_Call) Return(publicUser entity.PublicUser, 
 }
 
 func (_c *MockUserRepository_GetByID_Call) RunAndReturn(run func(ctx context.Context, id int32) (entity.PublicUser, error)) *MockUserRepository_GetByID_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// ListForAdmin provides a mock function for the type MockUserRepository
+func (_mock *MockUserRepository) ListForAdmin(ctx context.Context, search string, cursor *int32, limit int32) ([]entity.UserForAdmin, error) {
+	ret := _mock.Called(ctx, search, cursor, limit)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ListForAdmin")
+	}
+
+	var r0 []entity.UserForAdmin
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, *int32, int32) ([]entity.UserForAdmin, error)); ok {
+		return returnFunc(ctx, search, cursor, limit)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, *int32, int32) []entity.UserForAdmin); ok {
+		r0 = returnFunc(ctx, search, cursor, limit)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]entity.UserForAdmin)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, *int32, int32) error); ok {
+		r1 = returnFunc(ctx, search, cursor, limit)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockUserRepository_ListForAdmin_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ListForAdmin'
+type MockUserRepository_ListForAdmin_Call struct {
+	*mock.Call
+}
+
+// ListForAdmin is a helper method to define mock.On call
+//   - ctx context.Context
+//   - search string
+//   - cursor *int32
+//   - limit int32
+func (_e *MockUserRepository_Expecter) ListForAdmin(ctx any, search any, cursor any, limit any) *MockUserRepository_ListForAdmin_Call {
+	return &MockUserRepository_ListForAdmin_Call{Call: _e.mock.On("ListForAdmin", ctx, search, cursor, limit)}
+}
+
+func (_c *MockUserRepository_ListForAdmin_Call) Run(run func(ctx context.Context, search string, cursor *int32, limit int32)) *MockUserRepository_ListForAdmin_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 *int32
+		if args[2] != nil {
+			arg2 = args[2].(*int32)
+		}
+		var arg3 int32
+		if args[3] != nil {
+			arg3 = args[3].(int32)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+			arg3,
+		)
+	})
+	return _c
+}
+
+func (_c *MockUserRepository_ListForAdmin_Call) Return(userForAdmins []entity.UserForAdmin, err error) *MockUserRepository_ListForAdmin_Call {
+	_c.Call.Return(userForAdmins, err)
+	return _c
+}
+
+func (_c *MockUserRepository_ListForAdmin_Call) RunAndReturn(run func(ctx context.Context, search string, cursor *int32, limit int32) ([]entity.UserForAdmin, error)) *MockUserRepository_ListForAdmin_Call {
 	_c.Call.Return(run)
 	return _c
 }
