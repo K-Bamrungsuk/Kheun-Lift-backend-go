@@ -19,9 +19,6 @@ http:
   auth: inherit
 
 runtime:
-  variables:
-    - name: nextCursor
-      value: "5621"
   scripts:
     - type: after-response
       code: bru.setVar("nextCursor", res.getBody()?.data?.nextCursor);

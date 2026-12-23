@@ -9,6 +9,11 @@ http:
   headers:
     - name: Cookie
       value: "{{sessionCookie}}"
+  params:
+    - name: cursor
+      value: "{{nextCursor}}"
+      type: query
+      disabled: true
   auth: inherit
 
 runtime:
