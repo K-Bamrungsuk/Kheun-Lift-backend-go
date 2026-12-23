@@ -1,0 +1,28 @@
+info:
+  name: Reject Lift
+  type: http
+  seq: 4
+
+http:
+  method: PATCH
+  url: "{{base_url}}/admin/lifts/1/status"
+  headers:
+    - name: Cookie
+      value: "{{sessionCookie}}"
+  body:
+    type: json
+    data: |-
+      {
+        "currentStatus": "pending",
+        "status": "rejected",
+        "category": "lockout",
+        "reason": "Elbows did not lock out."
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

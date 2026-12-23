@@ -1,0 +1,28 @@
+info:
+  name: Revoke Lift
+  type: http
+  seq: 5
+
+http:
+  method: PATCH
+  url: "{{base_url}}/admin/lifts/1/status"
+  headers:
+    - name: Cookie
+      value: "{{sessionCookie}}"
+  body:
+    type: json
+    data: |-
+      {
+        "currentStatus": "verified",
+        "status": "revoked",
+        "category": "other",
+        "reason": "Verified by mistake."
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

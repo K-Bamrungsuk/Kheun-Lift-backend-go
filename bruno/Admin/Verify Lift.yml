@@ -1,0 +1,26 @@
+info:
+  name: Verify Lift
+  type: http
+  seq: 3
+
+http:
+  method: PATCH
+  url: "{{base_url}}/admin/lifts/1/status"
+  headers:
+    - name: Cookie
+      value: "{{sessionCookie}}"
+  body:
+    type: json
+    data: |-
+      {
+        "currentStatus": "pending",
+        "status": "verified"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
