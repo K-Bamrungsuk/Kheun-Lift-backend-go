@@ -13,6 +13,10 @@ http:
     - name: status
       value: verified
       type: query
+    - name: exerciseId
+      value: "1"
+      type: query
+      disabled: true
   auth: inherit
 
 runtime:

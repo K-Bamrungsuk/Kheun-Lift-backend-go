@@ -16,6 +16,10 @@ http:
     - name: cursor
       value: "{{nextCursor}}"
       type: query
+    - name: exerciseId
+      value: "1"
+      type: query
+      disabled: true
   auth: inherit
 
 runtime:
