@@ -66,21 +66,29 @@ const UpdatePassword = `
 // Shared with the lift queue, so the search is always $1. strpos matches %, _ and \ literally, and an empty search matches every row.
 const userSearchForAdmin = `(strpos(lower(u."username"), lower($1::text)) > 0 OR strpos(lower(u."email"), lower($1::text)) > 0 OR u."id"::text = $1)`
 
+// Deleted lifts count only as deleted. Shared with the admin history, so the counting is written once.
+const liftCountColumnsForAdmin = `count(*) FILTER (WHERE "status" = 'pending' AND "deletedAt" IS NULL),
+	       count(*) FILTER (WHERE "status" = 'verified' AND "deletedAt" IS NULL),
+	       count(*) FILTER (WHERE "status" = 'rejected' AND "deletedAt" IS NULL),
+	       count(*) FILTER (WHERE "status" = 'revoked' AND "deletedAt" IS NULL),
+	       count("deletedAt")`
+
 // The class boundaries must match FindUserWeightClass in weightclasses.go.
-const ListUsersForAdmin = `
+const userSelectForAdmin = `
 	SELECT u."id", u."username", u."email", u."profileImage", u."role", u."gender", u."bodyWeight", u."createdAt",
 	       w."id", w."name", w."gender", c.*
 	FROM "Users" u
 	LEFT JOIN "WeightClasses" w ON w."gender" = u."gender" AND w."minWeight" < u."bodyWeight"
 	     AND (w."maxWeight" >= u."bodyWeight" OR w."maxWeight" IS NULL)
 	CROSS JOIN LATERAL (
-		SELECT count(*) FILTER (WHERE "status" = 'pending' AND "deletedAt" IS NULL),
-		       count(*) FILTER (WHERE "status" = 'verified' AND "deletedAt" IS NULL),
-		       count(*) FILTER (WHERE "status" = 'rejected' AND "deletedAt" IS NULL),
-		       count(*) FILTER (WHERE "status" = 'revoked' AND "deletedAt" IS NULL),
-		       count("deletedAt")
+		SELECT ` + liftCountColumnsForAdmin + `
 		FROM "Lifts" WHERE "userId" = u."id"
 	) c
+`
+
+const GetUserForAdmin = userSelectForAdmin + `WHERE u."id" = $1`
+
+const ListUsersForAdmin = userSelectForAdmin + `
 	WHERE ` + userSearchForAdmin + `
 	ORDER BY u."id" DESC
 	LIMIT $2 OFFSET $3

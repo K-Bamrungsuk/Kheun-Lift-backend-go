@@ -89,13 +89,20 @@ func (handler *Handler) ListByUserForAdmin(c *gin.Context) {
 	if !ok {
 		return
 	}
+	// deleted is a filter here only, not a lift status.
+	status := c.DefaultQuery("status", "all")
+	if status != "all" && status != "deleted" && !slices.Contains(liftStatuses, status) {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "status must be one of: " + strings.Join(liftStatuses, ", ") + ", deleted, all."})
+		return
+	}
+	// ParsePage also rejects a malformed query string, which c.DefaultQuery would silently drop.
 	pageNumber, ok := middleware.ParsePage(c)
 	if !ok {
 		return
 	}
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
-	page, err := handler.liftUsecase.ListByUserForAdmin(ctx, int(userID), pageNumber)
+	page, err := handler.liftUsecase.ListByUserForAdmin(ctx, int(userID), status, pageNumber)
 	if err != nil {
 		respondError(c, err)
 		return

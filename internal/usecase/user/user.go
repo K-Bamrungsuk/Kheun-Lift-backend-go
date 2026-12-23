@@ -105,3 +105,7 @@ func (usecase *Usecase) ListForAdmin(ctx context.Context, search string, page in
 	}
 	return entity.UserPageForAdmin{Users: users, Total: total, PageSize: pageSize}, nil
 }
+
+func (usecase *Usecase) GetByIDForAdmin(ctx context.Context, id int32) (entity.UserForAdmin, error) {
+	return usecase.userRepository.GetByIDForAdmin(ctx, id)
+}

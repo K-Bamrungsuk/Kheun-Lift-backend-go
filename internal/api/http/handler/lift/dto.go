@@ -93,10 +93,19 @@ func newLiftForAdminResponse(lift entity.LiftForAdmin) LiftForAdminResponse {
 	}
 }
 
+type UserLiftCountsResponse struct {
+	Pending  int `json:"pending"`
+	Verified int `json:"verified"`
+	Rejected int `json:"rejected"`
+	Revoked  int `json:"revoked"`
+	Deleted  int `json:"deleted"`
+}
+
 type LiftPageForAdminResponse struct {
 	Lifts    []LiftForAdminResponse `json:"lifts"`
 	Total    int                    `json:"total"`
 	PageSize int                    `json:"pageSize"`
+	Counts   UserLiftCountsResponse `json:"counts"`
 }
 
 func newLiftForAdminResponses(lifts []entity.LiftForAdmin) []LiftForAdminResponse {
@@ -108,7 +117,12 @@ func newLiftForAdminResponses(lifts []entity.LiftForAdmin) []LiftForAdminRespons
 }
 
 func newLiftPageForAdminResponse(page entity.LiftPageForAdmin) LiftPageForAdminResponse {
-	return LiftPageForAdminResponse{Lifts: newLiftForAdminResponses(page.Lifts), Total: page.Total, PageSize: page.PageSize}
+	return LiftPageForAdminResponse{
+		Lifts:    newLiftForAdminResponses(page.Lifts),
+		Total:    page.Total,
+		PageSize: page.PageSize,
+		Counts:   UserLiftCountsResponse(page.Counts),
+	}
 }
 
 type LiftStatusCountsResponse struct {

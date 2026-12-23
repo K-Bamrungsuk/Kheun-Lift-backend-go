@@ -73,14 +73,25 @@ const UpdateLiftStatus = `
 	)
 ` + liftColumnsForAdmin + `FROM updated l` + liftJoinsForAdmin
 
-// Deleted lifts are included in both the list and the count.
+// $2 is all, deleted or a status; only all and deleted show deleted lifts.
+const userLiftFilterForAdmin = `l."userId" = $1 AND CASE $2::text
+	WHEN 'all' THEN true
+	WHEN 'deleted' THEN l."deletedAt" IS NOT NULL
+	ELSE l."status"::text = $2 AND l."deletedAt" IS NULL
+END`
+
 const ListLiftsByUserForAdmin = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `
-	WHERE l."userId" = $1
+	WHERE ` + userLiftFilterForAdmin + `
 	ORDER BY l."id" DESC
-	LIMIT $2 OFFSET $3
+	LIMIT $3 OFFSET $4
 `
 
-const CountLiftsByUserForAdmin = `SELECT count(*) FROM "Lifts" WHERE "userId" = $1`
+// The total follows the filter; the five counts ignore it.
+const CountLiftsByUserForAdmin = `
+	SELECT count(*) FILTER (WHERE ` + userLiftFilterForAdmin + `),
+	       ` + liftCountColumnsForAdmin + `
+	FROM "Lifts" l WHERE l."userId" = $1
+`
 
 // All users
 

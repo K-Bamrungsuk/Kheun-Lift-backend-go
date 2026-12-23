@@ -155,37 +155,47 @@ func (store *Repository) UpdatePassword(ctx context.Context, userID int, passwor
 
 // Admin only
 
+func scanUserForAdmin(row pgx.Row) (entity.UserForAdmin, error) {
+	var user entity.UserForAdmin
+	var classID *int
+	var className, classGender *string
+	counts := &user.LiftCounts
+	err := row.Scan(
+		&user.ID,
+		&user.Username,
+		&user.Email,
+		&user.ProfileImage,
+		&user.Role,
+		&user.Gender,
+		&user.BodyWeight,
+		&user.CreatedAt,
+		&classID, &className, &classGender,
+		&counts.Pending, &counts.Verified, &counts.Rejected, &counts.Revoked, &counts.Deleted,
+	)
+	if classID != nil {
+		user.WeightClass = &struct {
+			ID     int
+			Name   string
+			Gender string
+		}{*classID, *className, *classGender}
+	}
+	return user, err
+}
+
 func (store *Repository) ListForAdmin(ctx context.Context, search string, limit int32, offset int64) ([]entity.UserForAdmin, error) {
 	rows, err := db.Executor(ctx, store.pool).Query(ctx, queries.ListUsersForAdmin, search, limit, offset)
 	if err != nil {
 		return nil, err
 	}
-	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (entity.UserForAdmin, error) {
-		var user entity.UserForAdmin
-		var classID *int
-		var className, classGender *string
-		counts := &user.LiftCounts
-		err := row.Scan(
-			&user.ID,
-			&user.Username,
-			&user.Email,
-			&user.ProfileImage,
-			&user.Role,
-			&user.Gender,
-			&user.BodyWeight,
-			&user.CreatedAt,
-			&classID, &className, &classGender,
-			&counts.Pending, &counts.Verified, &counts.Rejected, &counts.Revoked, &counts.Deleted,
-		)
-		if classID != nil {
-			user.WeightClass = &struct {
-				ID     int
-				Name   string
-				Gender string
-			}{*classID, *className, *classGender}
-		}
-		return user, err
-	})
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (entity.UserForAdmin, error) { return scanUserForAdmin(row) })
+}
+
+func (store *Repository) GetByIDForAdmin(ctx context.Context, id int32) (entity.UserForAdmin, error) {
+	user, err := scanUserForAdmin(db.Executor(ctx, store.pool).QueryRow(ctx, queries.GetUserForAdmin, id))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return entity.UserForAdmin{}, errs.ErrUserNotFound
+	}
+	return user, err
 }
 
 func (store *Repository) CountForAdmin(ctx context.Context, search string) (int, error) {

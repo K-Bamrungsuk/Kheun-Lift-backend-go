@@ -46,10 +46,20 @@ type LiftForAdmin struct {
 	Email      string // the owner's
 }
 
+// UserLiftCounts is one user's lifts by status.
+type UserLiftCounts struct {
+	Pending  int
+	Verified int
+	Rejected int
+	Revoked  int
+	Deleted  int // deleted lifts of any status; the others exclude them
+}
+
 type LiftPageForAdmin struct {
 	Lifts    []LiftForAdmin
 	Total    int
 	PageSize int
+	Counts   UserLiftCounts
 }
 
 type LiftStatusCounts struct {

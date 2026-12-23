@@ -133,17 +133,17 @@ func (usecase *Usecase) ListForAdmin(ctx context.Context, search string, status 
 	return entity.LiftQueueForAdmin{Lifts: lifts, Total: total, PageSize: pageSize, Counts: counts}, nil
 }
 
-func (usecase *Usecase) ListByUserForAdmin(ctx context.Context, userID int, page int32) (entity.LiftPageForAdmin, error) {
+func (usecase *Usecase) ListByUserForAdmin(ctx context.Context, userID int, status string, page int32) (entity.LiftPageForAdmin, error) {
 	offset := int64(page-1) * pageSize
-	lifts, err := usecase.liftRepository.ListByUserForAdmin(ctx, userID, pageSize, offset)
+	lifts, err := usecase.liftRepository.ListByUserForAdmin(ctx, userID, status, pageSize, offset)
 	if err != nil {
 		return entity.LiftPageForAdmin{}, err
 	}
-	total, err := usecase.liftRepository.CountByUserForAdmin(ctx, userID)
+	total, counts, err := usecase.liftRepository.CountByUserForAdmin(ctx, userID, status)
 	if err != nil {
 		return entity.LiftPageForAdmin{}, err
 	}
-	return entity.LiftPageForAdmin{Lifts: lifts, Total: total, PageSize: pageSize}, nil
+	return entity.LiftPageForAdmin{Lifts: lifts, Total: total, PageSize: pageSize, Counts: counts}, nil
 }
 
 type UpdateStatusInput struct {

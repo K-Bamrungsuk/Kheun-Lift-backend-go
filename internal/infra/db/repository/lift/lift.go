@@ -95,14 +95,16 @@ func (store *Repository) CountByStatusForAdmin(ctx context.Context) (entity.Lift
 	return counts, err
 }
 
-func (store *Repository) ListByUserForAdmin(ctx context.Context, userID int, limit int32, offset int64) ([]entity.LiftForAdmin, error) {
-	return collect(ctx, store.pool, scanLiftForAdmin, queries.ListLiftsByUserForAdmin, userID, limit, offset)
+func (store *Repository) ListByUserForAdmin(ctx context.Context, userID int, status string, limit int32, offset int64) ([]entity.LiftForAdmin, error) {
+	return collect(ctx, store.pool, scanLiftForAdmin, queries.ListLiftsByUserForAdmin, userID, status, limit, offset)
 }
 
-func (store *Repository) CountByUserForAdmin(ctx context.Context, userID int) (int, error) {
+func (store *Repository) CountByUserForAdmin(ctx context.Context, userID int, status string) (int, entity.UserLiftCounts, error) {
 	var total int
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountLiftsByUserForAdmin, userID).Scan(&total)
-	return total, err
+	var counts entity.UserLiftCounts
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountLiftsByUserForAdmin, userID, status).
+		Scan(&total, &counts.Pending, &counts.Verified, &counts.Rejected, &counts.Revoked, &counts.Deleted)
+	return total, counts, err
 }
 
 func (store *Repository) LockStatus(ctx context.Context, id int32) (string, error) {
