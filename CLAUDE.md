@@ -114,3 +114,7 @@ rules and the order for adding a feature.
 - Leaderboard entities keep json tags because the SQL builds the JSON.
 - After changing an interface in `internal/domain/repository`, run `mockery`
   (config in `.mockery.yaml`, output in `internal/domain/repository/mocks`).
+- Lifts are soft-deleted. Every query that reads or updates `"Lifts"` needs
+  `"deletedAt" IS NULL`, except the admin history (`ListLiftsByUserForAdmin`,
+  `CountLiftsByUserForAdmin`) and queries on ids already filtered in the same
+  statement or transaction.
