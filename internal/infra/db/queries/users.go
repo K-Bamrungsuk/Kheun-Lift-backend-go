@@ -64,14 +64,26 @@ const UpdatePassword = `
 // Admin only
 
 // strpos matches %, _ and \ literally, and an empty search matches every row.
-const userSearchForAdmin = `(strpos(lower("username"), lower($1::text)) > 0 OR strpos(lower("email"), lower($1::text)) > 0)`
+const userSearchForAdmin = `(strpos(lower(u."username"), lower($1::text)) > 0 OR strpos(lower(u."email"), lower($1::text)) > 0 OR u."id"::text = $1)`
 
+// The class boundaries must match FindUserWeightClass in weightclasses.go.
 const ListUsersForAdmin = `
-	SELECT "id", "username", "email", "profileImage", "role", "gender", "bodyWeight", "createdAt"
-	FROM "Users"
-	WHERE ` + userSearchForAdmin + ` AND ($2::integer IS NULL OR "id" < $2)
-	ORDER BY "id" DESC
+	SELECT u."id", u."username", u."email", u."profileImage", u."role", u."gender", u."bodyWeight", u."createdAt",
+	       w."id", w."name", w."gender", c.*
+	FROM "Users" u
+	LEFT JOIN "WeightClasses" w ON w."gender" = u."gender" AND w."minWeight" < u."bodyWeight"
+	     AND (w."maxWeight" >= u."bodyWeight" OR w."maxWeight" IS NULL)
+	CROSS JOIN LATERAL (
+		SELECT count(*) FILTER (WHERE "status" = 'pending' AND "deletedAt" IS NULL),
+		       count(*) FILTER (WHERE "status" = 'verified' AND "deletedAt" IS NULL),
+		       count(*) FILTER (WHERE "status" = 'rejected' AND "deletedAt" IS NULL),
+		       count(*) FILTER (WHERE "status" = 'revoked' AND "deletedAt" IS NULL),
+		       count("deletedAt")
+		FROM "Lifts" WHERE "userId" = u."id"
+	) c
+	WHERE ` + userSearchForAdmin + ` AND ($2::integer IS NULL OR u."id" < $2)
+	ORDER BY u."id" DESC
 	LIMIT $3
 `
 
-const CountUsersForAdmin = `SELECT count(*) FROM "Users" WHERE ` + userSearchForAdmin
+const CountUsersForAdmin = `SELECT count(*) FROM "Users" u WHERE ` + userSearchForAdmin

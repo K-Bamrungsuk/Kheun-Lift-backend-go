@@ -103,6 +103,18 @@ type UserForAdminResponse struct {
 	Gender       *string   `json:"gender"`
 	BodyWeight   *float64  `json:"bodyWeight"`
 	CreatedAt    time.Time `json:"createdAt"`
+	WeightClass  *struct {
+		ID     int    `json:"id"`
+		Name   string `json:"name"`
+		Gender string `json:"gender"`
+	} `json:"weightClass"`
+	LiftCounts struct {
+		Pending  int `json:"pending"`
+		Verified int `json:"verified"`
+		Rejected int `json:"rejected"`
+		Revoked  int `json:"revoked"`
+		Deleted  int `json:"deleted"`
+	} `json:"liftCounts"`
 }
 
 type UserPageForAdminResponse struct {

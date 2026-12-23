@@ -162,6 +162,9 @@ func (store *Repository) ListForAdmin(ctx context.Context, search string, cursor
 	}
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (entity.UserForAdmin, error) {
 		var user entity.UserForAdmin
+		var classID *int
+		var className, classGender *string
+		counts := &user.LiftCounts
 		err := row.Scan(
 			&user.ID,
 			&user.Username,
@@ -171,7 +174,16 @@ func (store *Repository) ListForAdmin(ctx context.Context, search string, cursor
 			&user.Gender,
 			&user.BodyWeight,
 			&user.CreatedAt,
+			&classID, &className, &classGender,
+			&counts.Pending, &counts.Verified, &counts.Rejected, &counts.Revoked, &counts.Deleted,
 		)
+		if classID != nil {
+			user.WeightClass = &struct {
+				ID     int
+				Name   string
+				Gender string
+			}{*classID, *className, *classGender}
+		}
 		return user, err
 	})
 }

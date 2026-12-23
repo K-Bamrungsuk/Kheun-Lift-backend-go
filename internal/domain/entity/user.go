@@ -61,6 +61,18 @@ type UserForAdmin struct {
 	Gender       *string
 	BodyWeight   *float64
 	CreatedAt    time.Time
+	WeightClass  *struct { // nil when the profile is incomplete or no class matches
+		ID     int
+		Name   string
+		Gender string
+	}
+	LiftCounts struct {
+		Pending  int
+		Verified int
+		Rejected int
+		Revoked  int
+		Deleted  int // deleted lifts of any status; the others exclude them
+	}
 }
 
 type UserPageForAdmin struct {
