@@ -48,8 +48,10 @@ func respondError(c *gin.Context, err error) {
 	switch {
 	case errors.Is(err, errs.ErrLiftDuplicate):
 		status, message = http.StatusConflict, errs.ErrLiftDuplicate.Error()
-	case errors.Is(err, errs.ErrLiftNotPending):
-		status, message = http.StatusConflict, errs.ErrLiftNotPending.Error()
+	case errors.Is(err, errs.ErrLiftStatusNotAllowed):
+		status, message = http.StatusBadRequest, errs.ErrLiftStatusNotAllowed.Error()
+	case errors.Is(err, errs.ErrLiftStatusChanged):
+		status, message = http.StatusConflict, errs.ErrLiftStatusChanged.Error()
 	case errors.Is(err, errs.ErrProfileIncomplete):
 		status, message = http.StatusBadRequest, errs.ErrProfileIncomplete.Error()
 	case errors.Is(err, errs.ErrExerciseNotFound):

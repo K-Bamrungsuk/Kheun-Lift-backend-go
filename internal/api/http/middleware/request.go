@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"mime"
 	"net/http"
+	"net/url"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
@@ -42,4 +43,24 @@ func ParseID(c *gin.Context, name string) (int32, bool) {
 		return 0, false
 	}
 	return int32(id), true
+}
+
+// ParseCursor reads the optional ?cursor= id; nil means the first page. On failure it answers 400 and returns false.
+func ParseCursor(c *gin.Context) (*int32, bool) {
+	query, err := url.ParseQuery(c.Request.URL.RawQuery)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid query string."})
+		return nil, false
+	}
+	values, present := query["cursor"]
+	if !present {
+		return nil, true
+	}
+	id, err := strconv.ParseInt(values[0], 10, 32) // ParseQuery gives a present key at least one value
+	if len(values) != 1 || err != nil || id <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "cursor must be a positive 32-bit integer."})
+		return nil, false
+	}
+	cursor := int32(id)
+	return &cursor, true
 }

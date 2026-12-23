@@ -73,13 +73,17 @@ func TestUpdateStatus(t *testing.T) {
 	tests := []struct {
 		name       string
 		current    string
+		seen       string
+		status     string
 		lockErr    error
 		wantErr    error
 		wantUpdate bool
 	}{
-		{name: "pending", current: "pending", wantUpdate: true},
-		{name: "already verified", current: "verified", wantErr: errs.ErrLiftNotPending},
-		{name: "not found", lockErr: errs.ErrLiftNotFound, wantErr: errs.ErrLiftNotFound},
+		{name: "verify", current: "pending", seen: "pending", status: "verified", wantUpdate: true},
+		{name: "reject", current: "pending", seen: "pending", status: "rejected", wantUpdate: true},
+		{name: "revoke", current: "verified", seen: "verified", status: "revoked", wantUpdate: true},
+		{name: "status changed", current: "verified", seen: "pending", status: "rejected", wantErr: errs.ErrLiftStatusChanged},
+		{name: "not found", seen: "pending", status: "verified", lockErr: errs.ErrLiftNotFound, wantErr: errs.ErrLiftNotFound},
 	}
 
 	for _, test := range tests {
@@ -91,16 +95,33 @@ func TestUpdateStatus(t *testing.T) {
 			liftRepository := mocks.NewMockLiftRepository(t)
 			liftRepository.EXPECT().LockStatus(mock.Anything, int32(4)).Return(test.current, test.lockErr)
 			if test.wantUpdate {
-				liftRepository.EXPECT().UpdateStatus(mock.Anything, int32(4), "rejected", &category, &reason).Return(entity.Lift{ID: 4}, nil)
+				liftRepository.EXPECT().UpdateStatus(mock.Anything, int32(4), test.status, &category, &reason, 7).
+					Return(entity.LiftForAdmin{Lift: entity.Lift{ID: 4}}, nil)
 			}
 
 			usecase := liftusecase.New(transactor, liftRepository, mocks.NewMockUserRepository(t), mocks.NewMockExerciseRepository(t), mocks.NewMockWeightClassRepository(t))
-			lift, err := usecase.UpdateStatus(context.Background(), 4, "rejected", &category, &reason)
+			lift, err := usecase.UpdateStatus(context.Background(), 4, liftusecase.UpdateStatusInput{
+				ReviewerID: 7, CurrentStatus: test.seen, Status: test.status, RejectCategory: &category, RejectReason: &reason,
+			})
 
 			assert.ErrorIs(t, err, test.wantErr)
 			if test.wantUpdate {
 				assert.Equal(t, 4, lift.ID)
 			}
+		})
+	}
+}
+
+func TestUpdateStatusNotAllowed(t *testing.T) {
+	pairs := [][2]string{
+		{"", "verified"}, {"verified", "rejected"}, {"pending", "revoked"}, {"rejected", "verified"}, {"revoked", "verified"},
+	}
+	for _, pair := range pairs {
+		t.Run(pair[0]+" to "+pair[1], func(t *testing.T) {
+			// The mocks expect no calls, so any database access fails the test.
+			usecase := liftusecase.New(mocks.NewMockTransactor(t), mocks.NewMockLiftRepository(t), mocks.NewMockUserRepository(t), mocks.NewMockExerciseRepository(t), mocks.NewMockWeightClassRepository(t))
+			_, err := usecase.UpdateStatus(context.Background(), 4, liftusecase.UpdateStatusInput{CurrentStatus: pair[0], Status: pair[1]})
+			assert.ErrorIs(t, err, errs.ErrLiftStatusNotAllowed)
 		})
 	}
 }

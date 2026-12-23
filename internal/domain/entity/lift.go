@@ -31,3 +31,21 @@ type Lift struct {
 		Gender string
 	}
 }
+
+type Reviewer struct {
+	ID       int
+	Username string
+}
+
+// LiftForAdmin keeps review data out of Lift, so non-admin responses cannot carry it.
+type LiftForAdmin struct {
+	Lift
+	ReviewedAt *time.Time
+	Reviewer   *Reviewer
+}
+
+type LiftPageForAdmin struct {
+	Lifts      []LiftForAdmin
+	NextCursor *int
+	Total      int
+}

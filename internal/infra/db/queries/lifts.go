@@ -28,30 +28,49 @@ const GetLiftByID = liftColumns + `FROM "Lifts" l` + liftJoins + `
 	       OR EXISTS (SELECT 1 FROM "Users" WHERE "id" = $2 AND "role" = 'admin'))
 `
 
-// Oldest first by id: ids follow insert order.
-// shortcut: no limit, verified and rejected grow forever; add cursor paging (?cursor=<id>, 20 per page) once the admin page lists them.
-const ListLiftsByStatus = liftColumns + `FROM "Lifts" l` + liftJoins + `
-	WHERE l."status" = $1
-	ORDER BY l."id"
+// Admin only
+
+const liftColumnsForAdmin = liftColumns + `, l."reviewedAt", r."id", r."username"
 `
+
+const liftJoinsForAdmin = liftJoins + `LEFT JOIN "Users" r ON r."id" = l."reviewedBy"
+`
+
+// Ids follow insert order: the pending queue is oldest first, reviewed lifts are newest first.
+const ListPendingLifts = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `
+	WHERE l."status" = $1 AND ($2::integer IS NULL OR l."id" > $2)
+	ORDER BY l."id"
+	LIMIT $3
+`
+
+const ListReviewedLifts = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `
+	WHERE l."status" = $1 AND ($2::integer IS NULL OR l."id" < $2)
+	ORDER BY l."id" DESC
+	LIMIT $3
+`
+
+const CountLiftsByStatus = `SELECT count(*) FROM "Lifts" WHERE "status" = $1`
 
 const LockLiftStatus = `SELECT "status" FROM "Lifts" WHERE "id" = $1 FOR UPDATE`
 
 const UpdateLiftStatus = `
 	WITH updated AS (
 		UPDATE "Lifts"
-		SET "status" = $2, "rejectCategory" = $3, "rejectReason" = $4, "updatedAt" = CURRENT_TIMESTAMP
+		SET "status" = $2, "rejectCategory" = $3, "rejectReason" = $4,
+		    "reviewedBy" = $5, "reviewedAt" = CURRENT_TIMESTAMP, "updatedAt" = CURRENT_TIMESTAMP
 		WHERE "id" = $1
 		RETURNING *
 	)
-` + liftColumns + `FROM updated l` + liftJoins
+` + liftColumnsForAdmin + `FROM updated l` + liftJoinsForAdmin
+
+// All users
 
 const LiftExists = `
 	SELECT EXISTS (
 		SELECT 1 FROM "Lifts"
 		WHERE "userId" = $1 AND "exerciseId" = $2
 		  AND "weight" = $3 AND "reps" = $4
-		  AND "status" <> 'rejected'
+		  AND "status" NOT IN ('rejected', 'revoked')
 	)
 `
 

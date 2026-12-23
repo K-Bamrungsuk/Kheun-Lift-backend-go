@@ -27,6 +27,11 @@ func TestReviewInputError(t *testing.T) {
 		{name: "reason 300 runes", input: UpdateLiftStatusRequest{Status: "rejected", Category: text("lockout"), Reason: text(strings.Repeat("ก", 300))}},
 		{name: "reason 301 runes", input: UpdateLiftStatusRequest{Status: "rejected", Category: text("lockout"), Reason: text(strings.Repeat("ก", 301))}, wantErr: true},
 		{name: "unknown status", input: UpdateLiftStatusRequest{Status: "pending"}, wantErr: true},
+		{name: "revoked without category", input: UpdateLiftStatusRequest{Status: "revoked"}, wantErr: true},
+		{name: "revoked unknown category", input: UpdateLiftStatusRequest{Status: "revoked", Category: text("bad")}, wantErr: true},
+		{name: "revoked other with blank reason", input: UpdateLiftStatusRequest{Status: "revoked", Category: text("other"), Reason: text("   ")}, wantErr: true},
+		{name: "revoked trims reason", input: UpdateLiftStatusRequest{Status: "revoked", Category: text("lockout"), Reason: text("  left knee  ")}, wantReason: text("left knee")},
+		{name: "revoked reason 301 runes", input: UpdateLiftStatusRequest{Status: "revoked", Category: text("lockout"), Reason: text(strings.Repeat("ก", 301))}, wantErr: true},
 	}
 
 	for _, test := range tests {

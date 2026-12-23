@@ -111,26 +111,58 @@ func (usecase *Usecase) Delete(ctx context.Context, id int32, userID int) error 
 	return usecase.liftRepository.DeleteByID(ctx, id, userID)
 }
 
-func (usecase *Usecase) ListByStatus(ctx context.Context, status string) ([]entity.Lift, error) {
-	return usecase.liftRepository.ListByStatus(ctx, status)
+// Admin only
+
+const pageSize = 20
+
+func (usecase *Usecase) ListByStatus(ctx context.Context, status string, cursor *int32) (entity.LiftPageForAdmin, error) {
+	// One extra row tells whether a next page exists.
+	lifts, err := usecase.liftRepository.ListByStatus(ctx, status, cursor, pageSize+1)
+	if err != nil {
+		return entity.LiftPageForAdmin{}, err
+	}
+	total, err := usecase.liftRepository.CountByStatus(ctx, status)
+	if err != nil {
+		return entity.LiftPageForAdmin{}, err
+	}
+	page := entity.LiftPageForAdmin{Lifts: lifts, Total: total}
+	if len(lifts) > pageSize {
+		page.Lifts = lifts[:pageSize]
+		page.NextCursor = &page.Lifts[pageSize-1].ID
+	}
+	return page, nil
+}
+
+type UpdateStatusInput struct {
+	ReviewerID     int
+	CurrentStatus  string // the status the admin saw
+	Status         string
+	RejectCategory *string
+	RejectReason   *string
 }
 
 // The row lock stops two admins from reviewing the same lift at once.
-func (usecase *Usecase) UpdateStatus(ctx context.Context, id int32, status string, rejectCategory, rejectReason *string) (entity.Lift, error) {
-	var updated entity.Lift
+func (usecase *Usecase) UpdateStatus(ctx context.Context, id int32, input UpdateStatusInput) (entity.LiftForAdmin, error) {
+	switch [2]string{input.CurrentStatus, input.Status} {
+	case [2]string{"pending", "verified"}, [2]string{"pending", "rejected"}, [2]string{"verified", "revoked"}:
+	default:
+		return entity.LiftForAdmin{}, errs.ErrLiftStatusNotAllowed
+	}
+
+	var updated entity.LiftForAdmin
 	err := usecase.transactor.WithinTransaction(ctx, func(ctx context.Context) error {
 		current, err := usecase.liftRepository.LockStatus(ctx, id)
 		if err != nil {
 			return err
 		}
-		if current != "pending" {
-			return errs.ErrLiftNotPending
+		if current != input.CurrentStatus {
+			return errs.ErrLiftStatusChanged
 		}
-		updated, err = usecase.liftRepository.UpdateStatus(ctx, id, status, rejectCategory, rejectReason)
+		updated, err = usecase.liftRepository.UpdateStatus(ctx, id, input.Status, input.RejectCategory, input.RejectReason, input.ReviewerID)
 		return err
 	})
 	if err != nil {
-		return entity.Lift{}, err
+		return entity.LiftForAdmin{}, err
 	}
 	return updated, nil
 }
