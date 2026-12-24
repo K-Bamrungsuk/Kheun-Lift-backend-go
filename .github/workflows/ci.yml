@@ -16,6 +16,18 @@ jobs:
         with: { version: v2.15.0 }
       - run: go test ./...
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+  ai-verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: { run: { working-directory: ai-verifier } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: { go-version-file: ai-verifier/go.mod, cache: false }
+      - uses: golangci/golangci-lint-action@v9
+        with: { version: v2.15.0, working-directory: ai-verifier }
+      - run: go test ./...
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
   migrations:
     runs-on: ubuntu-latest
     timeout-minutes: 10

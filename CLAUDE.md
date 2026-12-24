@@ -116,6 +116,13 @@ is not enough, then wait for approval.
   - `reviewer`, `reviewedAt`, `deletedAt` and the lift owner's `user.email` are sent only under
     `/admin/*`.
 - Rejected and revoked are final: the owner posts a new lift.
+- `ai-verifier/` is a separate service with its own `go.mod` (standard library only), deployed on
+  Railway without a public domain. It asks Gemini what a YouTube video shows and answers
+  `POST /screen` with flags. It has no database and never changes a lift. Run its Go commands
+  inside that folder: the root `go test ./...` skips it.
+  - The model is never told what the user claimed; `flags.go` compares the two.
+  - `unrelated_video` needs two Gemini answers that agree. It is the only flag the API may use to
+    reject a lift by itself. AI never verifies a lift.
 
 ## Code layout
 

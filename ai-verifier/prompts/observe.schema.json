@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "properties": {
+    "summary": { "type": "string" },
+    "content": { "type": "string", "enum": ["training", "unrelated", "unclear"] },
+    "liftVisible": { "type": "boolean" },
+    "exercise": { "type": "string", "enum": ["squat", "bench_press", "deadlift", "other", "unclear"] },
+    "reps": { "type": ["integer", "null"] },
+    "weightKg": { "type": ["number", "null"] },
+    "spotterTouch": { "type": "string", "enum": ["yes", "no", "unclear"] }
+  },
+  "required": ["summary", "content", "liftVisible", "exercise", "reps", "weightKg", "spotterTouch"]
+}
