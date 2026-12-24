@@ -2,13 +2,9 @@ package gateway
 
 import (
 	"context"
-	"time"
 
 	"kheun-Lift-ai-verifier/internal/domain/entity"
 )
-
-// VideoAnalyzerTimeout is the longest one question to the model may take.
-const VideoAnalyzerTimeout = 75 * time.Second
 
 type VideoAnalyzer interface {
 	Observe(ctx context.Context, videoURL string) (entity.Observation, error)

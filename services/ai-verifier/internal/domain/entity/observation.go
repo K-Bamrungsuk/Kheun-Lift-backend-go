@@ -17,6 +17,7 @@ type Observation struct {
 }
 
 // Validate checks the values again: the schema guides the model but is not a guarantee.
+// It also cuts a long summary.
 func (observation *Observation) Validate() error {
 	if !slices.Contains([]string{"training", "unrelated", "unclear"}, observation.Content) ||
 		!slices.Contains([]string{"squat", "bench_press", "deadlift", "other", "unclear"}, observation.Exercise) ||

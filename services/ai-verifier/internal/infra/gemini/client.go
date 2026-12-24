@@ -11,7 +11,6 @@ import (
 	"strings"
 
 	"kheun-Lift-ai-verifier/internal/domain/errs"
-	"kheun-Lift-ai-verifier/internal/domain/gateway"
 )
 
 // ask sends one question about one video and decodes the JSON answer into answer.
@@ -31,8 +30,6 @@ func (analyzer *VideoAnalyzer) ask(ctx context.Context, prompt, schema, videoURL
 		return err
 	}
 
-	ctx, cancel := context.WithTimeout(ctx, gateway.VideoAnalyzerTimeout)
-	defer cancel()
 	request, err := http.NewRequestWithContext(ctx, http.MethodPost, analyzer.baseURL+"/v1beta/interactions", bytes.NewReader(body))
 	if err != nil {
 		return err

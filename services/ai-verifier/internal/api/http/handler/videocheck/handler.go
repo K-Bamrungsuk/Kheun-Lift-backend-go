@@ -53,8 +53,8 @@ func (handler *Handler) Check(w http.ResponseWriter, r *http.Request) {
 		log.Warn("unrelated video not confirmed, leaving it to an admin", "error", err)
 	} else if err != nil {
 		code := "internal"
-		if analyzerErr, ok := errors.AsType[*errs.VideoAnalyzerError](err); ok {
-			code = analyzerErr.Code
+		if analyzerError, ok := errors.AsType[*errs.VideoAnalyzerError](err); ok {
+			code = analyzerError.Code
 		}
 		log.Error("video check", "code", code, "error", err, "ms", time.Since(start).Milliseconds())
 		response.Error(w, http.StatusServiceUnavailable, code)
