@@ -1,9 +1,8 @@
-// Command ai-verifier screens lift videos for the Go API. It has no database and no public domain.
+// Command ai-verifier checks lift videos for the Go API. It has no database and no public domain.
 package main
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"net/http"
 	"os"
@@ -30,26 +29,14 @@ func main() {
 	}
 }
 
-func geminiFromEnv() (*Gemini, error) {
-	apiKey, model := os.Getenv("GEMINI_API_KEY"), os.Getenv("GEMINI_MODEL")
-	if apiKey == "" || model == "" {
-		return nil, errors.New("GEMINI_API_KEY and GEMINI_MODEL are required")
-	}
-	return NewGemini(apiKey, model, "https://generativelanguage.googleapis.com"), nil
-}
-
 func serve(ctx context.Context) error {
 	gemini, err := geminiFromEnv()
 	if err != nil {
 		return err
 	}
-	token := os.Getenv("AI_VERIFIER_TOKEN")
-	if len(token) < 32 {
-		return errors.New("AI_VERIFIER_TOKEN must have at least 32 characters")
-	}
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "3003"
+	token, port, err := serverFromEnv()
+	if err != nil {
+		return err
 	}
 
 	server := &http.Server{
@@ -57,7 +44,7 @@ func serve(ctx context.Context) error {
 		Handler:           newHandler(token, gemini),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
-		WriteTimeout:      screenTimeout + 5*time.Second,
+		WriteTimeout:      checkTimeout + 5*time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
 	serveErr := make(chan error, 1)
@@ -69,7 +56,7 @@ func serve(ctx context.Context) error {
 		return err
 	case <-ctx.Done():
 	}
-	// A cut-off screening is safe: the API's queue tries it again.
+	// A cut-off video check is safe: the API's queue tries it again.
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	return server.Shutdown(shutdownCtx)

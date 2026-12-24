@@ -36,7 +36,7 @@ func fakeGemini(t *testing.T, answers ...string) (gemini *Gemini, requests *[]st
 	return NewGemini("key", "model", server.URL), requests
 }
 
-func TestScreen(t *testing.T) {
+func TestCheckVideo(t *testing.T) {
 	const video = "https://youtu.be/abcdefghijk?si=user-text"
 	tests := []struct {
 		name       string
@@ -62,7 +62,7 @@ func TestScreen(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			gemini, requests := fakeGemini(t, test.answers...)
 			body, _ := json.Marshal(map[string]any{"videoUrl": test.video, "exercise": "squat", "weightKg": 187.5, "reps": 3})
-			request := httptest.NewRequest(http.MethodPost, "/screen", strings.NewReader(string(body)))
+			request := httptest.NewRequest(http.MethodPost, "/check", strings.NewReader(string(body)))
 			request.Header.Set("Authorization", "Bearer "+test.token)
 			recorder := httptest.NewRecorder()
 			newHandler(testToken, gemini).ServeHTTP(recorder, request)

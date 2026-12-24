@@ -1,12 +1,21 @@
 package main
 
-import "math"
+import (
+	"errors"
+	"math"
+	"slices"
+)
 
 // Claim is what the user typed. It is never sent to the model, which could otherwise just agree.
 type Claim struct {
 	Exercise string  `json:"exercise"`
 	WeightKg float64 `json:"weightKg"`
 	Reps     int     `json:"reps"`
+}
+
+func (claim Claim) valid() bool {
+	return slices.Contains([]string{"squat", "bench_press", "deadlift"}, claim.Exercise) &&
+		claim.WeightKg > 0 && claim.WeightKg <= 1000 && claim.Reps > 0 && claim.Reps <= 100
 }
 
 // Observation is what the model saw.
@@ -18,6 +27,22 @@ type Observation struct {
 	Reps         *int     `json:"reps"`
 	WeightKg     *float64 `json:"weightKg"`
 	SpotterTouch string   `json:"spotterTouch"`
+}
+
+// validate checks the values again: the schema guides the model but is not a guarantee.
+func (seen *Observation) validate() error {
+	if !slices.Contains([]string{"training", "unrelated", "unclear"}, seen.Content) ||
+		!slices.Contains([]string{"squat", "bench_press", "deadlift", "other", "unclear"}, seen.Exercise) ||
+		!slices.Contains([]string{"yes", "no", "unclear"}, seen.SpotterTouch) {
+		return errors.New("value outside the schema")
+	}
+	if seen.Reps != nil && *seen.Reps < 0 || seen.WeightKg != nil && *seen.WeightKg <= 0 {
+		return errors.New("impossible reps or weight")
+	}
+	if summary := []rune(seen.Summary); len(summary) > 300 {
+		seen.Summary = string(summary[:300])
+	}
+	return nil
 }
 
 // Flags compares the claim with what the model saw.

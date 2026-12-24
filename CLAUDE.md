@@ -128,7 +128,7 @@ is not enough, then wait for approval.
     `/admin/*`.
 - Rejected and revoked are final: the owner posts a new lift.
 - `services/ai-verifier` is deployed on Railway without a public domain. It asks Gemini what a
-  YouTube video shows and answers `POST /screen` with flags. It has no database and never changes
+  YouTube video shows and answers `POST /check` with flags. It has no database and never changes
   a lift.
   - The model is never told what the user claimed; `flags.go` compares the two.
   - `unrelated_video` needs two Gemini answers that agree. It is the only flag the API may use to
