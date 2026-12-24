@@ -9,6 +9,7 @@ import (
 	"os"
 	"slices"
 
+	videocheckhandler "kheun-Lift-ai-verifier/internal/api/http/handler/videocheck"
 	"kheun-Lift-ai-verifier/internal/config"
 	"kheun-Lift-ai-verifier/internal/domain/entity"
 	"kheun-Lift-ai-verifier/internal/infra/gemini"
@@ -19,8 +20,8 @@ const resultsPath = "eval/results.json"
 
 // evalResult is saved per clip, so new flag rules can be scored without calling Gemini again.
 type evalResult struct {
-	Observation entity.Observation `json:"observation"`
-	Unrelated   bool               `json:"unrelated"`
+	Observation videocheckhandler.ObservationResponse `json:"observation"`
+	Unrelated   bool                                  `json:"unrelated"`
 }
 
 type score struct{ truePositive, falsePositive, falseNegative, cases int }
@@ -55,10 +56,11 @@ func runEval(ctx context.Context, args []string) error {
 		result, saved := results[key]
 		if !saved {
 			fmt.Printf("%d/%d %s\n", index+1, len(clips), labelled.videoURL)
-			result.Observation, result.Unrelated, err = videoCheckUsecase.CheckVideo(ctx, labelled.videoURL)
+			observation, unrelated, err := videoCheckUsecase.CheckVideo(ctx, labelled.videoURL)
 			if err != nil {
 				return fmt.Errorf("finished clips are saved, run again to continue: %w", err)
 			}
+			result = evalResult{Observation: videocheckhandler.ObservationResponse(observation), Unrelated: unrelated}
 			results[key] = result
 			data, err := json.MarshalIndent(results, "", "  ")
 			if err != nil {
@@ -95,7 +97,7 @@ func scoreClip(labelled clip, result evalResult, scores map[string]*score) {
 			scores[flag] = tally
 		}
 		tally.cases++
-		got := slices.Contains(videocheckusecase.Flags(claim, result.Observation, result.Unrelated), flag)
+		got := slices.Contains(videocheckusecase.Flags(claim, entity.Observation(result.Observation), result.Unrelated), flag)
 		switch {
 		case got && want:
 			tally.truePositive++
