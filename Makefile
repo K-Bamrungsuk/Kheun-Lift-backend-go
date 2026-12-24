@@ -24,7 +24,7 @@ run-api:
 	@$(call enter,api); go run ./cmd/api
 
 run-ai-verifier:
-	@$(call enter,ai-verifier); go run .
+	@$(call enter,ai-verifier); go run ./cmd/ai-verifier
 
 migrate:
 	@$(load_db_url); goose -dir migrations postgres "$$DIRECT_DATABASE_URL" up

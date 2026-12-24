@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+
+	"kheun-Lift-ai-verifier/internal/domain/entity"
 )
 
 const clipsPath = "eval/clips.csv"
@@ -17,7 +19,7 @@ type clip struct {
 	liftVisible  bool
 	spotterTouch string
 	split        string
-	truth        Claim // WeightKg is 0 when unknown
+	truth        entity.Claim // WeightKg is 0 when unknown
 }
 
 func readClips(path string) ([]clip, error) {
@@ -43,7 +45,7 @@ func readClips(path string) ([]clip, error) {
 
 // Columns: video_url,content,exercise,reps,weight_kg,lift_visible,spotter_touch,split
 func parseClip(row []string) (clip, error) {
-	videoURL, ok := youtubeURL(row[0])
+	videoURL, ok := entity.YouTubeURL(row[0])
 	if !ok {
 		return clip{}, errors.New("video_url is not a YouTube link")
 	}
@@ -74,7 +76,7 @@ func parseClip(row []string) (clip, error) {
 	if claim.WeightKg == 0 {
 		claim.WeightKg = 1
 	}
-	if !claim.valid() || (parsed.spotterTouch != "yes" && parsed.spotterTouch != "no") {
+	if !claim.Valid() || (parsed.spotterTouch != "yes" && parsed.spotterTouch != "no") {
 		return clip{}, errors.New("check exercise, reps, weight_kg and spotter_touch")
 	}
 	return parsed, nil

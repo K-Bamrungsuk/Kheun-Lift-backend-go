@@ -1,4 +1,4 @@
-package main
+package gemini
 
 import (
 	"bytes"
@@ -9,36 +9,15 @@ import (
 	"io"
 	"net/http"
 	"strings"
-	"time"
+
+	"kheun-Lift-ai-verifier/internal/domain/errs"
+	"kheun-Lift-ai-verifier/internal/domain/gateway"
 )
 
-const geminiTimeout = 75 * time.Second
-
-// GeminiError carries a short code that is safe to store and show to admins.
-type GeminiError struct {
-	Code string
-	err  error
-}
-
-func (geminiError *GeminiError) Error() string {
-	return geminiError.Code + ": " + geminiError.err.Error()
-}
-func (geminiError *GeminiError) Unwrap() error { return geminiError.err }
-
-type Gemini struct {
-	apiKey  string
-	model   string
-	baseURL string
-}
-
-func NewGemini(apiKey, model, baseURL string) *Gemini {
-	return &Gemini{apiKey: apiKey, model: model, baseURL: baseURL}
-}
-
 // ask sends one question about one video and decodes the JSON answer into answer.
-func (gemini *Gemini) ask(ctx context.Context, prompt, schema, videoURL string, processing map[string]any, answer any) error {
+func (analyzer *VideoAnalyzer) ask(ctx context.Context, prompt, schema, videoURL string, processing map[string]any, answer any) error {
 	body, err := json.Marshal(map[string]any{
-		"model": gemini.model,
+		"model": analyzer.model,
 		"store": false, // otherwise Google keeps the request for a day on the free tier
 		"input": []map[string]any{
 			{"type": "text", "text": prompt},
@@ -52,14 +31,14 @@ func (gemini *Gemini) ask(ctx context.Context, prompt, schema, videoURL string, 
 		return err
 	}
 
-	ctx, cancel := context.WithTimeout(ctx, geminiTimeout)
+	ctx, cancel := context.WithTimeout(ctx, gateway.VideoAnalyzerTimeout)
 	defer cancel()
-	request, err := http.NewRequestWithContext(ctx, http.MethodPost, gemini.baseURL+"/v1beta/interactions", bytes.NewReader(body))
+	request, err := http.NewRequestWithContext(ctx, http.MethodPost, analyzer.baseURL+"/v1beta/interactions", bytes.NewReader(body))
 	if err != nil {
 		return err
 	}
 	request.Header.Set("Content-Type", "application/json")
-	request.Header.Set("x-goog-api-key", gemini.apiKey)
+	request.Header.Set("x-goog-api-key", analyzer.apiKey)
 	request.Header.Set("Api-Revision", "2026-05-20")
 
 	response, err := http.DefaultClient.Do(request)
@@ -73,9 +52,9 @@ func (gemini *Gemini) ask(ctx context.Context, prompt, schema, videoURL string, 
 	}
 	if response.StatusCode != http.StatusOK {
 		// shortcut: a private video is retried until the attempts run out, answer 422 once its real error is known.
-		return &GeminiError{
+		return &errs.VideoAnalyzerError{
 			Code: fmt.Sprintf("gemini_%d", response.StatusCode),
-			err:  errors.New(strings.ToValidUTF8(string(responseBody[:min(len(responseBody), 500)]), "")),
+			Err:  errors.New(strings.ToValidUTF8(string(responseBody[:min(len(responseBody), 500)]), "")),
 		}
 	}
 
@@ -89,7 +68,7 @@ func (gemini *Gemini) ask(ctx context.Context, prompt, schema, videoURL string, 
 		} `json:"steps"`
 	}
 	if err := json.Unmarshal(responseBody, &interaction); err != nil {
-		return &GeminiError{Code: "gemini_bad_response", err: err}
+		return &errs.VideoAnalyzerError{Code: "gemini_bad_response", Err: err}
 	}
 	var text strings.Builder
 	for _, step := range interaction.Steps {
@@ -100,17 +79,17 @@ func (gemini *Gemini) ask(ctx context.Context, prompt, schema, videoURL string, 
 		}
 	}
 	if interaction.Status != "completed" {
-		return &GeminiError{Code: "gemini_bad_response", err: fmt.Errorf("status %q", interaction.Status)}
+		return &errs.VideoAnalyzerError{Code: "gemini_bad_response", Err: fmt.Errorf("status %q", interaction.Status)}
 	}
 	if err := json.Unmarshal([]byte(text.String()), answer); err != nil {
-		return &GeminiError{Code: "gemini_bad_response", err: err}
+		return &errs.VideoAnalyzerError{Code: "gemini_bad_response", Err: err}
 	}
 	return nil
 }
 
 func requestError(err error) error {
 	if errors.Is(err, context.DeadlineExceeded) {
-		return &GeminiError{Code: "gemini_timeout", err: err}
+		return &errs.VideoAnalyzerError{Code: "gemini_timeout", Err: err}
 	}
-	return &GeminiError{Code: "gemini_unreachable", err: err}
+	return &errs.VideoAnalyzerError{Code: "gemini_unreachable", Err: err}
 }

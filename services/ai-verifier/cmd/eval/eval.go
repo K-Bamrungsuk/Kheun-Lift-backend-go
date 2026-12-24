@@ -8,27 +8,33 @@ import (
 	"io/fs"
 	"os"
 	"slices"
+
+	"kheun-Lift-ai-verifier/internal/config"
+	"kheun-Lift-ai-verifier/internal/domain/entity"
+	"kheun-Lift-ai-verifier/internal/infra/gemini"
+	videocheckusecase "kheun-Lift-ai-verifier/internal/usecase/videocheck"
 )
 
 const resultsPath = "eval/results.json"
 
 // evalResult is saved per clip, so new flag rules can be scored without calling Gemini again.
 type evalResult struct {
-	Observation Observation `json:"observation"`
-	Unrelated   bool        `json:"unrelated"`
+	Observation entity.Observation `json:"observation"`
+	Unrelated   bool               `json:"unrelated"`
 }
 
 type score struct{ truePositive, falsePositive, falseNegative, cases int }
 
-// runEval scores one split of clips.csv: go run . eval tune|test
+// runEval scores one split of clips.csv: go run ./cmd/eval tune|test
 func runEval(ctx context.Context, args []string) error {
 	if len(args) != 1 || (args[0] != "tune" && args[0] != "test") {
-		return errors.New("usage: go run . eval tune|test")
+		return errors.New("usage: go run ./cmd/eval tune|test")
 	}
-	gemini, err := geminiFromEnv()
+	geminiConfig, err := config.LoadGemini()
 	if err != nil {
 		return err
 	}
+	videoCheckUsecase := videocheckusecase.New(gemini.NewVideoAnalyzer(geminiConfig.APIKey, geminiConfig.Model, geminiConfig.BaseURL))
 	clips, err := readClips(clipsPath)
 	if err != nil {
 		return err
@@ -45,11 +51,11 @@ func runEval(ctx context.Context, args []string) error {
 
 	scores := map[string]*score{}
 	for index, labelled := range clips {
-		key := gemini.model + " " + promptVersion + " " + labelled.videoURL
+		key := geminiConfig.Model + " " + gemini.PromptVersion + " " + labelled.videoURL
 		result, saved := results[key]
 		if !saved {
 			fmt.Printf("%d/%d %s\n", index+1, len(clips), labelled.videoURL)
-			result.Observation, result.Unrelated, err = gemini.CheckVideo(ctx, labelled.videoURL)
+			result.Observation, result.Unrelated, err = videoCheckUsecase.CheckVideo(ctx, labelled.videoURL)
 			if err != nil {
 				return fmt.Errorf("finished clips are saved, run again to continue: %w", err)
 			}
@@ -65,7 +71,7 @@ func runEval(ctx context.Context, args []string) error {
 		scoreClip(labelled, result, scores)
 	}
 
-	fmt.Printf("\n%s, prompt %s, %d clips (%s)\n", gemini.model, promptVersion, len(clips), args[0])
+	fmt.Printf("\n%s, prompt %s, %d clips (%s)\n", geminiConfig.Model, gemini.PromptVersion, len(clips), args[0])
 	fmt.Printf("%-18s %6s %10s %8s %12s\n", "flag", "cases", "precision", "recall", "false alarms")
 	for _, flag := range []string{"exercise_mismatch", "reps_mismatch", "weight_mismatch", "spotter_touch", "video_unclear", "unrelated_video"} {
 		tally := scores[flag]
@@ -82,14 +88,14 @@ func runEval(ctx context.Context, args []string) error {
 
 // scoreClip reuses one model answer for several claims: the true one and made-up wrong ones.
 func scoreClip(labelled clip, result evalResult, scores map[string]*score) {
-	check := func(flag string, claim Claim, want bool) {
+	check := func(flag string, claim entity.Claim, want bool) {
 		tally := scores[flag]
 		if tally == nil {
 			tally = &score{}
 			scores[flag] = tally
 		}
 		tally.cases++
-		got := slices.Contains(Flags(claim, result.Observation, result.Unrelated), flag)
+		got := slices.Contains(videocheckusecase.Flags(claim, result.Observation, result.Unrelated), flag)
 		switch {
 		case got && want:
 			tally.truePositive++

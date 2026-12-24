@@ -1,4 +1,4 @@
-package main
+package server
 
 import (
 	"encoding/json"
@@ -8,6 +8,9 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"kheun-Lift-ai-verifier/internal/api/http/response"
+	"kheun-Lift-ai-verifier/internal/config"
 )
 
 const testToken = "test-token-with-at-least-32-characters"
@@ -18,7 +21,7 @@ const (
 )
 
 // fakeGemini answers each call with the next text; an empty text is a 429.
-func fakeGemini(t *testing.T, answers ...string) (gemini *Gemini, requests *[]string) {
+func fakeGemini(t *testing.T, answers ...string) (geminiConfig config.GeminiConfig, requests *[]string) {
 	requests = &[]string{}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
@@ -27,13 +30,13 @@ func fakeGemini(t *testing.T, answers ...string) (gemini *Gemini, requests *[]st
 			w.WriteHeader(http.StatusTooManyRequests)
 			return
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"status": "completed", "steps": []any{
+		response.JSON(w, http.StatusOK, map[string]any{"status": "completed", "steps": []any{
 			map[string]any{"type": "thought", "content": []any{map[string]any{"type": "text", "text": "not JSON"}}},
 			map[string]any{"type": "model_output", "content": []any{map[string]any{"type": "text", "text": answers[len(*requests)-1]}}},
 		}})
 	}))
 	t.Cleanup(server.Close)
-	return NewGemini("key", "model", server.URL), requests
+	return config.GeminiConfig{APIKey: "key", Model: "model", BaseURL: server.URL}, requests
 }
 
 func TestCheckVideo(t *testing.T) {
@@ -60,12 +63,12 @@ func TestCheckVideo(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			gemini, requests := fakeGemini(t, test.answers...)
+			geminiConfig, requests := fakeGemini(t, test.answers...)
 			body, _ := json.Marshal(map[string]any{"videoUrl": test.video, "exercise": "squat", "weightKg": 187.5, "reps": 3})
 			request := httptest.NewRequest(http.MethodPost, "/check", strings.NewReader(string(body)))
 			request.Header.Set("Authorization", "Bearer "+test.token)
 			recorder := httptest.NewRecorder()
-			newHandler(testToken, gemini).ServeHTTP(recorder, request)
+			newRouter(config.Config{Token: testToken, Gemini: geminiConfig}).ServeHTTP(recorder, request)
 
 			var got struct {
 				Code  string   `json:"code"`
