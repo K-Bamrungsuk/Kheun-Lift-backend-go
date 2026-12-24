@@ -1,0 +1,8 @@
+{
+  "type": "object",
+  "properties": {
+    "shows": { "type": "string" },
+    "trainingVisible": { "type": "string", "enum": ["yes", "no", "unclear"] }
+  },
+  "required": ["shows", "trainingVisible"]
+}
