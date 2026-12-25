@@ -112,7 +112,7 @@ func scoreClip(labelled clip, result evalResult, scores map[string]*score) {
 	}
 
 	check("unrelated_video", labelled.truth, labelled.content == "unrelated")
-	if labelled.content == "unrelated" {
+	if labelled.content == "unrelated" || labelled.contentOnly {
 		return
 	}
 	check("video_unclear", labelled.truth, !labelled.liftVisible)

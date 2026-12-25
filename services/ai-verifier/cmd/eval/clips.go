@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"strings"
 
 	"kheun-Lift-backend-go/services/ai-verifier/internal/domain/entity"
 )
@@ -19,6 +20,7 @@ type clip struct {
 	liftVisible  bool
 	spotterTouch string
 	split        string
+	contentOnly  bool         // the other columns are empty: score only unrelated_video
 	truth        entity.Claim // WeightKg is 0 when unknown
 }
 
@@ -55,6 +57,10 @@ func parseClip(row []string) (clip, error) {
 	}
 	if parsed.split != "tune" && parsed.split != "test" {
 		return clip{}, errors.New("split must be tune or test")
+	}
+	if strings.Join(row[2:7], "") == "" {
+		parsed.contentOnly = true
+		return parsed, nil
 	}
 	if row[5] != "true" && row[5] != "false" {
 		return clip{}, errors.New("lift_visible must be true or false")
