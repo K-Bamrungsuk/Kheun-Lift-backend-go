@@ -12,6 +12,7 @@ type R2Config struct {
 	SecretAccessKey string
 	Bucket          string
 	PublicURL       string
+	KeySecret       string // hides user ids in the public image links
 }
 
 // AIVerifierConfig holds the lift video check settings. An empty URL turns the check off.
@@ -53,6 +54,12 @@ func Load() (Config, error) {
 		return Config{}, errors.New("AI_VERIFIER_TOKEN must have at least 32 characters when AI_VERIFIER_URL is set")
 	}
 
+	r2Bucket := os.Getenv("R2_BUCKET")
+	profileImageKeySecret := os.Getenv("PROFILE_IMAGE_KEY_SECRET")
+	if r2Bucket != "" && len(profileImageKeySecret) < 32 {
+		return Config{}, errors.New("PROFILE_IMAGE_KEY_SECRET must have at least 32 characters when R2_BUCKET is set")
+	}
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "3001"
@@ -69,8 +76,9 @@ func Load() (Config, error) {
 			AccountID:       os.Getenv("R2_ACCOUNT_ID"),
 			AccessKeyID:     os.Getenv("R2_ACCESS_KEY_ID"),
 			SecretAccessKey: os.Getenv("R2_SECRET_ACCESS_KEY"),
-			Bucket:          os.Getenv("R2_BUCKET"),
+			Bucket:          r2Bucket,
 			PublicURL:       os.Getenv("R2_PUBLIC_URL"),
+			KeySecret:       profileImageKeySecret,
 		},
 		ResendAPIKey: os.Getenv("RESEND_API_KEY"),
 		EmailFrom:    os.Getenv("EMAIL_FROM"),

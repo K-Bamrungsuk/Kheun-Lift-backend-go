@@ -3,6 +3,9 @@ package r2
 import (
 	"bytes"
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"strconv"
 	"strings"
@@ -20,27 +23,31 @@ type ProfileImageStore struct {
 	client    *s3.Client
 	bucket    string
 	publicURL string
+	keySecret []byte
 }
 
 var _ gateway.ProfileImageStorage = (*ProfileImageStore)(nil)
 
-func NewProfileImageStore(accountID, accessKeyID, secretAccessKey, bucket, publicURL string) *ProfileImageStore {
+func NewProfileImageStore(accountID, accessKeyID, secretAccessKey, bucket, publicURL, keySecret string) *ProfileImageStore {
 	client := s3.New(s3.Options{
 		Region:       "auto",
 		BaseEndpoint: aws.String("https://" + accountID + ".r2.cloudflarestorage.com"),
 		Credentials:  credentials.NewStaticCredentialsProvider(accessKeyID, secretAccessKey, ""),
 	})
-	return &ProfileImageStore{client: client, bucket: bucket, publicURL: strings.TrimRight(publicURL, "/")}
+	return &ProfileImageStore{client: client, bucket: bucket, publicURL: strings.TrimRight(publicURL, "/"), keySecret: []byte(keySecret)}
 }
 
 // One fixed key per user: a new upload overwrites the old image, so nothing is left behind.
-func profileImageKey(userID int) string {
-	return "profile-images/" + strconv.Itoa(userID)
+// The bucket is public, so the key is an HMAC of the id: nobody can guess the link of another user.
+func (store *ProfileImageStore) key(userID int) string {
+	mac := hmac.New(sha256.New, store.keySecret)
+	mac.Write([]byte(strconv.Itoa(userID)))
+	return "profile-images/" + hex.EncodeToString(mac.Sum(nil))
 }
 
 // Put uploads the image and returns its public URL.
 func (store *ProfileImageStore) Put(ctx context.Context, userID int, contentType string, data []byte) (string, error) {
-	key := profileImageKey(userID)
+	key := store.key(userID)
 	_, err := store.client.PutObject(ctx, &s3.PutObjectInput{
 		Bucket:      &store.bucket,
 		Key:         &key,
@@ -55,7 +62,7 @@ func (store *ProfileImageStore) Put(ctx context.Context, userID int, contentType
 }
 
 func (store *ProfileImageStore) Delete(ctx context.Context, userID int) error {
-	key := profileImageKey(userID)
+	key := store.key(userID)
 	_, err := store.client.DeleteObject(ctx, &s3.DeleteObjectInput{Bucket: &store.bucket, Key: &key})
 	return err
 }
