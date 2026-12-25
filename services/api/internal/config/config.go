@@ -14,6 +14,13 @@ type R2Config struct {
 	PublicURL       string
 }
 
+// AIVerifierConfig holds the lift video check settings. An empty URL turns the check off.
+type AIVerifierConfig struct {
+	URL        string
+	Token      string
+	AutoReject bool
+}
+
 // Config holds every environment value the API reads.
 type Config struct {
 	DatabaseURL           string
@@ -25,6 +32,7 @@ type Config struct {
 	R2                    R2Config
 	ResendAPIKey          string
 	EmailFrom             string
+	AIVerifier            AIVerifierConfig
 }
 
 // Load reads the environment once and checks the required values.
@@ -37,6 +45,12 @@ func Load() (Config, error) {
 	appOrigin := os.Getenv("APP_ORIGIN")
 	if appOrigin == "" {
 		return Config{}, errors.New("APP_ORIGIN is required, e.g. http://localhost:3002")
+	}
+
+	aiVerifierURL := os.Getenv("AI_VERIFIER_URL")
+	aiVerifierToken := os.Getenv("AI_VERIFIER_TOKEN")
+	if aiVerifierURL != "" && len(aiVerifierToken) < 32 {
+		return Config{}, errors.New("AI_VERIFIER_TOKEN must have at least 32 characters when AI_VERIFIER_URL is set")
 	}
 
 	port := os.Getenv("PORT")
@@ -60,5 +74,10 @@ func Load() (Config, error) {
 		},
 		ResendAPIKey: os.Getenv("RESEND_API_KEY"),
 		EmailFrom:    os.Getenv("EMAIL_FROM"),
+		AIVerifier: AIVerifierConfig{
+			URL:        aiVerifierURL,
+			Token:      aiVerifierToken,
+			AutoReject: os.Getenv("AI_AUTO_REJECT") != "false",
+		},
 	}, nil
 }

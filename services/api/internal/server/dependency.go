@@ -12,10 +12,12 @@ import (
 	"kheun-Lift-backend-go/services/api/internal/api/http/middleware"
 	"kheun-Lift-backend-go/services/api/internal/api/http/route"
 	"kheun-Lift-backend-go/services/api/internal/config"
+	"kheun-Lift-backend-go/services/api/internal/infra/aiverifier"
 	"kheun-Lift-backend-go/services/api/internal/infra/db"
 	exerciserepository "kheun-Lift-backend-go/services/api/internal/infra/db/repository/exercise"
 	leaderboardrepository "kheun-Lift-backend-go/services/api/internal/infra/db/repository/leaderboard"
 	liftrepository "kheun-Lift-backend-go/services/api/internal/infra/db/repository/lift"
+	liftvideocheckrepository "kheun-Lift-backend-go/services/api/internal/infra/db/repository/liftvideocheck"
 	passwordresetrepository "kheun-Lift-backend-go/services/api/internal/infra/db/repository/passwordreset"
 	registrationrepository "kheun-Lift-backend-go/services/api/internal/infra/db/repository/registration"
 	sessionrepository "kheun-Lift-backend-go/services/api/internal/infra/db/repository/session"
@@ -27,8 +29,10 @@ import (
 	exerciseusecase "kheun-Lift-backend-go/services/api/internal/usecase/exercise"
 	leaderboardusecase "kheun-Lift-backend-go/services/api/internal/usecase/leaderboard"
 	liftusecase "kheun-Lift-backend-go/services/api/internal/usecase/lift"
+	liftvideocheckusecase "kheun-Lift-backend-go/services/api/internal/usecase/liftvideocheck"
 	userusecase "kheun-Lift-backend-go/services/api/internal/usecase/user"
 	weightclassusecase "kheun-Lift-backend-go/services/api/internal/usecase/weightclass"
+	"kheun-Lift-backend-go/services/api/internal/worker"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -36,6 +40,8 @@ import (
 type dependency struct {
 	sessionFinder middleware.SessionFinder
 	handlers      route.Handlers
+	// nil when AI_VERIFIER_URL is empty
+	liftVideoCheckWorker *worker.LiftVideoCheckWorker
 }
 
 func newDependency(appConfig config.Config, pool *pgxpool.Pool) dependency {
@@ -65,7 +71,18 @@ func newDependency(appConfig config.Config, pool *pgxpool.Pool) dependency {
 
 	// Lift
 	liftRepository := liftrepository.New(pool)
-	liftUsecase := liftusecase.New(transactor, liftRepository, userRepository, exerciseRepository, weightClassRepository)
+	liftVideoCheckRepository := liftvideocheckrepository.New(pool)
+	var liftVideoCheckWorker *worker.LiftVideoCheckWorker
+	var wakeVideoCheck func()
+	if appConfig.AIVerifier.URL == "" {
+		log.Println("AI_VERIFIER_URL is not set: lift videos will not be checked")
+	} else {
+		videoChecker := aiverifier.New(appConfig.AIVerifier.URL, appConfig.AIVerifier.Token)
+		liftVideoCheckUsecase := liftvideocheckusecase.New(transactor, liftRepository, liftVideoCheckRepository, videoChecker, appConfig.AIVerifier.AutoReject)
+		liftVideoCheckWorker = worker.NewLiftVideoCheckWorker(liftVideoCheckUsecase)
+		wakeVideoCheck = liftVideoCheckWorker.Wake
+	}
+	liftUsecase := liftusecase.New(transactor, liftRepository, userRepository, exerciseRepository, weightClassRepository, liftVideoCheckRepository, wakeVideoCheck)
 	liftHandler := lifthandler.New(liftUsecase)
 
 	// Leaderboard
@@ -92,7 +109,8 @@ func newDependency(appConfig config.Config, pool *pgxpool.Pool) dependency {
 	userUsecase := userusecase.New(userRepository, weightClassRepository, profileImageStore)
 	userHandler := userhandler.New(userUsecase, sessionCookie)
 	return dependency{
-		sessionFinder: authUsecase,
+		sessionFinder:        authUsecase,
+		liftVideoCheckWorker: liftVideoCheckWorker,
 		handlers: route.Handlers{
 			Auth:        authHandler,
 			Exercise:    exerciseHandler,

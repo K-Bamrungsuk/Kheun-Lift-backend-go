@@ -9,11 +9,13 @@ import (
 )
 
 type Usecase struct {
-	transactor            repository.Transactor
-	liftRepository        repository.LiftRepository
-	userRepository        repository.UserRepository
-	exerciseRepository    repository.ExerciseRepository
-	weightClassRepository repository.WeightClassRepository
+	transactor               repository.Transactor
+	liftRepository           repository.LiftRepository
+	userRepository           repository.UserRepository
+	exerciseRepository       repository.ExerciseRepository
+	weightClassRepository    repository.WeightClassRepository
+	liftVideoCheckRepository repository.LiftVideoCheckRepository
+	wakeVideoCheck           func() // nil when videos are not checked
 }
 
 func New(
@@ -22,13 +24,17 @@ func New(
 	userRepository repository.UserRepository,
 	exerciseRepository repository.ExerciseRepository,
 	weightClassRepository repository.WeightClassRepository,
+	liftVideoCheckRepository repository.LiftVideoCheckRepository,
+	wakeVideoCheck func(),
 ) *Usecase {
 	return &Usecase{
-		transactor:            transactor,
-		liftRepository:        liftRepository,
-		userRepository:        userRepository,
-		exerciseRepository:    exerciseRepository,
-		weightClassRepository: weightClassRepository,
+		transactor:               transactor,
+		liftRepository:           liftRepository,
+		userRepository:           userRepository,
+		exerciseRepository:       exerciseRepository,
+		weightClassRepository:    weightClassRepository,
+		liftVideoCheckRepository: liftVideoCheckRepository,
+		wakeVideoCheck:           wakeVideoCheck,
 	}
 }
 
@@ -83,10 +89,17 @@ func (usecase *Usecase) Create(ctx context.Context, userID int, input CreateInpu
 			Caption:       input.Caption,
 			VideoURL:      input.VideoURL,
 		})
-		return err
+		if err != nil || usecase.wakeVideoCheck == nil {
+			return err
+		}
+		return usecase.liftVideoCheckRepository.Queue(ctx, created.ID)
 	})
 	if err != nil {
 		return entity.Lift{}, err
+	}
+	// Only after the commit, so the worker can see the job.
+	if usecase.wakeVideoCheck != nil {
+		usecase.wakeVideoCheck()
 	}
 	return created, nil
 }
@@ -171,7 +184,7 @@ func (usecase *Usecase) UpdateStatus(ctx context.Context, id int32, input Update
 		if current != input.CurrentStatus {
 			return errs.ErrLiftStatusChanged
 		}
-		updated, err = usecase.liftRepository.UpdateStatus(ctx, id, input.Status, input.RejectCategory, input.RejectReason, input.ReviewerID)
+		updated, err = usecase.liftRepository.UpdateStatus(ctx, id, input.Status, input.RejectCategory, input.RejectReason, &input.ReviewerID)
 		return err
 	})
 	if err != nil {

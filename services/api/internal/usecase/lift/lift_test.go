@@ -57,7 +57,7 @@ func TestCreate(t *testing.T) {
 				}).Return(entity.Lift{ID: 9}, nil)
 			}
 
-			usecase := liftusecase.New(transactor, liftRepository, userRepository, exerciseRepository, weightClassRepository)
+			usecase := liftusecase.New(transactor, liftRepository, userRepository, exerciseRepository, weightClassRepository, nil, nil)
 			lift, err := usecase.Create(context.Background(), 7, input)
 
 			assert.ErrorIs(t, err, test.wantErr)
@@ -95,11 +95,12 @@ func TestUpdateStatus(t *testing.T) {
 			liftRepository := mocks.NewMockLiftRepository(t)
 			liftRepository.EXPECT().LockStatus(mock.Anything, int32(4)).Return(test.current, test.lockErr)
 			if test.wantUpdate {
-				liftRepository.EXPECT().UpdateStatus(mock.Anything, int32(4), test.status, &category, &reason, 7).
+				reviewerID := 7
+				liftRepository.EXPECT().UpdateStatus(mock.Anything, int32(4), test.status, &category, &reason, &reviewerID).
 					Return(entity.LiftForAdmin{Lift: entity.Lift{ID: 4}}, nil)
 			}
 
-			usecase := liftusecase.New(transactor, liftRepository, mocks.NewMockUserRepository(t), mocks.NewMockExerciseRepository(t), mocks.NewMockWeightClassRepository(t))
+			usecase := liftusecase.New(transactor, liftRepository, mocks.NewMockUserRepository(t), mocks.NewMockExerciseRepository(t), mocks.NewMockWeightClassRepository(t), nil, nil)
 			lift, err := usecase.UpdateStatus(context.Background(), 4, liftusecase.UpdateStatusInput{
 				ReviewerID: 7, CurrentStatus: test.seen, Status: test.status, RejectCategory: &category, RejectReason: &reason,
 			})
@@ -119,7 +120,7 @@ func TestUpdateStatusNotAllowed(t *testing.T) {
 	for _, pair := range pairs {
 		t.Run(pair[0]+" to "+pair[1], func(t *testing.T) {
 			// The mocks expect no calls, so any database access fails the test.
-			usecase := liftusecase.New(mocks.NewMockTransactor(t), mocks.NewMockLiftRepository(t), mocks.NewMockUserRepository(t), mocks.NewMockExerciseRepository(t), mocks.NewMockWeightClassRepository(t))
+			usecase := liftusecase.New(mocks.NewMockTransactor(t), mocks.NewMockLiftRepository(t), mocks.NewMockUserRepository(t), mocks.NewMockExerciseRepository(t), mocks.NewMockWeightClassRepository(t), nil, nil)
 			_, err := usecase.UpdateStatus(context.Background(), 4, liftusecase.UpdateStatusInput{CurrentStatus: pair[0], Status: pair[1]})
 			assert.ErrorIs(t, err, errs.ErrLiftStatusNotAllowed)
 		})

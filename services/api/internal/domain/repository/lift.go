@@ -22,7 +22,8 @@ type LiftRepository interface {
 	// CountByUserForAdmin returns the total for status, and counts that ignore it.
 	CountByUserForAdmin(ctx context.Context, userID int, status string) (total int, counts entity.UserLiftCounts, err error)
 	LockStatus(ctx context.Context, id int32) (string, error)
-	UpdateStatus(ctx context.Context, id int32, status string, rejectCategory, rejectReason *string, reviewerID int) (entity.LiftForAdmin, error)
+	// UpdateStatus takes a nil reviewer when no admin decided.
+	UpdateStatus(ctx context.Context, id int32, status string, rejectCategory, rejectReason *string, reviewerID *int) (entity.LiftForAdmin, error)
 
 	// All users
 
