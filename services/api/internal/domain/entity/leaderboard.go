@@ -18,25 +18,18 @@ type LeaderboardEntry struct {
 	UpdatedAt     time.Time `json:"updatedAt"`
 	Rank          int       `json:"rank"`
 	User          struct {
-		ID           int      `json:"id"`
-		Username     string   `json:"username"`
-		ProfileImage *string  `json:"profileImage"`
-		Gender       *string  `json:"gender"`
-		BodyWeight   *float64 `json:"bodyWeight"`
+		ID           int     `json:"id"`
+		Username     string  `json:"username"`
+		ProfileImage *string `json:"profileImage"`
 	} `json:"user"`
 	Exercise struct {
-		ID          int     `json:"id"`
-		Name        string  `json:"name"`
-		Description *string `json:"description"`
+		ID   int    `json:"id"`
+		Name string `json:"name"`
 	} `json:"exercise"`
 	WeightClass struct {
-		ID        int       `json:"id"`
-		Gender    string    `json:"gender"`
-		Name      string    `json:"name"`
-		MinWeight float64   `json:"minWeight"`
-		MaxWeight *float64  `json:"maxWeight"`
-		CreatedAt time.Time `json:"createdAt"`
-		UpdatedAt time.Time `json:"updatedAt"`
+		ID     int    `json:"id"`
+		Gender string `json:"gender"`
+		Name   string `json:"name"`
 	} `json:"weightClass"`
 }
 
