@@ -25,7 +25,6 @@ func New(pool *pgxpool.Pool) *Repository {
 	return &Repository{pool: pool}
 }
 
-// The receiver is named store because "repository" would shadow the imported domain package.
 func (store *Repository) CreateSession(ctx context.Context, tokenHash [32]byte, userID int, expiresAt time.Time) error {
 	_, err := db.Executor(ctx, store.pool).Exec(ctx, queries.CreateSession, tokenHash[:], userID, expiresAt)
 	return err

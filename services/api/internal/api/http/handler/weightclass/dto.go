@@ -19,7 +19,6 @@ type WeightClassResponse struct {
 func newWeightClassResponses(weightClasses []entity.WeightClass) []WeightClassResponse {
 	responses := make([]WeightClassResponse, 0, len(weightClasses))
 	for _, weightClass := range weightClasses {
-		// Struct conversion ignores tags; it stops compiling if the entity and DTO fields differ.
 		responses = append(responses, WeightClassResponse(weightClass))
 	}
 	return responses

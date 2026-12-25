@@ -62,7 +62,6 @@ func scanLiftForAdmin(row pgx.Row, extra ...any) (entity.LiftForAdmin, error) {
 	return lift, err
 }
 
-// The receiver is named store because "repository" would shadow the imported domain package.
 func (store *Repository) ListByUser(ctx context.Context, userID int) ([]entity.Lift, error) {
 	return store.list(ctx, queries.ListLiftsByUser, userID)
 }

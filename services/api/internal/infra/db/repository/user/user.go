@@ -24,7 +24,6 @@ func New(pool *pgxpool.Pool) *Repository {
 	return &Repository{pool: pool}
 }
 
-// The receiver is named store because "repository" would shadow the imported domain package.
 func (store *Repository) LockProfile(ctx context.Context, userID int) (*float64, *string, error) {
 	var bodyWeight *float64
 	var gender *string

@@ -48,7 +48,6 @@ func newWeightClassResponse(weightClass *entity.WeightClass) *weightclasshandler
 	if weightClass == nil {
 		return nil
 	}
-	// Struct conversion ignores tags; it stops compiling if the entity and DTO fields differ.
 	response := weightclasshandler.WeightClassResponse(*weightClass)
 	return &response
 }
@@ -73,7 +72,6 @@ func newMeResponse(user entity.User, weightClass *entity.WeightClass) MeResponse
 }
 
 func newUserResponse(user entity.User) authhandler.UserResponse {
-	// Struct conversion ignores tags; it stops compiling if the entity and DTO fields differ.
 	return authhandler.UserResponse(user)
 }
 
