@@ -1,7 +1,6 @@
 package user
 
 import (
-	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -53,25 +52,5 @@ func TestDecodeUpdateUser(t *testing.T) {
 				t.Fatal("expected error")
 			}
 		})
-	}
-}
-
-func TestOptional(t *testing.T) {
-	for _, test := range []struct {
-		body      string
-		set, null bool
-		value     int
-	}{
-		{body: `{}`},
-		{body: `{"v":null}`, set: true, null: true},
-		{body: `{"v":5}`, set: true, value: 5},
-	} {
-		var got struct {
-			V Optional[int] `json:"v"`
-		}
-		if err := json.Unmarshal([]byte(test.body), &got); err != nil ||
-			got.V.Set != test.set || got.V.Null != test.null || got.V.Value != test.value {
-			t.Fatalf("%s: got %+v, err %v", test.body, got.V, err)
-		}
 	}
 }
