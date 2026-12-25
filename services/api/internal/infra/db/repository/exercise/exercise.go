@@ -2,10 +2,8 @@ package exercise
 
 import (
 	"context"
-	"errors"
 
 	"kheun-Lift-backend-go/services/api/internal/domain/entity"
-	"kheun-Lift-backend-go/services/api/internal/domain/errs"
 	"kheun-Lift-backend-go/services/api/internal/domain/repository"
 	"kheun-Lift-backend-go/services/api/internal/infra/db"
 	"kheun-Lift-backend-go/services/api/internal/infra/db/queries"
@@ -30,14 +28,6 @@ func (store *Repository) List(ctx context.Context) ([]entity.Exercise, error) {
 		return nil, err
 	}
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[entity.Exercise])
-}
-
-func (store *Repository) GetByID(ctx context.Context, id int32) (entity.Exercise, error) {
-	exercise, err := db.QueryOne[entity.Exercise](ctx, store.pool, queries.GetExerciseByID, id)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return entity.Exercise{}, errs.ErrExerciseNotFound
-	}
-	return exercise, err
 }
 
 func (store *Repository) Exists(ctx context.Context, id int32) (bool, error) {

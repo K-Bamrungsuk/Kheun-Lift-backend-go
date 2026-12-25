@@ -55,18 +55,13 @@ func (handler *Handler) UploadProfileImage(c *gin.Context) {
 	defer cancel()
 
 	user, err := handler.userUsecase.UploadProfileImage(ctx, session.User.ID, contentType, data)
-	var storageError *errs.ProfileImageStorageError
 	switch {
-	case errors.As(err, &storageError):
-		log.Printf("Upload profile image failed: %v", err)
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Unable to upload profile image."})
-		return
 	case errors.Is(err, errs.ErrUserNotFound):
 		c.JSON(http.StatusUnauthorized, gin.H{"message": "Session is invalid. Please login."})
 		return
 	case err != nil:
-		log.Printf("Save profile image failed: %v", err)
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Unable to update user."})
+		log.Printf("Upload profile image failed: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Unable to upload profile image."})
 		return
 	}
 
@@ -80,17 +75,12 @@ func (handler *Handler) DeleteProfileImage(c *gin.Context) {
 	defer cancel()
 
 	err := handler.userUsecase.DeleteProfileImage(ctx, session.User.ID)
-	var storageError *errs.ProfileImageStorageError
 	switch {
-	case errors.As(err, &storageError):
-		log.Printf("Delete profile image failed: %v", err)
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Unable to delete profile image."})
-		return
 	case errors.Is(err, errs.ErrUserNotFound):
 		c.JSON(http.StatusUnauthorized, gin.H{"message": "Session is invalid. Please login."})
 		return
 	case err != nil:
-		log.Printf("Clear profile image failed: %v", err)
+		log.Printf("Delete profile image failed: %v", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Unable to delete profile image."})
 		return
 	}

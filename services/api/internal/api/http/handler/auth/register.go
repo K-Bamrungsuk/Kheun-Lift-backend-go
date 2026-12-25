@@ -90,17 +90,6 @@ func (handler *Handler) VerifyRegistration(c *gin.Context) {
 		return
 	}
 
-	select {
-	case handler.registerSlots <- struct{}{}:
-		defer func() { <-handler.registerSlots }()
-	case <-c.Request.Context().Done():
-		c.JSON(http.StatusServiceUnavailable, gin.H{"message": "Registration is busy. Please try again."})
-		return
-	case <-time.After(5 * time.Second):
-		c.JSON(http.StatusServiceUnavailable, gin.H{"message": "Registration is busy. Please try again."})
-		return
-	}
-
 	result, err := handler.authUsecase.VerifyRegistration(c.Request.Context(), input.Email, input.OTP, input.Password)
 	switch {
 	case errors.Is(err, errs.ErrSignupOTPInvalid):

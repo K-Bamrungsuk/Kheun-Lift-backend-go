@@ -50,7 +50,6 @@ func Setup(
 
 	// Public reference data: Next caches it without a cookie.
 	router.GET("/exercises", handlers.Exercise.List)
-	router.GET("/exercises/:id", handlers.Exercise.GetByID)
 
 	// Routes requiring a session
 	protected := router.Group("")

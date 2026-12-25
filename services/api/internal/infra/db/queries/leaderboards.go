@@ -37,17 +37,13 @@ const leaderboardEntries = `
 		           'rank', p."rank",
 		           'user', jsonb_build_object(
 		               'id', u."id", 'username', u."username",
-		               'profileImage', u."profileImage", 'gender', u."gender",
-		               'bodyWeight', u."bodyWeight"
+		               'profileImage', u."profileImage"
 		           ),
 		           'exercise', jsonb_build_object(
-		               'id', e."id", 'name', e."name", 'description', e."description"
+		               'id', e."id", 'name', e."name"
 		           ),
 		           'weightClass', jsonb_build_object(
-		               'id', w."id", 'name', w."name", 'gender', w."gender",
-		               'minWeight', w."minWeight", 'maxWeight', w."maxWeight",
-		               'createdAt', to_char(w."createdAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
-		               'updatedAt', to_char(w."updatedAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+		               'id', w."id", 'name', w."name", 'gender', w."gender"
 		           )
 		       ) AS entry
 		FROM picked p

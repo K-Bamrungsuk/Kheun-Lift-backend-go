@@ -55,7 +55,7 @@ func (usecase *Usecase) Update(ctx context.Context, userID int, update entity.Us
 func (usecase *Usecase) UploadProfileImage(ctx context.Context, userID int, contentType string, data []byte) (entity.User, error) {
 	url, err := usecase.profileImageStorage.Put(ctx, userID, contentType, data)
 	if err != nil {
-		return entity.User{}, &errs.ProfileImageStorageError{Err: err}
+		return entity.User{}, err
 	}
 
 	// Detached from the 15s upload budget so a slow R2 call cannot shorten the database's 5s, and the URL is saved even if the client leaves.
@@ -69,7 +69,7 @@ func (usecase *Usecase) DeleteProfileImage(ctx context.Context, userID int) erro
 	// Delete from R2 first: a 200 must mean the photo is really gone.
 	// R2 does not error on a missing key, so calling this without an image is fine.
 	if err := usecase.profileImageStorage.Delete(ctx, userID); err != nil {
-		return &errs.ProfileImageStorageError{Err: err}
+		return err
 	}
 	return usecase.userRepository.ClearProfileImage(ctx, userID)
 }

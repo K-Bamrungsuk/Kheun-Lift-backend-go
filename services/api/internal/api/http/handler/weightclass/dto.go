@@ -1,19 +1,13 @@
 package weightclass
 
-import (
-	"time"
-
-	"kheun-Lift-backend-go/services/api/internal/domain/entity"
-)
+import "kheun-Lift-backend-go/services/api/internal/domain/entity"
 
 type WeightClassResponse struct {
-	ID        int       `json:"id"`
-	Gender    string    `json:"gender"`
-	Name      string    `json:"name"`
-	MinWeight float64   `json:"minWeight"`
-	MaxWeight *float64  `json:"maxWeight"`
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
+	ID        int      `json:"id"`
+	Gender    string   `json:"gender"`
+	Name      string   `json:"name"`
+	MinWeight float64  `json:"minWeight"`
+	MaxWeight *float64 `json:"maxWeight"`
 }
 
 func newWeightClassResponses(weightClasses []entity.WeightClass) []WeightClassResponse {
