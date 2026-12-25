@@ -4,6 +4,7 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 
@@ -12,6 +13,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 )
+
+var otpPattern = regexp.MustCompile(`^[0-9]{6}$`)
 
 func (handler *Handler) ForgotPassword(c *gin.Context) {
 	c.Header("Cache-Control", "no-store")
@@ -58,7 +61,7 @@ func (handler *Handler) ResetPassword(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"message": message})
 		return
 	}
-	if !isSixDigits(input.OTP) {
+	if !otpPattern.MatchString(input.OTP) {
 		c.JSON(http.StatusBadRequest, gin.H{"message": errs.ErrResetOTPInvalid.Error()})
 		return
 	}
@@ -75,16 +78,4 @@ func (handler *Handler) ResetPassword(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Password updated. Please login."})
-}
-
-func isSixDigits(otp string) bool {
-	if len(otp) != 6 {
-		return false
-	}
-	for _, char := range otp {
-		if char < '0' || char > '9' {
-			return false
-		}
-	}
-	return true
 }
