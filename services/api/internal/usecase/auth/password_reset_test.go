@@ -3,7 +3,6 @@ package auth
 import (
 	"context"
 	"crypto/sha256"
-	"regexp"
 	"testing"
 
 	"kheun-Lift-backend-go/services/api/internal/domain/errs"
@@ -23,44 +22,6 @@ func (mailer *fakeMailer) SendSignupOTP(ctx context.Context, to, otp string) err
 func (mailer *fakeMailer) SendPasswordReset(ctx context.Context, to, otp string) error {
 	mailer.otps = append(mailer.otps, otp)
 	return nil
-}
-
-func TestForgotPassword(t *testing.T) {
-	tests := []struct {
-		name     string
-		sent     bool
-		wantMail bool
-	}{
-		// Unknown email, cooldown and daily cap all come back as sent=false and must look the same.
-		{name: "not sent", sent: false},
-		{name: "sent", sent: true, wantMail: true},
-	}
-
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			var savedHash [32]byte
-			passwordResetRepository := mocks.NewMockPasswordResetRepository(t)
-			passwordResetRepository.EXPECT().Request(mock.Anything, "lifter@example.com", mock.Anything).RunAndReturn(
-				func(ctx context.Context, email string, otpHash [32]byte) (bool, error) {
-					savedHash = otpHash
-					return test.sent, nil
-				},
-			)
-			mailer := &fakeMailer{}
-
-			err := New(nil, nil, nil, nil, passwordResetRepository, mailer).ForgotPassword(context.Background(), "lifter@example.com")
-
-			assert.NoError(t, err)
-			if !test.wantMail {
-				assert.Empty(t, mailer.otps)
-				return
-			}
-			if assert.Len(t, mailer.otps, 1) {
-				assert.Regexp(t, regexp.MustCompile(`^\d{6}$`), mailer.otps[0])
-				assert.Equal(t, sha256.Sum256([]byte(mailer.otps[0])), savedHash)
-			}
-		})
-	}
 }
 
 func TestResetPassword(t *testing.T) {

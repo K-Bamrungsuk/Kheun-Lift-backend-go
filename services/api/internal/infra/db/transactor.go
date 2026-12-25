@@ -22,14 +22,7 @@ func NewTransactor(pool *pgxpool.Pool) *Transactor {
 }
 
 func (transactor *Transactor) WithinTransaction(ctx context.Context, fn func(ctx context.Context) error) error {
-	transaction, err := transactor.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.ReadCommitted})
-	if err != nil {
-		return err
-	}
-	defer transaction.Rollback(ctx)
-
-	if err := fn(context.WithValue(ctx, transactionKey{}, transaction)); err != nil {
-		return err
-	}
-	return transaction.Commit(ctx)
+	return pgx.BeginTxFunc(ctx, transactor.pool, pgx.TxOptions{IsoLevel: pgx.ReadCommitted}, func(transaction pgx.Tx) error {
+		return fn(context.WithValue(ctx, transactionKey{}, transaction))
+	})
 }

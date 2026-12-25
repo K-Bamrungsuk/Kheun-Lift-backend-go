@@ -1,27 +1,31 @@
 package queries
 
-// Sends at most 5 per user per 24h and one per 60s; RowsAffected is 0 when the email is unknown or a limit blocks it.
-const RequestPasswordReset = `
-	INSERT INTO "PasswordResets" ("userId", "otpHash", "expiresAt", "attempts", "sentAt", "sendCount", "windowStart")
-	SELECT "id", $2::bytea, CURRENT_TIMESTAMP + interval '10 minutes', 0, CURRENT_TIMESTAMP, 1, CURRENT_TIMESTAMP
-	FROM "Users"
-	WHERE "email" = $1
-	ON CONFLICT ("userId") DO UPDATE SET
+// Replaces the old OTP, at most 5 times per 24h and once per 60s. RowsAffected is 0 when a limit blocks it.
+// Shared by sign-up and password reset, which both name their table "previous".
+const replaceOTP = ` DO UPDATE SET
 		"otpHash" = EXCLUDED."otpHash",
 		"expiresAt" = EXCLUDED."expiresAt",
 		"attempts" = 0,
 		"sentAt" = CURRENT_TIMESTAMP,
 		"sendCount" = CASE
-			WHEN "PasswordResets"."windowStart" <= CURRENT_TIMESTAMP - interval '24 hours' THEN 1
-			ELSE "PasswordResets"."sendCount" + 1
+			WHEN previous."windowStart" <= CURRENT_TIMESTAMP - interval '24 hours' THEN 1
+			ELSE previous."sendCount" + 1
 		END,
 		"windowStart" = CASE
-			WHEN "PasswordResets"."windowStart" <= CURRENT_TIMESTAMP - interval '24 hours' THEN CURRENT_TIMESTAMP
-			ELSE "PasswordResets"."windowStart"
+			WHEN previous."windowStart" <= CURRENT_TIMESTAMP - interval '24 hours' THEN CURRENT_TIMESTAMP
+			ELSE previous."windowStart"
 		END
-	WHERE "PasswordResets"."sentAt" <= CURRENT_TIMESTAMP - interval '60 seconds'
-		AND ("PasswordResets"."windowStart" <= CURRENT_TIMESTAMP - interval '24 hours' OR "PasswordResets"."sendCount" < 5)
+	WHERE previous."sentAt" <= CURRENT_TIMESTAMP - interval '60 seconds'
+		AND (previous."windowStart" <= CURRENT_TIMESTAMP - interval '24 hours' OR previous."sendCount" < 5)
 `
+
+// RowsAffected is also 0 when the email is unknown.
+const RequestPasswordReset = `
+	INSERT INTO "PasswordResets" AS previous ("userId", "otpHash", "expiresAt", "attempts", "sentAt", "sendCount", "windowStart")
+	SELECT "id", $2::bytea, CURRENT_TIMESTAMP + interval '10 minutes', 0, CURRENT_TIMESTAMP, 1, CURRENT_TIMESTAMP
+	FROM "Users"
+	WHERE "email" = $1
+	ON CONFLICT ("userId")` + replaceOTP
 
 const ConsumeResetAttempt = `
 	UPDATE "PasswordResets" pr

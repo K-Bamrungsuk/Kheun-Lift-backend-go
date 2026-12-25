@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
-	"encoding/base64"
 	"errors"
 	"time"
 
@@ -77,11 +76,8 @@ func (usecase *Usecase) Login(ctx context.Context, input LoginInput) (LoginResul
 
 // createSession is shared by password login and sign-up verification.
 func (usecase *Usecase) createSession(ctx context.Context, user entity.LoginUser) (LoginResult, error) {
-	token := make([]byte, 32)
-	rand.Read(token)
-
-	value := base64.RawURLEncoding.EncodeToString(token)
-	tokenHash := sha256.Sum256([]byte(value))
+	token := rand.Text()
+	tokenHash := sha256.Sum256([]byte(token))
 	expiresAt := time.Now().UTC().Add(24 * time.Hour)
 
 	if err := usecase.sessionRepository.CreateSession(ctx, tokenHash, user.ID, expiresAt); err != nil {
@@ -90,7 +86,7 @@ func (usecase *Usecase) createSession(ctx context.Context, user entity.LoginUser
 
 	return LoginResult{
 		User:      user,
-		Token:     value,
+		Token:     token,
 		ExpiresAt: expiresAt,
 	}, nil
 }

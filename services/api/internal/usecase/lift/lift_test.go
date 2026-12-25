@@ -49,7 +49,7 @@ func TestCreate(t *testing.T) {
 				liftRepository.EXPECT().Exists(mock.Anything, 7, int32(1), 100.0, int32(5)).Return(test.duplicate, nil)
 			}
 			if test.bodyWeight != nil && !test.duplicate {
-				weightClassRepository.EXPECT().FindIDByProfile(mock.Anything, gender, bodyWeight).Return(3, test.classErr)
+				weightClassRepository.EXPECT().FindByProfile(mock.Anything, gender, bodyWeight).Return(entity.WeightClass{ID: 3}, test.classErr)
 			}
 			if test.wantInsert {
 				liftRepository.EXPECT().Insert(mock.Anything, entity.Lift{

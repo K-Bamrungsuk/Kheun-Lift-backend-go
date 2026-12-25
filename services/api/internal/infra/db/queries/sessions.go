@@ -11,10 +11,7 @@ const CreateSession = `
 `
 
 const FindSessionUser = `
-	SELECT
-		u."id", u."username", u."email", u."role", u."profileImage",
-		u."bodyWeight", u."height", u."gender", u."dateOfBirth",
-		u."createdAt", u."updatedAt"
+	SELECT ` + userColumns + `
 	FROM "Sessions" s
 	JOIN "Users" u ON u."id" = s."userId"
 	WHERE s."tokenHash" = $1

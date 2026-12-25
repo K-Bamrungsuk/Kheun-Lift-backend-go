@@ -11,10 +11,7 @@ import (
 )
 
 func (handler *Handler) GetByID(c *gin.Context) {
-	viewerID, ok := sessionUserID(c)
-	if !ok {
-		return
-	}
+	viewerID := middleware.CurrentSession(c).User.ID
 	id, ok := middleware.ParseID(c, "id")
 	if !ok {
 		return

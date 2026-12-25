@@ -14,7 +14,6 @@ import (
 )
 
 func (handler *Handler) ListForAdmin(c *gin.Context) {
-	// ParsePage also rejects a malformed query string, which c.Query would silently drop.
 	pageNumber, ok := middleware.ParsePage(c)
 	if !ok {
 		return

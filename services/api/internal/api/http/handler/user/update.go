@@ -27,15 +27,15 @@ func newUserUpdate(request UpdateUserRequest) (entity.UserUpdate, error) {
 	}
 
 	update := entity.UserUpdate{
-		Username:         request.Username.Ptr(),
-		BodyWeight:       request.BodyWeight.Ptr(),
-		Height:           request.Height.Ptr(),
-		Gender:           request.Gender.Ptr(),
+		Username:         request.Username.Value,
+		BodyWeight:       request.BodyWeight.Value,
+		Height:           request.Height.Value,
+		Gender:           request.Gender.Value,
 		ClearHeight:      request.Height.Null,
 		ClearDateOfBirth: request.DateOfBirth.Null,
 	}
 
-	if dateOfBirth := request.DateOfBirth.Ptr(); dateOfBirth != nil {
+	if dateOfBirth := request.DateOfBirth.Value; dateOfBirth != nil {
 		date, err := time.Parse(time.DateOnly, *dateOfBirth)
 		if err != nil {
 			date, err = time.Parse(time.RFC3339, *dateOfBirth)
@@ -82,14 +82,7 @@ func validateUpdateUser(input *entity.UserUpdate) error {
 }
 
 func (handler *Handler) UpdateMe(c *gin.Context) {
-	session, ok := middleware.SessionFromContext(c.Request.Context())
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"message": "Please login.",
-		})
-		return
-	}
-
+	session := middleware.CurrentSession(c)
 	var request UpdateUserRequest
 	if !middleware.DecodeBody(c, &request) {
 		return

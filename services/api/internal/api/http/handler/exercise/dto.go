@@ -9,7 +9,6 @@ type ExerciseResponse struct {
 }
 
 func newExerciseResponse(exercise entity.Exercise) ExerciseResponse {
-	// Struct conversion ignores tags; it stops compiling if the entity and DTO fields differ.
 	return ExerciseResponse(exercise)
 }
 

@@ -11,10 +11,7 @@ import (
 )
 
 func (handler *Handler) ListMine(c *gin.Context) {
-	userID, ok := sessionUserID(c)
-	if !ok {
-		return
-	}
+	userID := middleware.CurrentSession(c).User.ID
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
 	lifts, err := handler.liftUsecase.ListByUser(ctx, userID)

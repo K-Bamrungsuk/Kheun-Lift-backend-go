@@ -4,36 +4,14 @@ import (
 	"context"
 	"crypto/sha256"
 	"crypto/subtle"
-	"log"
 	"time"
 
 	"kheun-Lift-backend-go/services/api/internal/domain/errs"
 )
 
-// ForgotPassword answers nil for unknown emails and for a failed mail, so the caller cannot tell which emails exist.
+// ForgotPassword sends a password reset OTP, unless the email is unknown.
 func (usecase *Usecase) ForgotPassword(ctx context.Context, email string) error {
-	otp, err := sixDigits()
-	if err != nil {
-		return err
-	}
-
-	dbCtx, cancelDB := context.WithTimeout(ctx, 5*time.Second)
-	defer cancelDB()
-
-	sent, err := usecase.passwordResetRepository.Request(dbCtx, email, sha256.Sum256([]byte(otp)))
-	if err != nil || !sent {
-		return err
-	}
-
-	// Detached from the request: the row is already saved, so a closed browser tab must not cancel the mail.
-	mailCtx, cancelMail := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
-	defer cancelMail()
-
-	// Sent inline: a goroutine would be lost on shutdown and the mail is the whole point of the request.
-	if err := usecase.mailer.SendPasswordReset(mailCtx, email, otp); err != nil {
-		log.Printf("Send password reset email failed: %v", err)
-	}
-	return nil
+	return sendOTP(ctx, email, usecase.passwordResetRepository.Request, usecase.mailer.SendPasswordReset)
 }
 
 func (usecase *Usecase) ResetPassword(ctx context.Context, email, otp, newPassword string) error {

@@ -61,14 +61,14 @@ func WithSession(ctx context.Context, session entity.Session) context.Context {
 	return context.WithValue(ctx, sessionContextKey{}, session)
 }
 
-func SessionFromContext(ctx context.Context) (entity.Session, bool) {
-	session, ok := ctx.Value(sessionContextKey{}).(entity.Session)
-	return session, ok
+// CurrentSession returns the session of the logged-in user. Only for routes behind RequireSession: it panics without one.
+func CurrentSession(c *gin.Context) entity.Session {
+	return c.Request.Context().Value(sessionContextKey{}).(entity.Session)
 }
 
 // RequireAdmin runs after RequireSession, which reads the role from the database on every request.
 func RequireAdmin(c *gin.Context) {
-	session, ok := SessionFromContext(c.Request.Context())
+	session, ok := c.Request.Context().Value(sessionContextKey{}).(entity.Session)
 	if !ok || session.User.Role != "admin" {
 		c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"message": "Admins only."})
 		return

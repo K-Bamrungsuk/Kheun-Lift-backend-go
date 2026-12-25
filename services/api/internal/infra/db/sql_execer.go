@@ -22,3 +22,9 @@ func Executor(ctx context.Context, pool *pgxpool.Pool) SQLExecer {
 	}
 	return pool
 }
+
+// QueryOne reads the first row into T, or fails with pgx.ErrNoRows. The columns must be in the order of T's fields.
+func QueryOne[T any](ctx context.Context, pool *pgxpool.Pool, sql string, arguments ...any) (T, error) {
+	rows, _ := Executor(ctx, pool).Query(ctx, sql, arguments...) // CollectOneRow returns this error too
+	return pgx.CollectOneRow(rows, pgx.RowToStructByPos[T])
+}

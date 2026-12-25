@@ -18,11 +18,7 @@ const maxProfileImageSize = 2 << 20 // 2 MB
 
 // UploadProfileImage takes a multipart file in the "profileImage" field.
 func (handler *Handler) UploadProfileImage(c *gin.Context) {
-	session, ok := middleware.SessionFromContext(c.Request.Context())
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"message": "Please login."})
-		return
-	}
+	session := middleware.CurrentSession(c)
 
 	// Server-wide 10s read / 15s write is too short for a 2 MB photo on a slow phone plus the R2 call.
 	responseController := http.NewResponseController(c.Writer)
@@ -78,11 +74,7 @@ func (handler *Handler) UploadProfileImage(c *gin.Context) {
 }
 
 func (handler *Handler) DeleteProfileImage(c *gin.Context) {
-	session, ok := middleware.SessionFromContext(c.Request.Context())
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"message": "Please login."})
-		return
-	}
+	session := middleware.CurrentSession(c)
 
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 15*time.Second)
 	defer cancel()
