@@ -48,11 +48,12 @@ func (analyzer *VideoAnalyzer) ask(ctx context.Context, prompt, schema, videoURL
 		return requestError(err)
 	}
 	if response.StatusCode != http.StatusOK {
-		// shortcut: a private video is retried until the attempts run out, answer 422 once its real error is known.
-		return &errs.VideoAnalyzerError{
-			Code: fmt.Sprintf("gemini_%d", response.StatusCode),
-			Err:  errors.New(strings.ToValidUTF8(string(responseBody[:min(len(responseBody), 500)]), "")),
+		message := strings.ToValidUTF8(string(responseBody[:min(len(responseBody), 500)]), "")
+		// A refused API key is also 403, but says "PERMISSION_DENIED".
+		if response.StatusCode == http.StatusForbidden && bytes.Contains(responseBody, []byte(`"permission_denied"`)) {
+			return fmt.Errorf("%w: %s", errs.ErrVideoNotAccessible, message)
 		}
+		return &errs.VideoAnalyzerError{Code: fmt.Sprintf("gemini_%d", response.StatusCode), Err: errors.New(message)}
 	}
 
 	var interaction struct {
