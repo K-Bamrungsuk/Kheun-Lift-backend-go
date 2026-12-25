@@ -105,6 +105,7 @@ func newDependency(appConfig config.Config, pool *pgxpool.Pool) dependency {
 		appConfig.R2.SecretAccessKey,
 		appConfig.R2.Bucket,
 		appConfig.R2.PublicURL,
+		appConfig.R2.KeySecret,
 	)
 	userUsecase := userusecase.New(userRepository, weightClassRepository, profileImageStore)
 	userHandler := userhandler.New(userUsecase, sessionCookie)
