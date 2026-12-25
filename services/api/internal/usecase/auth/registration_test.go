@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/mock"
 )
 
+// Also covers ForgotPassword: both only call sendOTP.
 func TestRegister(t *testing.T) {
 	tests := []struct {
 		name     string
