@@ -95,7 +95,7 @@ is not enough, then wait for approval.
 - Endpoints match the old Express API: `/auth`, `/users`, `/exercises`,
   `/lifts`, `/leaderboards`, `/weight-classes`, plus new `/admin`. One difference: the
   `/leaderboards/exercises/...` list returns `{message, data}`, not a bare array.
-  Other differences: `/leaderboards/*` require a session, and the
+  Other differences: there is no `GET /exercises/:id`, `/leaderboards/*` require a session, and the
   `/leaderboards/exercises/...` lists return 100 per page via `?page=N` (1-based, default 1); `/exercises`
   stays public so Next can cache it without a cookie.
   The `/leaderboards/exercises/...` response also carries `myStanding` (total,

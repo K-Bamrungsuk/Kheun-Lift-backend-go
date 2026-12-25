@@ -8,14 +8,10 @@ type ExerciseResponse struct {
 	Description *string `json:"description"`
 }
 
-func newExerciseResponse(exercise entity.Exercise) ExerciseResponse {
-	return ExerciseResponse(exercise)
-}
-
 func newExerciseResponses(exercises []entity.Exercise) []ExerciseResponse {
 	responses := make([]ExerciseResponse, 0, len(exercises))
 	for _, exercise := range exercises {
-		responses = append(responses, newExerciseResponse(exercise))
+		responses = append(responses, ExerciseResponse(exercise))
 	}
 	return responses
 }
