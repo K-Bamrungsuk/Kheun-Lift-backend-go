@@ -79,6 +79,10 @@ func (handler *Handler) VerifyRegistration(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"message": message})
 		return
 	}
+	if !input.TermsAccepted {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Please accept the User Agreement."})
+		return
+	}
 	if !isSixDigits(input.OTP) {
 		c.JSON(http.StatusBadRequest, gin.H{"message": errs.ErrSignupOTPInvalid.Error()})
 		return

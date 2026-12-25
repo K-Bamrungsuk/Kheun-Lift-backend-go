@@ -102,6 +102,8 @@ is not enough, then wait for approval.
   me, above, below, top, median for the logged-in user, across all
   pages). `GET /leaderboards/me` returns that object per exercise for the user's
   current class (`data: []` when the profile has no class).
+- `POST /auth/register/verify` needs `termsAccepted: true` (400 otherwise) and stores the time in
+  `Users.termsAcceptedAt`. It is NULL for older accounts and no endpoint returns it. The agreement text lives in the frontend.
 - Mock users and lifts live in `seeds/` and run only via `make seed` (local
   dev). `make migrate` never loads them.
 - Admins (`Users.role = 'admin'`, set by SQL in the Neon console) use `/admin/*`:
