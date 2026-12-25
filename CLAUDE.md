@@ -122,10 +122,14 @@ is not enough, then wait for approval.
     `pending`, `verified`, `rejected` and `revoked` leave deleted lifts out; `deleted` lists only those.
     `data` is `{lifts, total, pageSize, counts}`: `total` follows `status`, `counts` (the four statuses
     plus `deleted`) covers all of that user's lifts.
-  - All three lists take `page` (from 1, default 1), 50 per page, and send `total` and `pageSize`
+  - `GET /admin/video-check-logs?outcome=&page=`: every call to ai-verifier, newest first. `outcome` is `all`
+    (default), `checked`, `auto_rejected` or `failed` (any error code). Each log carries its `lift` like the lists
+    above, deleted ones included. `data` is `{logs, total, pageSize, counts}`: `total` follows `outcome`,
+    `counts` (`checked`, `autoRejected`, `failed`) ignores it.
+  - All four lists take `page` (from 1, default 1), 50 per page, and send `total` and `pageSize`
     in `data`; a page past the end is an empty list.
-  - `reviewer`, `reviewedAt`, `deletedAt` and the lift owner's `user.email` are sent only under
-    `/admin/*`.
+  - `reviewer`, `reviewedAt`, `deletedAt`, `videoCheck` (the AI result, null when the lift was never queued) and the
+    lift owner's `user.email` are sent only under `/admin/*`.
 - Rejected and revoked are final: the owner posts a new lift.
 - New lifts need a YouTube link (400 otherwise); lifts posted before that keep their links.
 - Video checks: `POST /lifts` queues a `"LiftVideoChecks"` row in the lift's transaction and one worker goroutine in
@@ -166,6 +170,6 @@ rules and the order for adding a feature.
   (config in `.mockery.yaml`, output in `internal/domain/repository/mocks`).
 - Lifts are soft-deleted. Every query that reads or updates `"Lifts"` needs
   `"deletedAt" IS NULL`, except the admin history (`ListLiftsByUserForAdmin`,
-  `CountLiftsByUserForAdmin`), the `deleted` count in `liftCountColumnsForAdmin`, the video check's
+  `CountLiftsByUserForAdmin`, `ListLiftVideoCheckLogsForAdmin`), the `deleted` count in `liftCountColumnsForAdmin`, the video check's
   `ClaimLiftVideoCheck`, `lockLiftForVideoCheck` and `LiftVideoAutoRejectedBefore`, and
   queries on ids already filtered in the same statement or transaction.
