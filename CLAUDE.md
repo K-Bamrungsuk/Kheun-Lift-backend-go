@@ -10,7 +10,7 @@ This repo is the **new backend that will be deployed**. It holds two services in
 | Folder | Role |
 |---|---|
 | `services/api` | Main API (Go, Gin, pgx, goose). The only one that uses the database |
-| `services/ai-verifier` | Asks Gemini what a lift video shows (standard library only) |
+| `services/ai-verifier` | Asks Gemini what a lift video shows (Go, Gin) |
 
 Run `go` and `make` at the repo root (`make run` starts both services), and `mockery` in
 `services/api`. Paths below such as `internal/`, `seeds/` and `.env` are inside `services/api`

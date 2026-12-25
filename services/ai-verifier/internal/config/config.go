@@ -35,9 +35,13 @@ func Load() (Config, error) {
 
 // LoadGemini is separate because eval needs only Gemini, not the token or port.
 func LoadGemini() (GeminiConfig, error) {
-	apiKey, model := os.Getenv("GEMINI_API_KEY"), os.Getenv("GEMINI_MODEL")
-	if apiKey == "" || model == "" {
-		return GeminiConfig{}, errors.New("GEMINI_API_KEY and GEMINI_MODEL are required")
+	apiKey := os.Getenv("GEMINI_API_KEY")
+	if apiKey == "" {
+		return GeminiConfig{}, errors.New("GEMINI_API_KEY is required")
+	}
+	model := os.Getenv("GEMINI_MODEL")
+	if model == "" {
+		return GeminiConfig{}, errors.New("GEMINI_MODEL is required, e.g. gemini-3.5-flash-lite")
 	}
 	return GeminiConfig{APIKey: apiKey, Model: model, BaseURL: "https://generativelanguage.googleapis.com"}, nil
 }

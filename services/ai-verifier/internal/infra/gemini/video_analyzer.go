@@ -6,7 +6,7 @@ import (
 	_ "embed"
 	"encoding/hex"
 	"errors"
-	"log/slog"
+	"log"
 	"slices"
 
 	"kheun-Lift-backend-go/services/ai-verifier/internal/domain/entity"
@@ -80,6 +80,6 @@ func (analyzer *VideoAnalyzer) ConfirmUnrelated(ctx context.Context, videoURL st
 	if !slices.Contains([]string{"yes", "no", "unclear"}, answer.TrainingVisible) {
 		return false, &errs.VideoAnalyzerError{Code: "gemini_bad_response", Err: errors.New("value outside the schema")}
 	}
-	slog.Info("unrelated check", "shows", answer.Shows, "training_visible", answer.TrainingVisible)
+	log.Printf("Unrelated check: shows %q, training visible: %s", answer.Shows, answer.TrainingVisible)
 	return answer.TrainingVisible == "no", nil
 }

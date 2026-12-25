@@ -3,6 +3,7 @@ package main
 
 import (
 	"context"
+	"log"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -16,7 +17,6 @@ func main() {
 	defer stop()
 
 	if err := runEval(ctx, os.Args[1:]); err != nil {
-		slog.Error("eval stopped", "error", err)
-		os.Exit(1)
+		log.Fatal(err)
 	}
 }
