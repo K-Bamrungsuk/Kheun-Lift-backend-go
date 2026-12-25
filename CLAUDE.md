@@ -104,6 +104,9 @@ is not enough, then wait for approval.
   current class (`data: []` when the profile has no class).
 - `POST /auth/register/verify` needs `termsAccepted: true` (400 otherwise) and stores the time in
   `Users.termsAcceptedAt`. It is NULL for older accounts and no endpoint returns it. The agreement text lives in the frontend.
+- Profile photos sit in a public R2 bucket. Their key is an HMAC of the user id with `PROFILE_IMAGE_KEY_SECRET` (required
+  once `R2_BUCKET` is set), so links cannot be guessed, but anyone who has a link can open it.
+  `DELETE /users/me` deletes the photo before the account: if R2 fails it answers 500 and the account stays.
 - Mock users and lifts live in `seeds/` and run only via `make seed` (local
   dev). `make migrate` never loads them.
 - Admins (`Users.role = 'admin'`, set by SQL in the Neon console) use `/admin/*`:
