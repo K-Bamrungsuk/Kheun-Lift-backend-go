@@ -38,14 +38,26 @@ func scanLift(row pgx.Row, extra ...any) (entity.Lift, error) {
 	return lift, err
 }
 
-func scanLiftForAdmin(row pgx.Row) (entity.LiftForAdmin, error) {
+func scanLiftForAdmin(row pgx.Row, extra ...any) (entity.LiftForAdmin, error) {
 	var lift entity.LiftForAdmin
 	var reviewerID *int
 	var reviewerUsername *string
+	// Every column of a lift that was never queued is NULL.
+	var videoCheck entity.LiftVideoCheck
+	var videoCheckStatus *string
+	var autoRejected *bool
+	var attempts *int
 	var err error
-	lift.Lift, err = scanLift(row, &lift.ReviewedAt, &reviewerID, &reviewerUsername, &lift.DeletedAt, &lift.Email)
+	lift.Lift, err = scanLift(row, append([]any{
+		&lift.ReviewedAt, &reviewerID, &reviewerUsername, &lift.DeletedAt, &lift.Email,
+		&videoCheckStatus, &videoCheck.Flags, &videoCheck.Observation, &videoCheck.ErrorCode, &autoRejected, &attempts, &videoCheck.CheckedAt,
+	}, extra...)...)
 	if reviewerID != nil {
 		lift.Reviewer = &entity.Reviewer{ID: *reviewerID, Username: *reviewerUsername}
+	}
+	if videoCheckStatus != nil {
+		videoCheck.Status, videoCheck.AutoRejected, videoCheck.Attempts = *videoCheckStatus, *autoRejected, *attempts
+		lift.VideoCheck = &videoCheck
 	}
 	return lift, err
 }
@@ -74,12 +86,16 @@ func collect[T any](ctx context.Context, pool *pgxpool.Pool, scan func(pgx.Row) 
 
 // Admin only
 
+func (store *Repository) listForAdmin(ctx context.Context, query string, args ...any) ([]entity.LiftForAdmin, error) {
+	return collect(ctx, store.pool, func(row pgx.Row) (entity.LiftForAdmin, error) { return scanLiftForAdmin(row) }, query, args...)
+}
+
 func (store *Repository) ListForAdmin(ctx context.Context, search string, status *string, exerciseID *int32, limit int32, offset int64) ([]entity.LiftForAdmin, error) {
 	query := queries.ListLiftsNewestForAdmin
 	if status != nil && *status == "pending" {
 		query = queries.ListLiftsOldestForAdmin
 	}
-	return collect(ctx, store.pool, scanLiftForAdmin, query, search, status, exerciseID, limit, offset)
+	return store.listForAdmin(ctx, query, search, status, exerciseID, limit, offset)
 }
 
 func (store *Repository) CountForAdmin(ctx context.Context, search string, status *string, exerciseID *int32) (int, error) {
@@ -96,7 +112,7 @@ func (store *Repository) CountByStatusForAdmin(ctx context.Context) (entity.Lift
 }
 
 func (store *Repository) ListByUserForAdmin(ctx context.Context, userID int, status string, limit int32, offset int64) ([]entity.LiftForAdmin, error) {
-	return collect(ctx, store.pool, scanLiftForAdmin, queries.ListLiftsByUserForAdmin, userID, status, limit, offset)
+	return store.listForAdmin(ctx, queries.ListLiftsByUserForAdmin, userID, status, limit, offset)
 }
 
 func (store *Repository) CountByUserForAdmin(ctx context.Context, userID int, status string) (int, entity.UserLiftCounts, error) {
@@ -104,6 +120,25 @@ func (store *Repository) CountByUserForAdmin(ctx context.Context, userID int, st
 	var counts entity.UserLiftCounts
 	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountLiftsByUserForAdmin, userID, status).
 		Scan(&total, &counts.Pending, &counts.Verified, &counts.Rejected, &counts.Revoked, &counts.Deleted)
+	return total, counts, err
+}
+
+func (store *Repository) ListVideoCheckLogsForAdmin(ctx context.Context, outcome string, limit int32, offset int64) ([]entity.LiftVideoCheckLogForAdmin, error) {
+	return collect(ctx, store.pool, func(row pgx.Row) (entity.LiftVideoCheckLogForAdmin, error) {
+		var entry entity.LiftVideoCheckLogForAdmin
+		var err error
+		entry.Lift, err = scanLiftForAdmin(row,
+			&entry.ID, &entry.Attempt, &entry.Outcome, &entry.DurationMs, &entry.Model, &entry.PromptVersion, &entry.CreatedAt,
+		)
+		return entry, err
+	}, queries.ListLiftVideoCheckLogsForAdmin, outcome, limit, offset)
+}
+
+func (store *Repository) CountVideoCheckLogsForAdmin(ctx context.Context, outcome string) (int, entity.LiftVideoCheckLogCounts, error) {
+	var total int
+	var counts entity.LiftVideoCheckLogCounts
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountLiftVideoCheckLogsForAdmin, outcome).
+		Scan(&total, &counts.Checked, &counts.AutoRejected, &counts.Failed)
 	return total, counts, err
 }
 

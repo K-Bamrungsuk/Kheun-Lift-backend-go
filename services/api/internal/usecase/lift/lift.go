@@ -159,6 +159,19 @@ func (usecase *Usecase) ListByUserForAdmin(ctx context.Context, userID int, stat
 	return entity.LiftPageForAdmin{Lifts: lifts, Total: total, PageSize: pageSize, Counts: counts}, nil
 }
 
+func (usecase *Usecase) ListVideoCheckLogsForAdmin(ctx context.Context, outcome string, page int32) (entity.LiftVideoCheckLogPage, error) {
+	offset := int64(page-1) * pageSize
+	logs, err := usecase.liftRepository.ListVideoCheckLogsForAdmin(ctx, outcome, pageSize, offset)
+	if err != nil {
+		return entity.LiftVideoCheckLogPage{}, err
+	}
+	total, counts, err := usecase.liftRepository.CountVideoCheckLogsForAdmin(ctx, outcome)
+	if err != nil {
+		return entity.LiftVideoCheckLogPage{}, err
+	}
+	return entity.LiftVideoCheckLogPage{Logs: logs, Total: total, PageSize: pageSize, Counts: counts}, nil
+}
+
 type UpdateStatusInput struct {
 	ReviewerID     int
 	CurrentStatus  string // the status the admin saw

@@ -21,6 +21,10 @@ type LiftRepository interface {
 	ListByUserForAdmin(ctx context.Context, userID int, status string, limit int32, offset int64) ([]entity.LiftForAdmin, error)
 	// CountByUserForAdmin returns the total for status, and counts that ignore it.
 	CountByUserForAdmin(ctx context.Context, userID int, status string) (total int, counts entity.UserLiftCounts, err error)
+	// ListVideoCheckLogsForAdmin returns newest first, deleted lifts included; outcome is all, checked, auto_rejected or failed.
+	ListVideoCheckLogsForAdmin(ctx context.Context, outcome string, limit int32, offset int64) ([]entity.LiftVideoCheckLogForAdmin, error)
+	// CountVideoCheckLogsForAdmin returns the total for outcome, and counts that ignore it.
+	CountVideoCheckLogsForAdmin(ctx context.Context, outcome string) (total int, counts entity.LiftVideoCheckLogCounts, err error)
 	LockStatus(ctx context.Context, id int32) (string, error)
 	// UpdateStatus takes a nil reviewer when no admin decided.
 	UpdateStatus(ctx context.Context, id int32, status string, rejectCategory, rejectReason *string, reviewerID *int) (entity.LiftForAdmin, error)

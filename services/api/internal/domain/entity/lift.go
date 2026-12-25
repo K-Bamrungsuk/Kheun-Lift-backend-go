@@ -43,7 +43,8 @@ type LiftForAdmin struct {
 	ReviewedAt *time.Time
 	Reviewer   *Reviewer
 	DeletedAt  *time.Time
-	Email      string // the owner's
+	Email      string          // the owner's
+	VideoCheck *LiftVideoCheck // nil when the lift was never queued
 }
 
 // UserLiftCounts is one user's lifts by status.

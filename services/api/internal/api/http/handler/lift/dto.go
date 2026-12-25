@@ -1,6 +1,7 @@
 package lift
 
 import (
+	"encoding/json"
 	"time"
 
 	"kheun-Lift-backend-go/services/api/internal/domain/entity"
@@ -74,22 +75,38 @@ type LiftOwnerResponse struct {
 	Email        string  `json:"email"`
 }
 
+type LiftVideoCheckResponse struct {
+	Status       string          `json:"status"`
+	Flags        []string        `json:"flags"`
+	Observation  json.RawMessage `json:"observation"`
+	ErrorCode    *string         `json:"errorCode"`
+	AutoRejected bool            `json:"autoRejected"`
+	Attempts     int             `json:"attempts"`
+	CheckedAt    *time.Time      `json:"checkedAt"`
+}
+
 type LiftForAdminResponse struct {
 	LiftResponse
 	// Shallower than LiftResponse.User, so it replaces that "user" key.
-	User       LiftOwnerResponse `json:"user"`
-	ReviewedAt *time.Time        `json:"reviewedAt"`
-	Reviewer   *ReviewerResponse `json:"reviewer"`
-	DeletedAt  *time.Time        `json:"deletedAt"`
+	User       LiftOwnerResponse       `json:"user"`
+	ReviewedAt *time.Time              `json:"reviewedAt"`
+	Reviewer   *ReviewerResponse       `json:"reviewer"`
+	DeletedAt  *time.Time              `json:"deletedAt"`
+	VideoCheck *LiftVideoCheckResponse `json:"videoCheck"`
 }
 
 func newLiftForAdminResponse(lift entity.LiftForAdmin) LiftForAdminResponse {
+	videoCheck := (*LiftVideoCheckResponse)(lift.VideoCheck)
+	if videoCheck != nil && videoCheck.Flags == nil {
+		videoCheck.Flags = []string{} // not checked yet: [] instead of null
+	}
 	return LiftForAdminResponse{
 		LiftResponse: newLiftResponse(lift.Lift),
 		User:         LiftOwnerResponse{Username: lift.User.Username, ProfileImage: lift.User.ProfileImage, Email: lift.Email},
 		ReviewedAt:   lift.ReviewedAt,
 		Reviewer:     (*ReviewerResponse)(lift.Reviewer),
 		DeletedAt:    lift.DeletedAt,
+		VideoCheck:   videoCheck,
 	}
 }
 
@@ -145,6 +162,44 @@ func newLiftQueueForAdminResponse(queue entity.LiftQueueForAdmin) LiftQueueForAd
 		Total:    queue.Total,
 		PageSize: queue.PageSize,
 		Counts:   LiftStatusCountsResponse(queue.Counts),
+	}
+}
+
+type LiftVideoCheckLogResponse struct {
+	ID            int                  `json:"id"`
+	Attempt       int                  `json:"attempt"`
+	Outcome       string               `json:"outcome"`
+	DurationMs    int                  `json:"durationMs"`
+	Model         *string              `json:"model"`
+	PromptVersion *string              `json:"promptVersion"`
+	CreatedAt     time.Time            `json:"createdAt"`
+	Lift          LiftForAdminResponse `json:"lift"`
+}
+
+type LiftVideoCheckLogCountsResponse struct {
+	Checked      int `json:"checked"`
+	AutoRejected int `json:"autoRejected"`
+	Failed       int `json:"failed"`
+}
+
+type LiftVideoCheckLogPageResponse struct {
+	Logs     []LiftVideoCheckLogResponse     `json:"logs"`
+	Total    int                             `json:"total"`
+	PageSize int                             `json:"pageSize"`
+	Counts   LiftVideoCheckLogCountsResponse `json:"counts"`
+}
+
+func newLiftVideoCheckLogPageResponse(page entity.LiftVideoCheckLogPage) LiftVideoCheckLogPageResponse {
+	logs := make([]LiftVideoCheckLogResponse, 0, len(page.Logs))
+	for _, entry := range page.Logs {
+		logs = append(logs, LiftVideoCheckLogResponse{
+			ID: entry.ID, Attempt: entry.Attempt, Outcome: entry.Outcome, DurationMs: entry.DurationMs,
+			Model: entry.Model, PromptVersion: entry.PromptVersion, CreatedAt: entry.CreatedAt,
+			Lift: newLiftForAdminResponse(entry.Lift),
+		})
+	}
+	return LiftVideoCheckLogPageResponse{
+		Logs: logs, Total: page.Total, PageSize: page.PageSize, Counts: LiftVideoCheckLogCountsResponse(page.Counts),
 	}
 }
 

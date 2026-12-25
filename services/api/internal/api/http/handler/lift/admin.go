@@ -19,6 +19,8 @@ const maxRejectReasonLength = 300
 
 var liftStatuses = []string{"pending", "verified", "rejected", "revoked"}
 
+var videoCheckOutcomes = []string{"all", "checked", "auto_rejected", "failed"}
+
 var rejectCategories = []string{"range_of_motion", "lockout", "spotter_help", "log_mismatch", "video_problem", "other"}
 
 // reviewInputError returns the 400 message for a bad review, or "". It trims the reason and drops an empty one.
@@ -108,6 +110,27 @@ func (handler *Handler) ListByUserForAdmin(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "Get lifts successfully", "data": newLiftPageForAdminResponse(page)})
+}
+
+func (handler *Handler) ListVideoCheckLogsForAdmin(c *gin.Context) {
+	outcome := c.DefaultQuery("outcome", "all")
+	if !slices.Contains(videoCheckOutcomes, outcome) {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "outcome must be one of: " + strings.Join(videoCheckOutcomes, ", ") + "."})
+		return
+	}
+	// ParsePage also rejects a malformed query string, which c.DefaultQuery would silently drop.
+	pageNumber, ok := middleware.ParsePage(c)
+	if !ok {
+		return
+	}
+	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
+	defer cancel()
+	page, err := handler.liftUsecase.ListVideoCheckLogsForAdmin(ctx, outcome, pageNumber)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"message": "Get video check logs successfully", "data": newLiftVideoCheckLogPageResponse(page)})
 }
 
 func (handler *Handler) UpdateStatus(c *gin.Context) {

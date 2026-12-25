@@ -85,6 +85,7 @@ func Setup(
 	admin.GET("/users/:id", handlers.User.GetByIDForAdmin)
 	admin.GET("/users/:id/lifts", handlers.Lift.ListByUserForAdmin)
 	admin.PATCH("/lifts/:id/status", handlers.Lift.UpdateStatus)
+	admin.GET("/video-check-logs", handlers.Lift.ListVideoCheckLogsForAdmin)
 
 	// Session
 	protected.POST("/auth/logout", handlers.Auth.Logout)
