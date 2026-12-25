@@ -11,9 +11,10 @@ type RegisterRequest struct {
 }
 
 type VerifyRegistrationRequest struct {
-	Email    string `json:"email"`
-	OTP      string `json:"otp"`
-	Password string `json:"password"`
+	Email         string `json:"email"`
+	OTP           string `json:"otp"`
+	Password      string `json:"password"`
+	TermsAccepted bool   `json:"termsAccepted"`
 }
 
 type LoginRequest struct {
