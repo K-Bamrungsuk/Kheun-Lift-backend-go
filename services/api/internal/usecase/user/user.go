@@ -74,18 +74,17 @@ func (usecase *Usecase) DeleteProfileImage(ctx context.Context, userID int) erro
 	return usecase.userRepository.ClearProfileImage(ctx, userID)
 }
 
-// DeleteAccount reports a failed image delete as imageError; err stays nil because the account is already gone.
-func (usecase *Usecase) DeleteAccount(ctx context.Context, userID int) (imageError error, err error) {
-	if err := usecase.userRepository.Delete(ctx, userID); err != nil {
-		return nil, err
+// DeleteAccount deletes the photo first: a 200 must mean both are gone, and a failed photo delete keeps the account so the user can try again.
+func (usecase *Usecase) DeleteAccount(ctx context.Context, userID int) error {
+	// Always delete: an upload whose DB update failed leaves a file while profileImage is NULL.
+	if err := usecase.profileImageStorage.Delete(ctx, userID); err != nil {
+		return err
 	}
 
-	// Always delete: an upload whose DB update failed leaves a file while profileImage is NULL.
-	// 5s keeps a slow R2 from pushing the response past the server's 15s WriteTimeout.
-	// Started after the DB delete, and detached from the request, so the image is still tried once the account is gone.
+	// Detached from the R2 budget and the request: the photo is gone, so the account must follow even if the client leaves.
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
-	return usecase.profileImageStorage.Delete(ctx, userID), nil
+	return usecase.userRepository.Delete(ctx, userID)
 }
 
 // Admin only
