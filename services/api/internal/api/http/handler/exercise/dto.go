@@ -1,6 +1,6 @@
 package exercise
 
-import "kheun-Lift-backend-go/internal/domain/entity"
+import "kheun-Lift-backend-go/services/api/internal/domain/entity"
 
 type ExerciseResponse struct {
 	ID          int     `json:"id"`

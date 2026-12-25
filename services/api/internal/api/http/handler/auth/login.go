@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"kheun-Lift-backend-go/internal/api/http/middleware"
-	"kheun-Lift-backend-go/internal/domain/errs"
-	authusecase "kheun-Lift-backend-go/internal/usecase/auth"
+	"kheun-Lift-backend-go/services/api/internal/api/http/middleware"
+	"kheun-Lift-backend-go/services/api/internal/domain/errs"
+	authusecase "kheun-Lift-backend-go/services/api/internal/usecase/auth"
 
 	"github.com/gin-gonic/gin"
 )

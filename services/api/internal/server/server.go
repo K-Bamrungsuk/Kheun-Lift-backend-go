@@ -9,10 +9,10 @@ import (
 	"syscall"
 	"time"
 
-	"kheun-Lift-backend-go/internal/api/http/middleware"
-	"kheun-Lift-backend-go/internal/api/http/route"
-	"kheun-Lift-backend-go/internal/config"
-	"kheun-Lift-backend-go/internal/infra/db"
+	"kheun-Lift-backend-go/services/api/internal/api/http/middleware"
+	"kheun-Lift-backend-go/services/api/internal/api/http/route"
+	"kheun-Lift-backend-go/services/api/internal/config"
+	"kheun-Lift-backend-go/services/api/internal/infra/db"
 
 	"github.com/gin-gonic/gin"
 )

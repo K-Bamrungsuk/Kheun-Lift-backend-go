@@ -4,16 +4,16 @@ Powerlifting leaderboard app. Users log Squat / Bench / Deadlift lifts with a
 video link. Lifts are ranked by exercise and weight class, and only `verified`
 lifts appear on the leaderboard.
 
-This repo is the **new backend that will be deployed**. It holds two services, each with its
-own `go.mod`, `.env` and Railway service:
+This repo is the **new backend that will be deployed**. It holds two services in one Go module
+(`go.mod` at the repo root), each with its own `.env` and Railway service:
 
 | Folder | Role |
 |---|---|
 | `services/api` | Main API (Go, Gin, pgx, goose). The only one that uses the database |
 | `services/ai-verifier` | Asks Gemini what a lift video shows (standard library only) |
 
-Run `go` and `mockery` inside the service's folder, and `make` at the repo root (`make run` starts
-both services). Paths below such as `internal/`, `seeds/` and `.env` are inside `services/api`
+Run `go` and `make` at the repo root (`make run` starts both services), and `mockery` in
+`services/api`. Paths below such as `internal/`, `seeds/` and `.env` are inside `services/api`
 unless they say otherwise.
 
 Sibling folders under `../` (each its own git repo):
@@ -128,8 +128,11 @@ is not enough, then wait for approval.
     `/admin/*`.
 - Rejected and revoked are final: the owner posts a new lift.
 - `services/ai-verifier` is deployed on Railway without a public domain. It asks Gemini what a
-  YouTube video shows and answers `POST /screen` with flags. It has no database and never changes
+  YouTube video shows and answers `POST /check` with flags. It has no database and never changes
   a lift.
+  - It has the same layers as the API, without `repository` and `db`. `usecase/videocheck` holds the order of
+    the questions and the flag rules; `infra/gemini` holds the prompts and talks to Google.
+  - `make eval-ai-verifier SPLIT=tune|test` scores the model against the labelled videos in `eval/clips.csv`.
   - The model is never told what the user claimed; `flags.go` compares the two.
   - `unrelated_video` needs two Gemini answers that agree. It is the only flag the API may use to
     reject a lift by itself. AI never verifies a lift.

@@ -1,0 +1,29 @@
+info:
+  name: Check Video
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:3003/check
+  body:
+    type: json
+    data: |-
+      {
+        "videoUrl": "https://www.youtube.com/watch?v=PnbE-StoWhU",
+        "exercise": "squat",
+        "weightKg": 300,
+        "reps": 1
+      }
+  auth:
+    type: bearer
+    token: "{{AI_VERIFIER_TOKEN}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Needs AI_VERIFIER_TOKEN in bruno/.env, the same value as in services/ai-verifier/.env.

@@ -4,11 +4,11 @@ import (
 	"context"
 	"errors"
 
-	"kheun-Lift-backend-go/internal/domain/entity"
-	"kheun-Lift-backend-go/internal/domain/errs"
-	"kheun-Lift-backend-go/internal/domain/repository"
-	"kheun-Lift-backend-go/internal/infra/db"
-	"kheun-Lift-backend-go/internal/infra/db/queries"
+	"kheun-Lift-backend-go/services/api/internal/domain/entity"
+	"kheun-Lift-backend-go/services/api/internal/domain/errs"
+	"kheun-Lift-backend-go/services/api/internal/domain/repository"
+	"kheun-Lift-backend-go/services/api/internal/infra/db"
+	"kheun-Lift-backend-go/services/api/internal/infra/db/queries"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"

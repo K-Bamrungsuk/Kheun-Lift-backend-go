@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"time"
 
-	authhandler "kheun-Lift-backend-go/internal/api/http/handler/auth"
-	weightclasshandler "kheun-Lift-backend-go/internal/api/http/handler/weightclass"
-	"kheun-Lift-backend-go/internal/domain/entity"
+	authhandler "kheun-Lift-backend-go/services/api/internal/api/http/handler/auth"
+	weightclasshandler "kheun-Lift-backend-go/services/api/internal/api/http/handler/weightclass"
+	"kheun-Lift-backend-go/services/api/internal/domain/entity"
 )
 
 // Optional tells a missing JSON field (Set false) apart from an explicit null (Null true).

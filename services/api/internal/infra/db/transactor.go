@@ -3,7 +3,7 @@ package db
 import (
 	"context"
 
-	"kheun-Lift-backend-go/internal/domain/repository"
+	"kheun-Lift-backend-go/services/api/internal/domain/repository"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"

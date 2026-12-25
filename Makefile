@@ -1,4 +1,4 @@
-.PHONY: run run-api run-ai-verifier migrate migrate-status prod-status prod-migrate seed reset-db
+.PHONY: run run-api run-ai-verifier eval-ai-verifier migrate migrate-status prod-status prod-migrate seed reset-db
 
 # Goes into a service's folder and loads its .env.
 enter = set -e; cd services/$(1); set -a; if [ -f .env ]; then . ./.env; fi; set +a
@@ -24,7 +24,11 @@ run-api:
 	@$(call enter,api); go run ./cmd/api
 
 run-ai-verifier:
-	@$(call enter,ai-verifier); go run .
+	@$(call enter,ai-verifier); go run ./cmd/ai-verifier
+
+# Scores the model on the labelled clips: make eval-ai-verifier SPLIT=tune (or test)
+eval-ai-verifier:
+	@$(call enter,ai-verifier); go run ./cmd/eval $(SPLIT)
 
 migrate:
 	@$(load_db_url); goose -dir migrations postgres "$$DIRECT_DATABASE_URL" up

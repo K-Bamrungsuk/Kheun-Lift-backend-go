@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"kheun-Lift-backend-go/internal/domain/gateway"
+	"kheun-Lift-backend-go/services/api/internal/domain/gateway"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/credentials"

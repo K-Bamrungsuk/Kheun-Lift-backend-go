@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"kheun-Lift-backend-go/internal/domain/gateway"
+	"kheun-Lift-backend-go/services/api/internal/domain/gateway"
 )
 
 // ResendMailer sends mail through the Resend HTTP API.

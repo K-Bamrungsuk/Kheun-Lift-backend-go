@@ -1,8 +1,8 @@
 package auth
 
 import (
-	"kheun-Lift-backend-go/internal/api/http/middleware"
-	authusecase "kheun-Lift-backend-go/internal/usecase/auth"
+	"kheun-Lift-backend-go/services/api/internal/api/http/middleware"
+	authusecase "kheun-Lift-backend-go/services/api/internal/usecase/auth"
 )
 
 type Handler struct {

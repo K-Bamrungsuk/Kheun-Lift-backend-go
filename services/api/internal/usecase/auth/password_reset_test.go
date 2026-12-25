@@ -6,8 +6,8 @@ import (
 	"regexp"
 	"testing"
 
-	"kheun-Lift-backend-go/internal/domain/errs"
-	"kheun-Lift-backend-go/internal/domain/repository/mocks"
+	"kheun-Lift-backend-go/services/api/internal/domain/errs"
+	"kheun-Lift-backend-go/services/api/internal/domain/repository/mocks"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"

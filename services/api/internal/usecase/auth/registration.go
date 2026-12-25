@@ -11,8 +11,8 @@ import (
 	"math/big"
 	"time"
 
-	"kheun-Lift-backend-go/internal/domain/entity"
-	"kheun-Lift-backend-go/internal/domain/errs"
+	"kheun-Lift-backend-go/services/api/internal/domain/entity"
+	"kheun-Lift-backend-go/services/api/internal/domain/errs"
 )
 
 // Register sends a sign-up OTP. It answers nil for an email that already has a User and for a failed mail, so the caller cannot tell which emails exist.

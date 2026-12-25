@@ -5,8 +5,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"kheun-Lift-backend-go/internal/api/http/middleware"
-	"kheun-Lift-backend-go/internal/domain/entity"
+	"kheun-Lift-backend-go/services/api/internal/api/http/middleware"
+	"kheun-Lift-backend-go/services/api/internal/domain/entity"
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"

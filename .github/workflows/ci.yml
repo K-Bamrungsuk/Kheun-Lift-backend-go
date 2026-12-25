@@ -8,25 +8,12 @@ jobs:
   go:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    defaults: { run: { working-directory: services/api } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
-        with: { go-version-file: services/api/go.mod, cache-dependency-path: services/api/go.sum }
+        with: { go-version-file: go.mod }
       - uses: golangci/golangci-lint-action@v9
-        with: { version: v2.15.0, working-directory: services/api }
-      - run: go test ./...
-      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
-  ai-verifier:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults: { run: { working-directory: services/ai-verifier } }
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
-        with: { go-version-file: services/ai-verifier/go.mod, cache: false }
-      - uses: golangci/golangci-lint-action@v9
-        with: { version: v2.15.0, working-directory: services/ai-verifier }
+        with: { version: v2.15.0 }
       - run: go test ./...
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
   migrations:
@@ -44,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
-        with: { go-version-file: services/api/go.mod, cache: false }
+        with: { go-version-file: go.mod, cache: false }
       - run: go install github.com/pressly/goose/v3/cmd/goose@v3.30.2
       - run: goose -dir migrations postgres "$DB" up
       - run: goose -dir migrations postgres "$DB" reset

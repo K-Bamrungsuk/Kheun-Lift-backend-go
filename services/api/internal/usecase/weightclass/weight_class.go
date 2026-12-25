@@ -3,8 +3,8 @@ package weightclass
 import (
 	"context"
 
-	"kheun-Lift-backend-go/internal/domain/entity"
-	"kheun-Lift-backend-go/internal/domain/repository"
+	"kheun-Lift-backend-go/services/api/internal/domain/entity"
+	"kheun-Lift-backend-go/services/api/internal/domain/repository"
 )
 
 type Usecase struct {
