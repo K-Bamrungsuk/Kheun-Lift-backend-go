@@ -74,7 +74,7 @@ func (usecase *Usecase) Create(ctx context.Context, userID int, input CreateInpu
 			return errs.ErrLiftDuplicate
 		}
 
-		weightClassID, err := usecase.weightClassRepository.FindIDByProfile(ctx, *gender, *bodyWeight)
+		weightClass, err := usecase.weightClassRepository.FindByProfile(ctx, *gender, *bodyWeight)
 		if err != nil {
 			return err
 		}
@@ -82,7 +82,7 @@ func (usecase *Usecase) Create(ctx context.Context, userID int, input CreateInpu
 		created, err = usecase.liftRepository.Insert(ctx, entity.Lift{
 			UserID:        userID,
 			ExerciseID:    int(input.ExerciseID),
-			WeightClassID: weightClassID,
+			WeightClassID: weightClass.ID,
 			Weight:        input.Weight,
 			Reps:          int(input.Reps),
 			BodyWeight:    bodyWeight,

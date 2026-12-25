@@ -61,10 +61,10 @@ func (usecase *Usecase) MyStandings(ctx context.Context, userID int, gender *str
 	if gender == nil || bodyWeight == nil {
 		return nil, errs.ErrWeightClassNotFound
 	}
-	profileWeightClassID, err := usecase.weightClassRepository.FindIDByProfile(ctx, *gender, *bodyWeight)
+	weightClass, err := usecase.weightClassRepository.FindByProfile(ctx, *gender, *bodyWeight)
 	if err != nil {
 		return nil, err
 	}
-	weightClassID := int32(profileWeightClassID)
+	weightClassID := int32(weightClass.ID)
 	return usecase.leaderboardRepository.Standings(ctx, nil, &weightClassID, nil, userID)
 }
