@@ -52,6 +52,11 @@ func Run(appConfig config.Config) error {
 	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	if appDependency.liftVideoCheckWorker != nil {
+		stopWorker := appDependency.liftVideoCheckWorker.Start(sigCtx)
+		defer stopWorker() // runs before pool.Close above
+	}
+
 	serveErr := make(chan error, 1)
 	go func() { serveErr <- server.ListenAndServe() }()
 

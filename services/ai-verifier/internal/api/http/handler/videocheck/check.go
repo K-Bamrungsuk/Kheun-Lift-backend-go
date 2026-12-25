@@ -39,6 +39,10 @@ func (handler *Handler) Check(c *gin.Context) {
 	case errors.Is(err, errs.ErrNotConfirmed):
 		// No return: the observation is still good, so answer 200 without unrelated_video.
 		log.Printf("Confirm unrelated video failed: %v", err)
+	case errors.Is(err, errs.ErrVideoNotAccessible):
+		log.Printf("Check video failed: %v", err)
+		c.JSON(http.StatusUnprocessableEntity, gin.H{"code": "unsupported_video"})
+		return
 	case errors.As(err, &analyzerError):
 		log.Printf("Check video failed: %v", err)
 		c.JSON(http.StatusServiceUnavailable, gin.H{"code": analyzerError.Code})

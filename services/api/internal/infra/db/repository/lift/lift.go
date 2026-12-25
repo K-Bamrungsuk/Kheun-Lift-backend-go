@@ -116,7 +116,7 @@ func (store *Repository) LockStatus(ctx context.Context, id int32) (string, erro
 	return status, err
 }
 
-func (store *Repository) UpdateStatus(ctx context.Context, id int32, status string, rejectCategory, rejectReason *string, reviewerID int) (entity.LiftForAdmin, error) {
+func (store *Repository) UpdateStatus(ctx context.Context, id int32, status string, rejectCategory, rejectReason *string, reviewerID *int) (entity.LiftForAdmin, error) {
 	lift, err := scanLiftForAdmin(db.Executor(ctx, store.pool).QueryRow(ctx, queries.UpdateLiftStatus, id, status, rejectCategory, rejectReason, reviewerID))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return entity.LiftForAdmin{}, errs.ErrLiftNotFound

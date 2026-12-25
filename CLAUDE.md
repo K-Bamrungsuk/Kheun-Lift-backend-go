@@ -127,6 +127,12 @@ is not enough, then wait for approval.
   - `reviewer`, `reviewedAt`, `deletedAt` and the lift owner's `user.email` are sent only under
     `/admin/*`.
 - Rejected and revoked are final: the owner posts a new lift.
+- New lifts need a YouTube link (400 otherwise); lifts posted before that keep their links.
+- Video checks: `POST /lifts` queues a `"LiftVideoChecks"` row in the lift's transaction and one worker goroutine in
+  the API (`internal/worker`: when to run, `usecase/liftvideocheck`: what to do) calls ai-verifier, stores the
+  result for admins and logs each call in `"LiftVideoCheckLogs"`. It sleeps until the next retry is due or a lift
+  is posted, never polls (Neon must sleep), and gives up after 6 attempts. An empty `AI_VERIFIER_URL` turns it off: nothing is queued.
+  `AI_AUTO_REJECT` (on unless `false`) lets it reject a pending lift flagged `unrelated_video`, once per user and video.
 - `services/ai-verifier` is deployed on Railway without a public domain. It asks Gemini what a
   YouTube video shows and answers `POST /check` with flags. It has no database and never changes
   a lift.
@@ -139,7 +145,7 @@ is not enough, then wait for approval.
 
 ## Code layout
 
-Layer-first Clean Architecture. Imports go api → usecase → domain ← infra;
+Layer-first Clean Architecture. Imports go api, worker → usecase → domain ← infra;
 only `internal/server` knows every layer. PLAN.md "กติกาโค้ด Go" has the full
 rules and the order for adding a feature.
 
@@ -149,7 +155,9 @@ rules and the order for adding a feature.
 | `internal/usecase/<domain>` | Business logic and transactions. No gin, pgx or infra |
 | `internal/infra/db` | Pool, `Transactor`, `db.Executor`, unique-violation helpers, SQL in `queries/`, repositories in `repository/<domain>` |
 | `internal/infra/r2` | Profile image store (Cloudflare R2) |
+| `internal/infra/aiverifier` | HTTP client for `services/ai-verifier` |
 | `internal/api/http/{handler,middleware,route}` | Gin handlers with `dto.go`, middleware, routes |
+| `internal/worker` | Background loops in the API process; they call a usecase, like a handler does |
 | `internal/server` | Starts the app; `dependency.go` wires repository → usecase → handler |
 
 - Repositories map `pgx.ErrNoRows` and 23505 to `domain/errs`; handlers never import pgx.
@@ -158,5 +166,6 @@ rules and the order for adding a feature.
   (config in `.mockery.yaml`, output in `internal/domain/repository/mocks`).
 - Lifts are soft-deleted. Every query that reads or updates `"Lifts"` needs
   `"deletedAt" IS NULL`, except the admin history (`ListLiftsByUserForAdmin`,
-  `CountLiftsByUserForAdmin`), the `deleted` count in `liftCountColumnsForAdmin`, and
+  `CountLiftsByUserForAdmin`), the `deleted` count in `liftCountColumnsForAdmin`, the video check's
+  `ClaimLiftVideoCheck`, `lockLiftForVideoCheck` and `LiftVideoAutoRejectedBefore`, and
   queries on ids already filtered in the same statement or transaction.
