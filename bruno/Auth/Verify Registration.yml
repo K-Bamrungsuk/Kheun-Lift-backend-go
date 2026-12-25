@@ -12,7 +12,8 @@ http:
       {
         "email": "test2@example.com",
         "otp": "123456",
-        "password": "password123"
+        "password": "password123",
+        "termsAccepted": true
       }
   auth: inherit
 
