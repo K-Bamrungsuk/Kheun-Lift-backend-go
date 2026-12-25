@@ -1,18 +1,24 @@
 package route
 
 import (
-	"net/http"
-
+	"kheun-Lift-backend-go/services/ai-verifier/internal/api/http/handler/healthcheck"
 	videocheckhandler "kheun-Lift-backend-go/services/ai-verifier/internal/api/http/handler/videocheck"
-	"kheun-Lift-backend-go/services/ai-verifier/internal/api/http/middleware"
-	"kheun-Lift-backend-go/services/ai-verifier/internal/api/http/response"
+	appmiddleware "kheun-Lift-backend-go/services/ai-verifier/internal/api/http/middleware"
+
+	"github.com/gin-gonic/gin"
 )
 
-func New(token string, videoCheckHandler *videocheckhandler.Handler) http.Handler {
-	router := http.NewServeMux()
-	router.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
-		response.JSON(w, http.StatusOK, map[string]string{"status": "ok"})
-	})
-	router.Handle("POST /check", middleware.RequireToken(token, http.HandlerFunc(videoCheckHandler.Check)))
-	return router
+// Handlers holds every handler, built in server/dependency.go.
+type Handlers struct {
+	VideoCheck *videocheckhandler.Handler
+}
+
+func Setup(router *gin.Engine, token string, handlers Handlers) {
+	router.GET("/health", healthcheck.Handle)
+
+	// Routes requiring the token shared with the API
+	protected := router.Group("")
+	protected.Use(appmiddleware.RequireToken(token))
+
+	protected.POST("/check", handlers.VideoCheck.Check)
 }

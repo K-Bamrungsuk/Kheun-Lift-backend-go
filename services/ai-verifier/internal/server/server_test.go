@@ -9,8 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"kheun-Lift-backend-go/services/ai-verifier/internal/api/http/response"
 	"kheun-Lift-backend-go/services/ai-verifier/internal/config"
+
+	"github.com/gin-gonic/gin"
 )
 
 const testToken = "test-token-with-at-least-32-characters"
@@ -30,7 +31,7 @@ func fakeGemini(t *testing.T, answers ...string) (geminiConfig config.GeminiConf
 			w.WriteHeader(http.StatusTooManyRequests)
 			return
 		}
-		response.JSON(w, http.StatusOK, map[string]any{"status": "completed", "steps": []any{
+		_ = json.NewEncoder(w).Encode(map[string]any{"status": "completed", "steps": []any{
 			map[string]any{"type": "thought", "content": []any{map[string]any{"type": "text", "text": "not JSON"}}},
 			map[string]any{"type": "model_output", "content": []any{map[string]any{"type": "text", "text": answers[len(*requests)-1]}}},
 		}})
@@ -40,6 +41,7 @@ func fakeGemini(t *testing.T, answers ...string) (geminiConfig config.GeminiConf
 }
 
 func TestCheckVideo(t *testing.T) {
+	gin.SetMode(gin.TestMode)
 	const video = "https://youtu.be/abcdefghijk?si=user-text"
 	tests := []struct {
 		name       string

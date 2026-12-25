@@ -2,6 +2,7 @@
 package main
 
 import (
+	"log"
 	"log/slog"
 	"os"
 
@@ -10,18 +11,14 @@ import (
 )
 
 func main() {
+	// Also turns every log.Printf in the app into JSON.
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 
-	if err := run(); err != nil {
-		slog.Error("ai-verifier stopped", "error", err)
-		os.Exit(1)
-	}
-}
-
-func run() error {
 	appConfig, err := config.Load()
 	if err != nil {
-		return err
+		log.Fatal(err)
 	}
-	return server.Run(appConfig)
+	if err := server.Run(appConfig); err != nil {
+		log.Fatal(err)
+	}
 }

@@ -2,20 +2,18 @@ package middleware
 
 import (
 	"crypto/subtle"
-	"log/slog"
 	"net/http"
 
-	"kheun-Lift-backend-go/services/ai-verifier/internal/api/http/response"
+	"github.com/gin-gonic/gin"
 )
 
-func RequireToken(token string, next http.Handler) http.Handler {
+func RequireToken(token string) gin.HandlerFunc {
 	want := []byte("Bearer " + token)
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), want) != 1 {
-			slog.Warn("wrong or missing token", "request_id", r.Header.Get("X-Request-ID"))
-			response.Error(w, http.StatusUnauthorized, "unauthorized")
+	return func(c *gin.Context) {
+		if subtle.ConstantTimeCompare([]byte(c.GetHeader("Authorization")), want) != 1 {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"code": "unauthorized"})
 			return
 		}
-		next.ServeHTTP(w, r)
-	})
+		c.Next()
+	}
 }
