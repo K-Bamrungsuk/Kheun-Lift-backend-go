@@ -30,10 +30,12 @@ const GetLiftByID = liftColumns + `FROM "Lifts" l` + liftJoins + `
 
 // Admin only
 
-const liftColumnsForAdmin = liftColumns + `, l."reviewedAt", r."id", r."username", l."deletedAt", u."email"
+const liftColumnsForAdmin = liftColumns + `, l."reviewedAt", r."id", r."username", l."deletedAt", u."email",
+	       c."status", c."flags", c."observation", c."errorCode", c."autoRejected", c."attempts", c."checkedAt"
 `
 
 const liftJoinsForAdmin = liftJoins + `LEFT JOIN "Users" r ON r."id" = l."reviewedBy"
+	LEFT JOIN "LiftVideoChecks" c ON c."liftId" = l."id"
 `
 
 // $1 is the owner search; a NULL status or exercise means no filter.
