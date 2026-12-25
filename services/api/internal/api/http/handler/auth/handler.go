@@ -14,18 +14,16 @@ const otpAnswerDelay = 2 * time.Second
 type Handler struct {
 	authUsecase   *authusecase.Usecase
 	sessionCookie middleware.SessionCookie
-	registerSlots chan struct{}
 	loginSlots    chan struct{}
 }
 
 func New(authUsecase *authusecase.Usecase, sessionCookie middleware.SessionCookie) *Handler {
-	// Each argon2 hash uses ~64 MB RAM; login and sign-up each run at most 2 at once, others wait up to 5s.
-	// Password reset has no limit here: it hashes only after a correct OTP.
-	// Waiting longer would outlive the 15s WriteTimeout and create sessions/accounts nobody receives.
+	// Each argon2 hash uses ~64 MB RAM, so at most 2 logins run at once; others wait up to 5s.
+	// Waiting longer would outlive the 15s WriteTimeout and create sessions nobody receives.
+	// Sign-up and password reset have no limit here: they hash only after a correct OTP.
 	return &Handler{
 		authUsecase:   authUsecase,
 		sessionCookie: sessionCookie,
-		registerSlots: make(chan struct{}, 2),
 		loginSlots:    make(chan struct{}, 2),
 	}
 }
