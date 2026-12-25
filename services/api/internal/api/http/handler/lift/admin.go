@@ -63,7 +63,6 @@ func (handler *Handler) ListForAdmin(c *gin.Context) {
 		}
 		status = &value
 	}
-	// ParsePage also rejects a malformed query string, which c.DefaultQuery would silently drop.
 	pageNumber, ok := middleware.ParsePage(c)
 	if !ok {
 		return
@@ -97,7 +96,6 @@ func (handler *Handler) ListByUserForAdmin(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"message": "status must be one of: " + strings.Join(liftStatuses, ", ") + ", deleted, all."})
 		return
 	}
-	// ParsePage also rejects a malformed query string, which c.DefaultQuery would silently drop.
 	pageNumber, ok := middleware.ParsePage(c)
 	if !ok {
 		return
@@ -118,7 +116,6 @@ func (handler *Handler) ListVideoCheckLogsForAdmin(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"message": "outcome must be one of: " + strings.Join(videoCheckOutcomes, ", ") + "."})
 		return
 	}
-	// ParsePage also rejects a malformed query string, which c.DefaultQuery would silently drop.
 	pageNumber, ok := middleware.ParsePage(c)
 	if !ok {
 		return

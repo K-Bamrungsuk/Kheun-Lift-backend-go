@@ -69,6 +69,7 @@ func ParseQueryInt(c *gin.Context, name string) (*int32, bool) {
 }
 
 // ParsePage reads the page query, 1 when absent. On failure it answers 400 and returns false.
+// It also rejects a malformed query string, which c.Query would silently drop.
 func ParsePage(c *gin.Context) (int32, bool) {
 	page, ok := ParseQueryInt(c, "page")
 	if !ok || page == nil {

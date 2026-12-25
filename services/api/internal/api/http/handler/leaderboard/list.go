@@ -3,8 +3,6 @@ package leaderboard
 import (
 	"context"
 	"net/http"
-	"net/url"
-	"strconv"
 	"time"
 
 	"kheun-Lift-backend-go/services/api/internal/api/http/middleware"
@@ -27,27 +25,17 @@ func (handler *Handler) List(c *gin.Context) {
 		weightClassID = &id
 	}
 
-	query, err := url.ParseQuery(c.Request.URL.RawQuery)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid query string."})
+	page, ok := middleware.ParsePage(c)
+	if !ok {
 		return
 	}
 	var gender *string
-	if values, present := query["gender"]; present {
+	if values, present := c.GetQueryArray("gender"); present {
 		if len(values) != 1 || (values[0] != "male" && values[0] != "female") {
 			c.JSON(http.StatusBadRequest, gin.H{"message": "gender must be male or female."})
 			return
 		}
 		gender = &values[0]
-	}
-	page := int32(1)
-	if values, present := query["page"]; present {
-		n, err := strconv.ParseInt(values[0], 10, 32) // ParseQuery gives a present key at least one value
-		if len(values) != 1 || err != nil || n <= 0 {
-			c.JSON(http.StatusBadRequest, gin.H{"message": "page must be a positive 32-bit integer."})
-			return
-		}
-		page = int32(n)
 	}
 
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
