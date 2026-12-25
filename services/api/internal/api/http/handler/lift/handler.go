@@ -58,7 +58,6 @@ func respondError(c *gin.Context, err error) {
 		status, message = http.StatusNotFound, errs.ErrExerciseNotFound.Error()
 	case errors.Is(err, errs.ErrWeightClassNotFound):
 		status, message = http.StatusNotFound, errs.ErrWeightClassNotFound.Error()
-	// A missing user row used to surface as pgx.ErrNoRows, which answered with the lift message.
 	case errors.Is(err, errs.ErrLiftNotFound), errors.Is(err, errs.ErrUserNotFound):
 		status, message = http.StatusNotFound, errs.ErrLiftNotFound.Error()
 	default:

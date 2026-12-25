@@ -1,6 +1,5 @@
 -- Development fixtures only, never run against production.
--- 120 extra male lifters in the 83 kg class, so one leaderboard has more than 100 rows
--- (tests the top-100 cut and 50-per-page paging). Dev DB already has 3 more there (Ethan, Finn, George), so 123.
+-- 120 extra male lifters in the 83 kg class, so one leaderboard has more than one page of 100 rows.
 -- Accounts: Lifter001..Lifter120 | lifter001@example.com..lifter120@example.com | password123 | male | 75-82 kg | 83 kg
 -- Each lifter gets one verified Bench Press, Squat and Deadlift. Only 40 distinct weights per exercise,
 -- so every weight is shared by 3 lifters and createdAt decides their order.

@@ -14,7 +14,7 @@ http:
         "weight": 140,
         "reps": 2,
         "caption": "ทดสอบยก",
-        "videoUrl": "https://example.com/video"
+        "videoUrl": "https://www.youtube.com/watch?v=PnbE-StoWhU"
       }
   auth: inherit
 
