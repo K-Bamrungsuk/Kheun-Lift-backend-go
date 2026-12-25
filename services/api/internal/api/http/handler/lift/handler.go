@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"unicode/utf8"
 
-	"kheun-Lift-backend-go/internal/api/http/middleware"
-	"kheun-Lift-backend-go/internal/domain/errs"
-	liftusecase "kheun-Lift-backend-go/internal/usecase/lift"
+	"kheun-Lift-backend-go/services/api/internal/api/http/middleware"
+	"kheun-Lift-backend-go/services/api/internal/domain/errs"
+	liftusecase "kheun-Lift-backend-go/services/api/internal/usecase/lift"
 
 	"github.com/gin-gonic/gin"
 )

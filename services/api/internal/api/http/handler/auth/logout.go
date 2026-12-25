@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"kheun-Lift-backend-go/internal/api/http/middleware"
+	"kheun-Lift-backend-go/services/api/internal/api/http/middleware"
 
 	"github.com/gin-gonic/gin"
 )

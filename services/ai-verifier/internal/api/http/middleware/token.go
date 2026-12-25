@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	"kheun-Lift-ai-verifier/internal/api/http/response"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/api/http/response"
 )
 
 func RequireToken(token string, next http.Handler) http.Handler {

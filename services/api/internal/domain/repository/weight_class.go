@@ -3,7 +3,7 @@ package repository
 import (
 	"context"
 
-	"kheun-Lift-backend-go/internal/domain/entity"
+	"kheun-Lift-backend-go/services/api/internal/domain/entity"
 )
 
 type WeightClassRepository interface {

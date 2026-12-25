@@ -3,7 +3,7 @@ package videocheck
 import (
 	"math"
 
-	"kheun-Lift-ai-verifier/internal/domain/entity"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/domain/entity"
 )
 
 // Flags compares the claim with what the model saw.

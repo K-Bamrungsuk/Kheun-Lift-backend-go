@@ -1,7 +1,7 @@
 template: testify
 all: true
 packages:
-  kheun-Lift-backend-go/internal/domain/repository:
+  kheun-Lift-backend-go/services/api/internal/domain/repository:
     config:
       dir: internal/domain/repository/mocks
       pkgname: mocks

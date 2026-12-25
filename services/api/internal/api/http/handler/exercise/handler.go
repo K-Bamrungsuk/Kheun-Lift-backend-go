@@ -1,7 +1,7 @@
 package exercise
 
 import (
-	exerciseusecase "kheun-Lift-backend-go/internal/usecase/exercise"
+	exerciseusecase "kheun-Lift-backend-go/services/api/internal/usecase/exercise"
 )
 
 type Handler struct {

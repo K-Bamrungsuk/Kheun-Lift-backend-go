@@ -6,7 +6,7 @@ package mocks
 
 import (
 	"context"
-	"kheun-Lift-backend-go/internal/domain/entity"
+	"kheun-Lift-backend-go/services/api/internal/domain/entity"
 	"time"
 
 	mock "github.com/stretchr/testify/mock"

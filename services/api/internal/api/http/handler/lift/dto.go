@@ -3,7 +3,7 @@ package lift
 import (
 	"time"
 
-	"kheun-Lift-backend-go/internal/domain/entity"
+	"kheun-Lift-backend-go/services/api/internal/domain/entity"
 )
 
 type CreateLiftRequest struct {

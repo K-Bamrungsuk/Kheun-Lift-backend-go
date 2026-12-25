@@ -5,8 +5,8 @@ import (
 	"log/slog"
 	"os"
 
-	"kheun-Lift-ai-verifier/internal/config"
-	"kheun-Lift-ai-verifier/internal/server"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/config"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/server"
 )
 
 func main() {

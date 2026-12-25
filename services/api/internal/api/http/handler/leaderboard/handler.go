@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
-	"kheun-Lift-backend-go/internal/domain/errs"
-	leaderboardusecase "kheun-Lift-backend-go/internal/usecase/leaderboard"
+	"kheun-Lift-backend-go/services/api/internal/domain/errs"
+	leaderboardusecase "kheun-Lift-backend-go/services/api/internal/usecase/leaderboard"
 
 	"github.com/gin-gonic/gin"
 )

@@ -8,10 +8,10 @@ import (
 	"net/http"
 	"time"
 
-	"kheun-Lift-ai-verifier/internal/api/http/response"
-	"kheun-Lift-ai-verifier/internal/domain/entity"
-	"kheun-Lift-ai-verifier/internal/domain/errs"
-	videocheckusecase "kheun-Lift-ai-verifier/internal/usecase/videocheck"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/api/http/response"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/domain/entity"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/domain/errs"
+	videocheckusecase "kheun-Lift-backend-go/services/ai-verifier/internal/usecase/videocheck"
 )
 
 type Handler struct {

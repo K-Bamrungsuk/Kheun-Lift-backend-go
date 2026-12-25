@@ -5,8 +5,8 @@ import (
 	"log/slog"
 	"os"
 
-	"kheun-Lift-backend-go/internal/config"
-	"kheun-Lift-backend-go/internal/server"
+	"kheun-Lift-backend-go/services/api/internal/config"
+	"kheun-Lift-backend-go/services/api/internal/server"
 )
 
 func main() {

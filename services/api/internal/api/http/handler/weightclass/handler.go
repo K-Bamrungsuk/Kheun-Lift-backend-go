@@ -1,7 +1,7 @@
 package weightclass
 
 import (
-	weightclassusecase "kheun-Lift-backend-go/internal/usecase/weightclass"
+	weightclassusecase "kheun-Lift-backend-go/services/api/internal/usecase/weightclass"
 )
 
 type Handler struct {

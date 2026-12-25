@@ -9,8 +9,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"kheun-Lift-backend-go/internal/api/http/middleware"
-	liftusecase "kheun-Lift-backend-go/internal/usecase/lift"
+	"kheun-Lift-backend-go/services/api/internal/api/http/middleware"
+	liftusecase "kheun-Lift-backend-go/services/api/internal/usecase/lift"
 
 	"github.com/gin-gonic/gin"
 )

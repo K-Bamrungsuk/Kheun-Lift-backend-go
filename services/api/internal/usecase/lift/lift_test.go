@@ -4,10 +4,10 @@ import (
 	"context"
 	"testing"
 
-	"kheun-Lift-backend-go/internal/domain/entity"
-	"kheun-Lift-backend-go/internal/domain/errs"
-	"kheun-Lift-backend-go/internal/domain/repository/mocks"
-	liftusecase "kheun-Lift-backend-go/internal/usecase/lift"
+	"kheun-Lift-backend-go/services/api/internal/domain/entity"
+	"kheun-Lift-backend-go/services/api/internal/domain/errs"
+	"kheun-Lift-backend-go/services/api/internal/domain/repository/mocks"
+	liftusecase "kheun-Lift-backend-go/services/api/internal/usecase/lift"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"

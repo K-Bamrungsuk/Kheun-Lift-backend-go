@@ -7,7 +7,7 @@ import (
 	"log"
 	"time"
 
-	"kheun-Lift-backend-go/internal/domain/errs"
+	"kheun-Lift-backend-go/services/api/internal/domain/errs"
 )
 
 // ForgotPassword answers nil for unknown emails and for a failed mail, so the caller cannot tell which emails exist.

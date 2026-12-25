@@ -3,9 +3,9 @@ package route
 import (
 	"net/http"
 
-	videocheckhandler "kheun-Lift-ai-verifier/internal/api/http/handler/videocheck"
-	"kheun-Lift-ai-verifier/internal/api/http/middleware"
-	"kheun-Lift-ai-verifier/internal/api/http/response"
+	videocheckhandler "kheun-Lift-backend-go/services/ai-verifier/internal/api/http/handler/videocheck"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/api/http/middleware"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/api/http/response"
 )
 
 func New(token string, videoCheckHandler *videocheckhandler.Handler) http.Handler {

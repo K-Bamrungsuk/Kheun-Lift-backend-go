@@ -10,7 +10,7 @@ import (
 	"net/http"
 	"strings"
 
-	"kheun-Lift-ai-verifier/internal/domain/errs"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/domain/errs"
 )
 
 // ask sends one question about one video and decodes the JSON answer into answer.

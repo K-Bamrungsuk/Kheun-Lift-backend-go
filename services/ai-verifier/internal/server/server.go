@@ -8,9 +8,9 @@ import (
 	"syscall"
 	"time"
 
-	"kheun-Lift-ai-verifier/internal/config"
-	"kheun-Lift-ai-verifier/internal/infra/gemini"
-	videocheckusecase "kheun-Lift-ai-verifier/internal/usecase/videocheck"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/config"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/infra/gemini"
+	videocheckusecase "kheun-Lift-backend-go/services/ai-verifier/internal/usecase/videocheck"
 )
 
 // Run starts the HTTP server and blocks until it stops or a shutdown signal arrives.

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"kheun-Lift-ai-verifier/internal/api/http/response"
-	"kheun-Lift-ai-verifier/internal/config"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/api/http/response"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/config"
 )
 
 const testToken = "test-token-with-at-least-32-characters"

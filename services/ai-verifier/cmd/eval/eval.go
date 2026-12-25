@@ -9,11 +9,11 @@ import (
 	"os"
 	"slices"
 
-	videocheckhandler "kheun-Lift-ai-verifier/internal/api/http/handler/videocheck"
-	"kheun-Lift-ai-verifier/internal/config"
-	"kheun-Lift-ai-verifier/internal/domain/entity"
-	"kheun-Lift-ai-verifier/internal/infra/gemini"
-	videocheckusecase "kheun-Lift-ai-verifier/internal/usecase/videocheck"
+	videocheckhandler "kheun-Lift-backend-go/services/ai-verifier/internal/api/http/handler/videocheck"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/config"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/domain/entity"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/infra/gemini"
+	videocheckusecase "kheun-Lift-backend-go/services/ai-verifier/internal/usecase/videocheck"
 )
 
 const resultsPath = "eval/results.json"

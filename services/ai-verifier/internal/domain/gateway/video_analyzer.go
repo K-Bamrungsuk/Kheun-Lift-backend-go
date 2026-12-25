@@ -3,7 +3,7 @@ package gateway
 import (
 	"context"
 
-	"kheun-Lift-ai-verifier/internal/domain/entity"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/domain/entity"
 )
 
 type VideoAnalyzer interface {

@@ -1,14 +1,14 @@
 package route
 
 import (
-	authhandler "kheun-Lift-backend-go/internal/api/http/handler/auth"
-	exercisehandler "kheun-Lift-backend-go/internal/api/http/handler/exercise"
-	"kheun-Lift-backend-go/internal/api/http/handler/healthcheck"
-	leaderboardhandler "kheun-Lift-backend-go/internal/api/http/handler/leaderboard"
-	lifthandler "kheun-Lift-backend-go/internal/api/http/handler/lift"
-	userhandler "kheun-Lift-backend-go/internal/api/http/handler/user"
-	weightclasshandler "kheun-Lift-backend-go/internal/api/http/handler/weightclass"
-	appmiddleware "kheun-Lift-backend-go/internal/api/http/middleware"
+	authhandler "kheun-Lift-backend-go/services/api/internal/api/http/handler/auth"
+	exercisehandler "kheun-Lift-backend-go/services/api/internal/api/http/handler/exercise"
+	"kheun-Lift-backend-go/services/api/internal/api/http/handler/healthcheck"
+	leaderboardhandler "kheun-Lift-backend-go/services/api/internal/api/http/handler/leaderboard"
+	lifthandler "kheun-Lift-backend-go/services/api/internal/api/http/handler/lift"
+	userhandler "kheun-Lift-backend-go/services/api/internal/api/http/handler/user"
+	weightclasshandler "kheun-Lift-backend-go/services/api/internal/api/http/handler/weightclass"
+	appmiddleware "kheun-Lift-backend-go/services/api/internal/api/http/middleware"
 
 	"github.com/gin-gonic/gin"
 )

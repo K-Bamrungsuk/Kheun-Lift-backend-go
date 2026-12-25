@@ -1,8 +1,8 @@
 package user
 
 import (
-	"kheun-Lift-backend-go/internal/api/http/middleware"
-	userusecase "kheun-Lift-backend-go/internal/usecase/user"
+	"kheun-Lift-backend-go/services/api/internal/api/http/middleware"
+	userusecase "kheun-Lift-backend-go/services/api/internal/usecase/user"
 )
 
 type Handler struct {

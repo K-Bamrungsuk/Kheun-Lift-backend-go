@@ -3,11 +3,11 @@ package server
 import (
 	"net/http"
 
-	videocheckhandler "kheun-Lift-ai-verifier/internal/api/http/handler/videocheck"
-	"kheun-Lift-ai-verifier/internal/api/http/route"
-	"kheun-Lift-ai-verifier/internal/config"
-	"kheun-Lift-ai-verifier/internal/infra/gemini"
-	videocheckusecase "kheun-Lift-ai-verifier/internal/usecase/videocheck"
+	videocheckhandler "kheun-Lift-backend-go/services/ai-verifier/internal/api/http/handler/videocheck"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/api/http/route"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/config"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/infra/gemini"
+	videocheckusecase "kheun-Lift-backend-go/services/ai-verifier/internal/usecase/videocheck"
 )
 
 func newRouter(appConfig config.Config) http.Handler {

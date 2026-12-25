@@ -4,16 +4,16 @@ Powerlifting leaderboard app. Users log Squat / Bench / Deadlift lifts with a
 video link. Lifts are ranked by exercise and weight class, and only `verified`
 lifts appear on the leaderboard.
 
-This repo is the **new backend that will be deployed**. It holds two services, each with its
-own `go.mod`, `.env` and Railway service:
+This repo is the **new backend that will be deployed**. It holds two services in one Go module
+(`go.mod` at the repo root), each with its own `.env` and Railway service:
 
 | Folder | Role |
 |---|---|
 | `services/api` | Main API (Go, Gin, pgx, goose). The only one that uses the database |
 | `services/ai-verifier` | Asks Gemini what a lift video shows (standard library only) |
 
-Run `go` and `mockery` inside the service's folder, and `make` at the repo root (`make run` starts
-both services). Paths below such as `internal/`, `seeds/` and `.env` are inside `services/api`
+Run `go` and `make` at the repo root (`make run` starts both services), and `mockery` in
+`services/api`. Paths below such as `internal/`, `seeds/` and `.env` are inside `services/api`
 unless they say otherwise.
 
 Sibling folders under `../` (each its own git repo):

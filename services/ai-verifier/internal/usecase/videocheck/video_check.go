@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"time"
 
-	"kheun-Lift-ai-verifier/internal/domain/entity"
-	"kheun-Lift-ai-verifier/internal/domain/errs"
-	"kheun-Lift-ai-verifier/internal/domain/gateway"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/domain/entity"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/domain/errs"
+	"kheun-Lift-backend-go/services/ai-verifier/internal/domain/gateway"
 )
 
 // questionTimeout is the longest one question to the model may take.
