@@ -11,10 +11,7 @@ import (
 )
 
 func (handler *Handler) Delete(c *gin.Context) {
-	userID, ok := sessionUserID(c)
-	if !ok {
-		return
-	}
+	userID := middleware.CurrentSession(c).User.ID
 	id, ok := middleware.ParseID(c, "id")
 	if !ok {
 		return

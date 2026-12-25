@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"unicode/utf8"
 
-	"kheun-Lift-backend-go/services/api/internal/api/http/middleware"
 	"kheun-Lift-backend-go/services/api/internal/domain/errs"
 	liftusecase "kheun-Lift-backend-go/services/api/internal/usecase/lift"
 
@@ -20,15 +19,6 @@ type Handler struct {
 
 func New(liftUsecase *liftusecase.Usecase) *Handler {
 	return &Handler{liftUsecase: liftUsecase}
-}
-
-func sessionUserID(c *gin.Context) (int, bool) {
-	session, ok := middleware.SessionFromContext(c.Request.Context())
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"message": "Please login."})
-		return 0, false
-	}
-	return session.User.ID, true
 }
 
 // Same limit as the caption field in the Next form.

@@ -82,14 +82,7 @@ func validateUpdateUser(input *entity.UserUpdate) error {
 }
 
 func (handler *Handler) UpdateMe(c *gin.Context) {
-	session, ok := middleware.SessionFromContext(c.Request.Context())
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"message": "Please login.",
-		})
-		return
-	}
-
+	session := middleware.CurrentSession(c)
 	var request UpdateUserRequest
 	if !middleware.DecodeBody(c, &request) {
 		return

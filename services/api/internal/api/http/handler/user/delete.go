@@ -14,12 +14,7 @@ import (
 )
 
 func (handler *Handler) DeleteMe(c *gin.Context) {
-	session, ok := middleware.SessionFromContext(c.Request.Context())
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"message": "Please login."})
-		return
-	}
-
+	session := middleware.CurrentSession(c)
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
 

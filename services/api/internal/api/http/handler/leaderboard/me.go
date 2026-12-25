@@ -15,12 +15,7 @@ import (
 
 // Me returns the user's place on every exercise board of their own weight class.
 func (handler *Handler) Me(c *gin.Context) {
-	session, ok := middleware.SessionFromContext(c.Request.Context())
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"message": "Please login."})
-		return
-	}
-
+	session := middleware.CurrentSession(c)
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
 	standings, err := handler.leaderboardUsecase.MyStandings(ctx, session.User.ID, session.User.Gender, session.User.BodyWeight)

@@ -13,11 +13,7 @@ import (
 )
 
 func (handler *Handler) List(c *gin.Context) {
-	session, ok := middleware.SessionFromContext(c.Request.Context())
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"message": "Please login."})
-		return
-	}
+	session := middleware.CurrentSession(c)
 	exerciseID, ok := middleware.ParseID(c, "exerciseId")
 	if !ok {
 		return

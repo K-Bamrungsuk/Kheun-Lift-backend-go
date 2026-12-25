@@ -134,10 +134,7 @@ func (handler *Handler) ListVideoCheckLogsForAdmin(c *gin.Context) {
 }
 
 func (handler *Handler) UpdateStatus(c *gin.Context) {
-	reviewerID, ok := sessionUserID(c)
-	if !ok {
-		return
-	}
+	reviewerID := middleware.CurrentSession(c).User.ID
 	id, ok := middleware.ParseID(c, "id")
 	if !ok {
 		return

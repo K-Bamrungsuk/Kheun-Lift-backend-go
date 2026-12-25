@@ -13,10 +13,7 @@ import (
 )
 
 func (handler *Handler) Create(c *gin.Context) {
-	userID, ok := sessionUserID(c)
-	if !ok {
-		return
-	}
+	userID := middleware.CurrentSession(c).User.ID
 	var input CreateLiftRequest
 	if !middleware.DecodeBody(c, &input) {
 		return
