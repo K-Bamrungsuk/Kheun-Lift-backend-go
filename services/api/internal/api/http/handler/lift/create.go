@@ -3,10 +3,10 @@ package lift
 import (
 	"context"
 	"net/http"
-	"net/url"
 	"time"
 
 	"kheun-Lift-backend-go/services/api/internal/api/http/middleware"
+	"kheun-Lift-backend-go/services/api/internal/domain/entity"
 	liftusecase "kheun-Lift-backend-go/services/api/internal/usecase/lift"
 
 	"github.com/gin-gonic/gin"
@@ -41,9 +41,8 @@ func (handler *Handler) Create(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"message": "videoUrl must be at most 2048 bytes."})
 		return
 	}
-	videoURL, err := url.Parse(*input.VideoURL)
-	if err != nil || videoURL.Hostname() == "" || (videoURL.Scheme != "http" && videoURL.Scheme != "https") {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "videoUrl must be an absolute HTTP or HTTPS URL."})
+	if _, ok := entity.YouTubeVideoID(*input.VideoURL); !ok {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "videoUrl must be a YouTube link."})
 		return
 	}
 	if !validCaption(c, input.Caption) {
