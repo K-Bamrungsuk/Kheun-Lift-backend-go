@@ -30,33 +30,7 @@ func (store *Repository) List(ctx context.Context, gender string) ([]entity.Weig
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
-
-	weightClasses := make([]entity.WeightClass, 0)
-
-	for rows.Next() {
-		var weightClass entity.WeightClass
-
-		if err := rows.Scan(
-			&weightClass.ID,
-			&weightClass.Gender,
-			&weightClass.Name,
-			&weightClass.MinWeight,
-			&weightClass.MaxWeight,
-			&weightClass.CreatedAt,
-			&weightClass.UpdatedAt,
-		); err != nil {
-			return nil, err
-		}
-
-		weightClasses = append(weightClasses, weightClass)
-	}
-
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-
-	return weightClasses, nil
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[entity.WeightClass])
 }
 
 func (store *Repository) FindGenderByID(ctx context.Context, id int32) (string, error) {
@@ -69,16 +43,7 @@ func (store *Repository) FindGenderByID(ctx context.Context, id int32) (string, 
 }
 
 func (store *Repository) FindByProfile(ctx context.Context, gender string, bodyWeight float64) (entity.WeightClass, error) {
-	var weightClass entity.WeightClass
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.FindUserWeightClass, gender, bodyWeight).Scan(
-		&weightClass.ID,
-		&weightClass.Gender,
-		&weightClass.Name,
-		&weightClass.MinWeight,
-		&weightClass.MaxWeight,
-		&weightClass.CreatedAt,
-		&weightClass.UpdatedAt,
-	)
+	weightClass, err := db.QueryOne[entity.WeightClass](ctx, store.pool, queries.FindUserWeightClass, gender, bodyWeight)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return entity.WeightClass{}, errs.ErrWeightClassNotFound
 	}

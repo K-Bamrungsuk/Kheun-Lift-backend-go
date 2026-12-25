@@ -1,15 +1,15 @@
 package queries
 
+// In the order of entity.User's fields.
+const userColumns = `"id", "username", "email", "role", "profileImage",
+	"bodyWeight", "height", "gender", "dateOfBirth", "createdAt", "updatedAt"`
+
 const CreateUser = `
 	INSERT INTO "Users" ("username", "email", "password", "termsAcceptedAt", "updatedAt")
 	VALUES ($1, $2, $3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 	-- A taken username returns no row instead of an error, so a surrounding transaction stays usable for a retry.
 	ON CONFLICT ("username") DO NOTHING
-	RETURNING
-		"id", "username", "email", "role", "profileImage",
-		"bodyWeight", "height", "gender", "dateOfBirth",
-		"createdAt", "updatedAt"
-`
+	RETURNING ` + userColumns
 
 const FindLoginUser = `
 	SELECT "id", "username", "email", "password"
@@ -49,11 +49,7 @@ const UpdateUser = `
 		"profileImage" = COALESCE($7, "profileImage"),
 		"updatedAt" = CURRENT_TIMESTAMP
 	WHERE "id" = $1
-	RETURNING
-		"id", "username", "email", "role", "profileImage",
-		"bodyWeight", "height", "gender", "dateOfBirth",
-		"createdAt", "updatedAt"
-`
+	RETURNING ` + userColumns
 
 const UpdatePassword = `
 	UPDATE "Users"

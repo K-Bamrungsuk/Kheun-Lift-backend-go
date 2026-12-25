@@ -37,20 +37,7 @@ func (store *Repository) LockProfile(ctx context.Context, userID int) (*float64,
 }
 
 func (store *Repository) CreateUser(ctx context.Context, username, email, passwordHash string) (entity.User, error) {
-	var user entity.User
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CreateUser, username, email, passwordHash).Scan(
-		&user.ID,
-		&user.Username,
-		&user.Email,
-		&user.Role,
-		&user.ProfileImage,
-		&user.BodyWeight,
-		&user.Height,
-		&user.Gender,
-		&user.DateOfBirth,
-		&user.CreatedAt,
-		&user.UpdatedAt,
-	)
+	user, err := db.QueryOne[entity.User](ctx, store.pool, queries.CreateUser, username, email, passwordHash)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return entity.User{}, errs.ErrUsernameTaken
 	}
@@ -76,15 +63,7 @@ func (store *Repository) FindLoginUser(ctx context.Context, email string) (entit
 }
 
 func (store *Repository) GetByID(ctx context.Context, id int32) (entity.PublicUser, error) {
-	var user entity.PublicUser
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.GetUserByID, id).Scan(
-		&user.ID,
-		&user.Username,
-		&user.ProfileImage,
-		&user.Gender,
-		&user.BodyWeight,
-		&user.Height,
-	)
+	user, err := db.QueryOne[entity.PublicUser](ctx, store.pool, queries.GetUserByID, id)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return entity.PublicUser{}, errs.ErrUserNotFound
 	}
@@ -92,24 +71,11 @@ func (store *Repository) GetByID(ctx context.Context, id int32) (entity.PublicUs
 }
 
 func (store *Repository) Update(ctx context.Context, userID int, update entity.UserUpdate) (entity.User, error) {
-	var user entity.User
-	err := db.Executor(ctx, store.pool).QueryRow(
-		ctx, queries.UpdateUser, userID,
+	user, err := db.QueryOne[entity.User](
+		ctx, store.pool, queries.UpdateUser, userID,
 		update.Username, update.BodyWeight, update.Height,
 		update.Gender, update.DateOfBirth, update.ProfileImage,
 		update.ClearHeight, update.ClearDateOfBirth,
-	).Scan(
-		&user.ID,
-		&user.Username,
-		&user.Email,
-		&user.Role,
-		&user.ProfileImage,
-		&user.BodyWeight,
-		&user.Height,
-		&user.Gender,
-		&user.DateOfBirth,
-		&user.CreatedAt,
-		&user.UpdatedAt,
 	)
 	if db.IsUniqueViolationOn(err, "Users_username_key") {
 		return entity.User{}, errs.ErrUsernameTaken

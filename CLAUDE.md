@@ -162,7 +162,7 @@ rules and the order for adding a feature.
 |---|---|
 | `internal/domain/{entity,errs,repository,gateway}` | Entities (no json tags), sentinel errors, interfaces. Standard library only |
 | `internal/usecase/<domain>` | Business logic and transactions. No gin, pgx or infra |
-| `internal/infra/db` | Pool, `Transactor`, `db.Executor`, unique-violation helpers, SQL in `queries/`, repositories in `repository/<domain>` |
+| `internal/infra/db` | Pool, `Transactor`, `db.Executor`, `db.QueryOne`, unique-violation helpers, SQL in `queries/`, repositories in `repository/<domain>` |
 | `internal/infra/r2` | Profile image store (Cloudflare R2) |
 | `internal/infra/aiverifier` | HTTP client for `services/ai-verifier` |
 | `internal/api/http/{handler,middleware,route}` | Gin handlers with `dto.go`, middleware, routes |

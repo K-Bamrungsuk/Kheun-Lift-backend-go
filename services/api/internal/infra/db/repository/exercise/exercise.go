@@ -30,43 +30,14 @@ func (store *Repository) List(ctx context.Context) ([]entity.Exercise, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
-
-	exercises := make([]entity.Exercise, 0)
-
-	for rows.Next() {
-		var exercise entity.Exercise
-
-		if err := rows.Scan(
-			&exercise.ID,
-			&exercise.Name,
-			&exercise.Description,
-		); err != nil {
-			return nil, err
-		}
-
-		exercises = append(exercises, exercise)
-	}
-
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-
-	return exercises, nil
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[entity.Exercise])
 }
 
 func (store *Repository) GetByID(ctx context.Context, id int32) (entity.Exercise, error) {
-	var exercise entity.Exercise
-
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.GetExerciseByID, id).Scan(
-		&exercise.ID,
-		&exercise.Name,
-		&exercise.Description,
-	)
+	exercise, err := db.QueryOne[entity.Exercise](ctx, store.pool, queries.GetExerciseByID, id)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return entity.Exercise{}, errs.ErrExerciseNotFound
 	}
-
 	return exercise, err
 }
 

@@ -32,24 +32,11 @@ func (store *Repository) CreateSession(ctx context.Context, tokenHash [32]byte, 
 }
 
 func (store *Repository) FindSession(ctx context.Context, tokenHash [32]byte) (entity.Session, error) {
-	session := entity.Session{TokenHash: tokenHash}
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.FindSessionUser, tokenHash[:]).Scan(
-		&session.User.ID,
-		&session.User.Username,
-		&session.User.Email,
-		&session.User.Role,
-		&session.User.ProfileImage,
-		&session.User.BodyWeight,
-		&session.User.Height,
-		&session.User.Gender,
-		&session.User.DateOfBirth,
-		&session.User.CreatedAt,
-		&session.User.UpdatedAt,
-	)
+	user, err := db.QueryOne[entity.User](ctx, store.pool, queries.FindSessionUser, tokenHash[:])
 	if errors.Is(err, pgx.ErrNoRows) {
 		return entity.Session{}, errs.ErrSessionNotFound
 	}
-	return session, err
+	return entity.Session{User: user, TokenHash: tokenHash}, err
 }
 
 func (store *Repository) DeleteSession(ctx context.Context, tokenHash [32]byte) error {
