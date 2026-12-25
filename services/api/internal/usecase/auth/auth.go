@@ -75,7 +75,7 @@ func (usecase *Usecase) Login(ctx context.Context, input LoginInput) (LoginResul
 	return usecase.createSession(ctx, user)
 }
 
-// createSession is shared by password login, sign-up verification and Google login.
+// createSession is shared by password login and sign-up verification.
 func (usecase *Usecase) createSession(ctx context.Context, user entity.LoginUser) (LoginResult, error) {
 	token := make([]byte, 32)
 	rand.Read(token)

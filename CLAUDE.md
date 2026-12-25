@@ -4,7 +4,7 @@ Powerlifting leaderboard app. Users log Squat / Bench / Deadlift lifts with a
 video link. Lifts are ranked by exercise and weight class, and only `verified`
 lifts appear on the leaderboard.
 
-This repo is the **new backend that will be deployed**. It holds two services in one Go module
+This repo is the **new backend**, deployed on Railway. It holds two services in one Go module
 (`go.mod` at the repo root), each with its own `.env` and Railway service:
 
 | Folder | Role |
@@ -20,7 +20,7 @@ Sibling folders under `../` (each its own git repo):
 
 | Folder | Role |
 |---|---|
-| `../kheun-lift-frontend-next` | New frontend, will be deployed (Next.js 16, still uses demo data) |
+| `../kheun-lift-frontend-next` | New frontend, deployed on Vercel (Next.js 16) |
 | `../kheun-lift-backend` | Old bootcamp backend (Express, Prisma), **reference only** |
 | `../Kheun-Lift-frontend` | Old bootcamp frontend (React, Vite), **reference only** |
 

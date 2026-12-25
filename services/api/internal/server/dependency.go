@@ -49,7 +49,7 @@ func newDependency(appConfig config.Config, pool *pgxpool.Pool) dependency {
 		log.Println("R2_BUCKET is not set: profile image upload and delete will fail")
 	}
 	if appConfig.ResendAPIKey == "" || appConfig.EmailFrom == "" {
-		log.Println("RESEND_API_KEY or EMAIL_FROM is not set: password reset emails will not be sent")
+		log.Println("RESEND_API_KEY or EMAIL_FROM is not set: sign-up and password reset emails will not be sent")
 	}
 	// Shared: used by more than one feature
 	transactor := db.NewTransactor(pool)

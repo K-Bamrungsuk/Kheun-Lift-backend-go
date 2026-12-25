@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"strings"
+	"time"
 
 	"kheun-Lift-backend-go/services/api/internal/api/http/middleware"
 	"kheun-Lift-backend-go/services/api/internal/domain/errs"
@@ -26,12 +27,14 @@ func (handler *Handler) ForgotPassword(c *gin.Context) {
 		return
 	}
 
+	answerAt := time.After(otpAnswerDelay)
 	if err := handler.authUsecase.ForgotPassword(c.Request.Context(), input.Email); err != nil {
 		log.Printf("Request password reset failed: %v", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Unable to send reset OTP."})
 		return
 	}
 
+	<-answerAt
 	// Same answer for unknown emails, cooldown and daily cap, so it never reveals which emails exist.
 	c.JSON(http.StatusOK, gin.H{"message": "If the email is registered, a reset OTP has been sent."})
 }

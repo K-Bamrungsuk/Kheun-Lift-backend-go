@@ -50,12 +50,14 @@ func (handler *Handler) Register(c *gin.Context) {
 		return
 	}
 
+	answerAt := time.After(otpAnswerDelay)
 	if err := handler.authUsecase.Register(c.Request.Context(), input.Email); err != nil {
 		log.Printf("Request sign-up OTP failed: %v", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Unable to send sign-up OTP."})
 		return
 	}
 
+	<-answerAt
 	// Same answer for a registered email, cooldown and daily cap, so it never reveals which emails exist.
 	c.JSON(http.StatusOK, gin.H{"message": "If this email is not registered yet, we sent a 6-digit OTP."})
 }
