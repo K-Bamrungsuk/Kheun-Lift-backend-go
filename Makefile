@@ -44,15 +44,16 @@ prod-migrate:
 	goose -dir migrations postgres "$$DIRECT_DATABASE_URL" up
 
 # Mock users (password123) and lifts for local dev only. Never run against production.
+# unset: only the .env URL counts, so an exported prod DIRECT_DATABASE_URL cannot be seeded by mistake.
 seed:
-	@$(call enter,api); \
+	@unset DIRECT_DATABASE_URL; $(call enter,api); \
 	: "$${DIRECT_DATABASE_URL:?Set DIRECT_DATABASE_URL in .env}"; \
 	goose -dir seeds -table goose_seed_version postgres "$$DIRECT_DATABASE_URL" up
 
 # Wipes the dev DB in .env, then migrates and seeds it. Never run against production.
-# Uses only the .env URL for all three steps, so an exported prod DIRECT_DATABASE_URL cannot be migrated by mistake.
+# unset: same reason as seed.
 reset-db:
-	@$(call enter,api); \
+	@unset DIRECT_DATABASE_URL; $(call enter,api); \
 	: "$${DIRECT_DATABASE_URL:?Set DIRECT_DATABASE_URL in .env}"; \
 	printf 'Wipe every table in %s? [y/N] ' "$${DIRECT_DATABASE_URL##*@}"; read answer; [ "$$answer" = y ]; \
 	psql "$$DIRECT_DATABASE_URL" -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public'; \
