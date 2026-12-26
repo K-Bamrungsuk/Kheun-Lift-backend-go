@@ -53,7 +53,9 @@ func (usecase *Usecase) List(ctx context.Context, exerciseID int32, weightClassI
 	if err != nil {
 		return nil, entity.Standing{}, err
 	}
-	return entries, standings[0], nil // exercise was validated, so one row
+	standing := standings[0] // exercise was validated, so one row
+	standing.PercentAhead = percentAhead(standing)
+	return entries, standing, nil
 }
 
 // MyStandings returns the user's place on every exercise board of their own weight class.
@@ -66,5 +68,25 @@ func (usecase *Usecase) MyStandings(ctx context.Context, userID int, gender *str
 		return nil, err
 	}
 	weightClassID := int32(weightClass.ID)
-	return usecase.leaderboardRepository.Standings(ctx, nil, &weightClassID, nil, userID)
+	standings, err := usecase.leaderboardRepository.Standings(ctx, nil, &weightClassID, nil, userID)
+	if err != nil {
+		return nil, err
+	}
+	for i := range standings {
+		standings[i].PercentAhead = percentAhead(standings[i])
+	}
+	return standings, nil
+}
+
+// percentAhead is the share of the other lifters on the board ranked below the user; nil when not worth showing.
+func percentAhead(standing entity.Standing) *int {
+	// Under 10 lifters a percentage says too little.
+	if standing.Me == nil || standing.Total < 10 || standing.Me.Rank == 1 {
+		return nil
+	}
+	percent := (standing.Total - standing.Me.Rank) * 100 / (standing.Total - 1)
+	if percent == 0 {
+		return nil
+	}
+	return &percent
 }

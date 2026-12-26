@@ -101,7 +101,10 @@ is not enough, then wait for approval.
   The `/leaderboards/exercises/...` response also carries `myStanding` (total,
   me, above, below, top, median for the logged-in user, across all
   pages). `GET /leaderboards/me` returns that object per exercise for the user's
-  current class (`data: []` when the profile has no class).
+  current class (`data: []` when the profile has no class). Both carry `percentAhead`,
+  `(total - rank) * 100 / (total - 1)` truncated: null without a rank, under 10 lifters, at rank 1
+  or when it is 0. `/exercises` and `/leaderboards/me` are ordered by id, which is Squat, Bench Press,
+  Deadlift; the frontend opens the first one.
 - `POST /auth/register/verify` needs `termsAccepted: true` (400 otherwise) and stores the time in
   `Users.termsAcceptedAt`. It is NULL for older accounts and no endpoint returns it. The agreement text lives in the frontend.
 - Profile photos sit in a public R2 bucket. Their key is an HMAC of the user id with `PROFILE_IMAGE_KEY_SECRET` (required

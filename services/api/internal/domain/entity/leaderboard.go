@@ -50,4 +50,6 @@ type Standing struct {
 	Below  *LeaderboardEntry `json:"below"`
 	Top    *LeaderboardEntry `json:"top"`
 	Median *LeaderboardEntry `json:"median"`
+	// Filled by the leaderboard usecase, not by the SQL.
+	PercentAhead *int `json:"percentAhead"`
 }
