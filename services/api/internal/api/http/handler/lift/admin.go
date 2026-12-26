@@ -130,6 +130,17 @@ func (handler *Handler) ListVideoCheckLogsForAdmin(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Get video check logs successfully", "data": newLiftVideoCheckLogPageResponse(page)})
 }
 
+func (handler *Handler) GetVideoCheckStatsForAdmin(c *gin.Context) {
+	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
+	defer cancel()
+	stats, err := handler.liftUsecase.VideoCheckStatsForAdmin(ctx)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"message": "Get video check stats successfully", "data": newLiftVideoCheckStatsResponse(stats)})
+}
+
 func (handler *Handler) UpdateStatus(c *gin.Context) {
 	reviewerID := middleware.CurrentSession(c).User.ID
 	id, ok := middleware.ParseID(c, "id")

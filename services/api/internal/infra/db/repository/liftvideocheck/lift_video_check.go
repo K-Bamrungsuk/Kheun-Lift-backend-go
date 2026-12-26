@@ -79,3 +79,24 @@ func (store *Repository) AutoRejectedBefore(ctx context.Context, userID int, vid
 	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.LiftVideoAutoRejectedBefore, userID, videoID).Scan(&rejected)
 	return rejected, err
 }
+
+// Admin only
+
+func (store *Repository) StatsForAdmin(ctx context.Context) (entity.LiftVideoCheckStats, error) {
+	var stats entity.LiftVideoCheckStats
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountLiftVideoCheckResultsForAdmin).Scan(
+		&stats.Flagged.Lifts, &stats.Flagged.Verified, &stats.Flagged.Rejected, &stats.Flagged.Pending,
+		&stats.Unflagged.Lifts, &stats.Unflagged.Verified, &stats.Unflagged.Rejected, &stats.Unflagged.Pending,
+		&stats.AutoRejected, &stats.Overturned, &stats.Missed, &stats.CantOpen, &stats.Failed, &stats.Waiting,
+		&stats.Unclear.OutOf, &stats.Unclear.Exercise, &stats.Unclear.Reps, &stats.Unclear.Weight, &stats.Unclear.SpotterTouch,
+	)
+	if err != nil {
+		return entity.LiftVideoCheckStats{}, err
+	}
+	rows, err := db.Executor(ctx, store.pool).Query(ctx, queries.CountLiftVideoCheckFlagsForAdmin)
+	if err != nil {
+		return entity.LiftVideoCheckStats{}, err
+	}
+	stats.Flags, err = pgx.CollectRows(rows, pgx.RowToStructByPos[entity.LiftVideoCheckFlagStats])
+	return stats, err
+}

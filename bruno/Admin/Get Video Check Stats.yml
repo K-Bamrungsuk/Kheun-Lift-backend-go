@@ -1,0 +1,19 @@
+info:
+  name: Get Video Check Stats
+  type: http
+  seq: 10
+
+http:
+  method: GET
+  url: "{{base_url}}/admin/video-check-stats"
+  headers:
+    - name: Cookie
+      value: "{{sessionCookie}}"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

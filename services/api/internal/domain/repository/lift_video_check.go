@@ -21,4 +21,9 @@ type LiftVideoCheckRepository interface {
 	AddLog(ctx context.Context, entry entity.LiftVideoCheckLog) error
 	// AutoRejectedBefore includes deleted lifts, so deleting and posting again does not reset it.
 	AutoRejectedBefore(ctx context.Context, userID int, videoID string) (bool, error)
+
+	// Admin only
+
+	// StatsForAdmin includes deleted lifts, because an owner may delete a rejected one.
+	StatsForAdmin(ctx context.Context) (entity.LiftVideoCheckStats, error)
 }

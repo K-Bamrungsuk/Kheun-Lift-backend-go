@@ -30,7 +30,7 @@ type LiftVideoCheck struct {
 
 type VideoCheckResult struct {
 	Flags         []string
-	Observation   json.RawMessage // stored as sent, only admins read it
+	Observation   json.RawMessage // stored as sent; the admin pages and the stats query read it
 	Model         string
 	PromptVersion string
 }
@@ -68,4 +68,45 @@ type LiftVideoCheckLogPage struct {
 	Total    int
 	PageSize int
 	Counts   LiftVideoCheckLogCounts
+}
+
+// LiftVideoCheckDecisions is what admins decided on a group of lifts. Rejected includes revoked lifts.
+// A lift that was deleted before a decision counts only in Lifts.
+type LiftVideoCheckDecisions struct {
+	Lifts    int
+	Verified int
+	Rejected int
+	Pending  int
+}
+
+type LiftVideoCheckFlagStats struct {
+	Flag      string
+	Lifts     int
+	Verified  int
+	Rejected  int
+	Confirmed int // the part of Rejected whose category matches the flag
+	Pending   int
+}
+
+// LiftVideoCheckUnclear is how often the AI could not tell one of these four. That raises no flag about it.
+type LiftVideoCheckUnclear struct {
+	OutOf        int // lifts where the AI saw at least one full rep
+	Exercise     int
+	Reps         int
+	Weight       int
+	SpotterTouch int
+}
+
+// LiftVideoCheckStats counts lifts, not calls to the video checker. Each lift is in one result.
+type LiftVideoCheckStats struct {
+	Flagged      LiftVideoCheckDecisions
+	Unflagged    LiftVideoCheckDecisions
+	AutoRejected int
+	Overturned   int // auto-rejected, but an admin saw a real lift in the same video on another lift of the owner
+	Missed       int // unflagged, then rejected for something the AI has a flag for
+	CantOpen     int
+	Failed       int
+	Waiting      int
+	Unclear      LiftVideoCheckUnclear
+	Flags        []LiftVideoCheckFlagStats // only the flagged lifts
 }

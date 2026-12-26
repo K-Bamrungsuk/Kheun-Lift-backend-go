@@ -2127,6 +2127,66 @@ func (_c *MockLiftVideoCheckRepository_SaveUnchecked_Call) RunAndReturn(run func
 	return _c
 }
 
+// StatsForAdmin provides a mock function for the type MockLiftVideoCheckRepository
+func (_mock *MockLiftVideoCheckRepository) StatsForAdmin(ctx context.Context) (entity.LiftVideoCheckStats, error) {
+	ret := _mock.Called(ctx)
+
+	if len(ret) == 0 {
+		panic("no return value specified for StatsForAdmin")
+	}
+
+	var r0 entity.LiftVideoCheckStats
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context) (entity.LiftVideoCheckStats, error)); ok {
+		return returnFunc(ctx)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context) entity.LiftVideoCheckStats); ok {
+		r0 = returnFunc(ctx)
+	} else {
+		r0 = ret.Get(0).(entity.LiftVideoCheckStats)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context) error); ok {
+		r1 = returnFunc(ctx)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockLiftVideoCheckRepository_StatsForAdmin_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'StatsForAdmin'
+type MockLiftVideoCheckRepository_StatsForAdmin_Call struct {
+	*mock.Call
+}
+
+// StatsForAdmin is a helper method to define mock.On call
+//   - ctx context.Context
+func (_e *MockLiftVideoCheckRepository_Expecter) StatsForAdmin(ctx any) *MockLiftVideoCheckRepository_StatsForAdmin_Call {
+	return &MockLiftVideoCheckRepository_StatsForAdmin_Call{Call: _e.mock.On("StatsForAdmin", ctx)}
+}
+
+func (_c *MockLiftVideoCheckRepository_StatsForAdmin_Call) Run(run func(ctx context.Context)) *MockLiftVideoCheckRepository_StatsForAdmin_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockLiftVideoCheckRepository_StatsForAdmin_Call) Return(liftVideoCheckStats entity.LiftVideoCheckStats, err error) *MockLiftVideoCheckRepository_StatsForAdmin_Call {
+	_c.Call.Return(liftVideoCheckStats, err)
+	return _c
+}
+
+func (_c *MockLiftVideoCheckRepository_StatsForAdmin_Call) RunAndReturn(run func(ctx context.Context) (entity.LiftVideoCheckStats, error)) *MockLiftVideoCheckRepository_StatsForAdmin_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // NewMockPasswordResetRepository creates a new instance of MockPasswordResetRepository. It also registers a testing interface on the mock and a cleanup function to assert the mocks expectations.
 // The first argument is typically a *testing.T value.
 func NewMockPasswordResetRepository(t interface {
