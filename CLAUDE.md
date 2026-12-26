@@ -138,8 +138,11 @@ is not enough, then wait for approval.
     deleted before a decision is only in `lifts`. `flags` covers the `flagged` lifts only, one count per flag, and adds
     `confirmed`: the part of `rejected` whose category matches the flag (`*_mismatch` → `log_mismatch`, `spotter_touch` →
     `spotter_help`, `unrelated_video` and `video_unclear` → `video_problem`). `missed` is the `unflagged` lifts rejected
-    in one of those three categories. `overturned` is the auto-rejected lifts whose owner logged the same video again
-    and an admin saw a real lift in it: verified, or rejected for `range_of_motion`, `lockout` or `spotter_help`.
+    in one of those three categories. `overturned` is the auto-rejected lifts whose owner has another lift with
+    the same video, earlier or later, where an admin saw a real lift: verified, or rejected for `range_of_motion`,
+    `lockout` or `spotter_help`.
+    `unclear` is how often the AI could not tell `exercise`, `reps`, `weight` or `spotterTouch`; `outOf` is the lifts where
+    it saw a full rep. That raises no flag about it, so read `unflagged` together with it.
   - All four lists take `page` (from 1, default 1), 50 per page, and send `total` and `pageSize`
     in `data`; a page past the end is an empty list.
   - `reviewer`, `reviewedAt`, `deletedAt`, `videoCheck` (the AI result, null when the lift was never queued) and the
