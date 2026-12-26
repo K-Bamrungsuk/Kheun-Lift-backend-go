@@ -37,14 +37,16 @@ func Setup(
 	router.GET("/health", healthcheck.Handle)
 
 	// Public authentication
-	// Own limiter: sign-up sends mail and hashes, and a burst of it must not block login.
-	signupRateLimit := appmiddleware.RateLimit()
+	// These limits are per IP, and a whole gym can share one. Sign-up takes two requests per person.
+	// Own limiter: a burst of sign-ups must not block login.
+	signupRateLimit := appmiddleware.RateLimit(20)
 	router.POST("/auth/register", signupRateLimit, handlers.Auth.Register)
 	router.POST("/auth/register/verify", signupRateLimit, handlers.Auth.VerifyRegistration)
-	authRateLimit := appmiddleware.RateLimit()
+	// Wrong passwords have a stricter limit of their own in the handler.
+	authRateLimit := appmiddleware.RateLimit(30)
 	router.POST("/auth/login", authRateLimit, handlers.Auth.Login)
 	// Own limiter: a login burst must not block reset, and the reverse.
-	passwordRateLimit := appmiddleware.RateLimit()
+	passwordRateLimit := appmiddleware.RateLimit(5)
 	router.POST("/auth/password/forgot", passwordRateLimit, handlers.Auth.ForgotPassword)
 	router.POST("/auth/password/reset", passwordRateLimit, handlers.Auth.ResetPassword)
 
