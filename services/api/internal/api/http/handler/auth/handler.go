@@ -15,6 +15,7 @@ type Handler struct {
 	authUsecase   *authusecase.Usecase
 	sessionCookie middleware.SessionCookie
 	loginSlots    chan struct{}
+	loginFailures *middleware.RateLimiter
 }
 
 func New(authUsecase *authusecase.Usecase, sessionCookie middleware.SessionCookie) *Handler {
@@ -25,5 +26,6 @@ func New(authUsecase *authusecase.Usecase, sessionCookie middleware.SessionCooki
 		authUsecase:   authUsecase,
 		sessionCookie: sessionCookie,
 		loginSlots:    make(chan struct{}, 2),
+		loginFailures: middleware.NewRateLimiter(5, 15*time.Minute),
 	}
 }

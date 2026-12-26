@@ -47,6 +47,12 @@ func (handler *Handler) Login(c *gin.Context) {
 		return
 	}
 
+	// Per IP and email: people on one WiFi do not block each other, and a stranger cannot lock someone out.
+	failureKey := c.ClientIP() + " " + input.Email
+	if !handler.loginFailures.Take(c, failureKey) {
+		return
+	}
+
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 10*time.Second)
 	defer cancel()
 
@@ -55,6 +61,7 @@ func (handler *Handler) Login(c *gin.Context) {
 		fail(http.StatusUnauthorized, "Invalid email or password.")
 		return
 	}
+	handler.loginFailures.Refund(failureKey) // only wrong passwords count
 
 	if err != nil {
 		log.Printf("Login failed: %v", err)
