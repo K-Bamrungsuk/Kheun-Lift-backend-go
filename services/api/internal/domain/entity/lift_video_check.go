@@ -30,7 +30,7 @@ type LiftVideoCheck struct {
 
 type VideoCheckResult struct {
 	Flags         []string
-	Observation   json.RawMessage // stored as sent, only admins read it
+	Observation   json.RawMessage // stored as sent; the admin pages and the stats query read it
 	Model         string
 	PromptVersion string
 }
@@ -88,6 +88,15 @@ type LiftVideoCheckFlagStats struct {
 	Pending   int
 }
 
+// LiftVideoCheckUnclear is how often the AI could not tell one of these four. That raises no flag about it.
+type LiftVideoCheckUnclear struct {
+	OutOf        int // lifts where the AI saw at least one full rep
+	Exercise     int
+	Reps         int
+	Weight       int
+	SpotterTouch int
+}
+
 // LiftVideoCheckStats counts lifts, not calls to the video checker. Each lift is in one result.
 type LiftVideoCheckStats struct {
 	Flagged      LiftVideoCheckDecisions
@@ -98,5 +107,6 @@ type LiftVideoCheckStats struct {
 	CantOpen     int
 	Failed       int
 	Waiting      int
+	Unclear      LiftVideoCheckUnclear
 	Flags        []LiftVideoCheckFlagStats // only the flagged lifts
 }

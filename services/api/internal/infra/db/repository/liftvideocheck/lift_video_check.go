@@ -88,6 +88,7 @@ func (store *Repository) StatsForAdmin(ctx context.Context) (entity.LiftVideoChe
 		&stats.Flagged.Lifts, &stats.Flagged.Verified, &stats.Flagged.Rejected, &stats.Flagged.Pending,
 		&stats.Unflagged.Lifts, &stats.Unflagged.Verified, &stats.Unflagged.Rejected, &stats.Unflagged.Pending,
 		&stats.AutoRejected, &stats.Overturned, &stats.Missed, &stats.CantOpen, &stats.Failed, &stats.Waiting,
+		&stats.Unclear.OutOf, &stats.Unclear.Exercise, &stats.Unclear.Reps, &stats.Unclear.Weight, &stats.Unclear.SpotterTouch,
 	)
 	if err != nil {
 		return entity.LiftVideoCheckStats{}, err

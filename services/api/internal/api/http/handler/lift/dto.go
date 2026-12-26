@@ -219,6 +219,14 @@ type LiftVideoCheckFlagStatsResponse struct {
 	Pending   int    `json:"pending"`
 }
 
+type LiftVideoCheckUnclearResponse struct {
+	OutOf        int `json:"outOf"`
+	Exercise     int `json:"exercise"`
+	Reps         int `json:"reps"`
+	Weight       int `json:"weight"`
+	SpotterTouch int `json:"spotterTouch"`
+}
+
 type LiftVideoCheckStatsResponse struct {
 	Flagged      LiftVideoCheckDecisionsResponse   `json:"flagged"`
 	Unflagged    LiftVideoCheckDecisionsResponse   `json:"unflagged"`
@@ -228,6 +236,7 @@ type LiftVideoCheckStatsResponse struct {
 	CantOpen     int                               `json:"cantOpen"`
 	Failed       int                               `json:"failed"`
 	Waiting      int                               `json:"waiting"`
+	Unclear      LiftVideoCheckUnclearResponse     `json:"unclear"`
 	Flags        []LiftVideoCheckFlagStatsResponse `json:"flags"`
 }
 
@@ -245,6 +254,7 @@ func newLiftVideoCheckStatsResponse(stats entity.LiftVideoCheckStats) LiftVideoC
 		CantOpen:     stats.CantOpen,
 		Failed:       stats.Failed,
 		Waiting:      stats.Waiting,
+		Unclear:      LiftVideoCheckUnclearResponse(stats.Unclear),
 		Flags:        flags,
 	}
 }

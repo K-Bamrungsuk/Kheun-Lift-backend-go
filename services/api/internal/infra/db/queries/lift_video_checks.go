@@ -60,6 +60,7 @@ const LiftVideoAutoRejectedBefore = `
 const liftVideoCheckResultsForAdmin = `
 	WITH checked AS (
 		SELECT l."id", l."userId", l."videoUrl", l."rejectCategory"::text AS "category", c."flags",
+		       c."observation", (c."observation"->>'liftVisible')::boolean AS "liftVisible",
 		       CASE
 		           WHEN c."autoRejected" THEN 'auto_rejected'
 		           WHEN c."status" = 'done' AND cardinality(c."flags") > 0 THEN 'flagged'
@@ -80,6 +81,7 @@ const liftVideoCheckResultsForAdmin = `
 
 // The EXISTS finds a later lift with the same video, where an admin saw a real lift: verified, or rejected for how it was done.
 // Its pattern finds the video id in every link that youtubePattern in entity/video_url.go accepts; change them together.
+// The observation keys are the JSON names in ai-verifier's videocheck/dto.go: after a rename there, the counts go wrong silently.
 const CountLiftVideoCheckResultsForAdmin = liftVideoCheckResultsForAdmin + `
 	SELECT count(*) FILTER (WHERE "result" = 'flagged'),
 	       count(*) FILTER (WHERE "result" = 'flagged' AND "decision" = 'verified'),
@@ -100,7 +102,12 @@ const CountLiftVideoCheckResultsForAdmin = liftVideoCheckResultsForAdmin + `
 	           AND "category" IN ('log_mismatch', 'spotter_help', 'video_problem')),
 	       count(*) FILTER (WHERE "result" = 'cant_open'),
 	       count(*) FILTER (WHERE "result" = 'failed'),
-	       count(*) FILTER (WHERE "result" = 'waiting')
+	       count(*) FILTER (WHERE "result" = 'waiting'),
+	       count(*) FILTER (WHERE "liftVisible"),
+	       count(*) FILTER (WHERE "liftVisible" AND "observation"->>'exercise' = 'unclear'),
+	       count(*) FILTER (WHERE "liftVisible" AND "observation"->>'reps' IS NULL),
+	       count(*) FILTER (WHERE "liftVisible" AND "observation"->>'weightKg' IS NULL),
+	       count(*) FILTER (WHERE "liftVisible" AND "observation"->>'spotterTouch' = 'unclear')
 	FROM checked
 `
 
