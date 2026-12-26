@@ -172,6 +172,10 @@ func (usecase *Usecase) ListVideoCheckLogsForAdmin(ctx context.Context, outcome 
 	return entity.LiftVideoCheckLogPage{Logs: logs, Total: total, PageSize: pageSize, Counts: counts}, nil
 }
 
+func (usecase *Usecase) VideoCheckStatsForAdmin(ctx context.Context) (entity.LiftVideoCheckStats, error) {
+	return usecase.liftVideoCheckRepository.StatsForAdmin(ctx)
+}
+
 type UpdateStatusInput struct {
 	ReviewerID     int
 	CurrentStatus  string // the status the admin saw

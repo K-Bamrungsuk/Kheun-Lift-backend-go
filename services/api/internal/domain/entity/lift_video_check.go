@@ -69,3 +69,34 @@ type LiftVideoCheckLogPage struct {
 	PageSize int
 	Counts   LiftVideoCheckLogCounts
 }
+
+// LiftVideoCheckDecisions is what admins decided on a group of lifts. Rejected includes revoked lifts.
+// A lift that was deleted before a decision counts only in Lifts.
+type LiftVideoCheckDecisions struct {
+	Lifts    int
+	Verified int
+	Rejected int
+	Pending  int
+}
+
+type LiftVideoCheckFlagStats struct {
+	Flag      string
+	Lifts     int
+	Verified  int
+	Rejected  int
+	Confirmed int // the part of Rejected whose category matches the flag
+	Pending   int
+}
+
+// LiftVideoCheckStats counts lifts, not calls to the video checker. Each lift is in one result.
+type LiftVideoCheckStats struct {
+	Flagged      LiftVideoCheckDecisions
+	Unflagged    LiftVideoCheckDecisions
+	AutoRejected int
+	Overturned   int // auto-rejected, but an admin saw a real lift when the owner logged the same video again
+	Missed       int // unflagged, then rejected for something the AI has a flag for
+	CantOpen     int
+	Failed       int
+	Waiting      int
+	Flags        []LiftVideoCheckFlagStats // only the flagged lifts
+}

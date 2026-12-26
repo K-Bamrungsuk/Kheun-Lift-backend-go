@@ -203,6 +203,52 @@ func newLiftVideoCheckLogPageResponse(page entity.LiftVideoCheckLogPage) LiftVid
 	}
 }
 
+type LiftVideoCheckDecisionsResponse struct {
+	Lifts    int `json:"lifts"`
+	Verified int `json:"verified"`
+	Rejected int `json:"rejected"`
+	Pending  int `json:"pending"`
+}
+
+type LiftVideoCheckFlagStatsResponse struct {
+	Flag      string `json:"flag"`
+	Lifts     int    `json:"lifts"`
+	Verified  int    `json:"verified"`
+	Rejected  int    `json:"rejected"`
+	Confirmed int    `json:"confirmed"`
+	Pending   int    `json:"pending"`
+}
+
+type LiftVideoCheckStatsResponse struct {
+	Flagged      LiftVideoCheckDecisionsResponse   `json:"flagged"`
+	Unflagged    LiftVideoCheckDecisionsResponse   `json:"unflagged"`
+	AutoRejected int                               `json:"autoRejected"`
+	Overturned   int                               `json:"overturned"`
+	Missed       int                               `json:"missed"`
+	CantOpen     int                               `json:"cantOpen"`
+	Failed       int                               `json:"failed"`
+	Waiting      int                               `json:"waiting"`
+	Flags        []LiftVideoCheckFlagStatsResponse `json:"flags"`
+}
+
+func newLiftVideoCheckStatsResponse(stats entity.LiftVideoCheckStats) LiftVideoCheckStatsResponse {
+	flags := make([]LiftVideoCheckFlagStatsResponse, 0, len(stats.Flags))
+	for _, flag := range stats.Flags {
+		flags = append(flags, LiftVideoCheckFlagStatsResponse(flag))
+	}
+	return LiftVideoCheckStatsResponse{
+		Flagged:      LiftVideoCheckDecisionsResponse(stats.Flagged),
+		Unflagged:    LiftVideoCheckDecisionsResponse(stats.Unflagged),
+		AutoRejected: stats.AutoRejected,
+		Overturned:   stats.Overturned,
+		Missed:       stats.Missed,
+		CantOpen:     stats.CantOpen,
+		Failed:       stats.Failed,
+		Waiting:      stats.Waiting,
+		Flags:        flags,
+	}
+}
+
 type UpdateLiftStatusRequest struct {
 	CurrentStatus string  `json:"currentStatus"`
 	Status        string  `json:"status"`
