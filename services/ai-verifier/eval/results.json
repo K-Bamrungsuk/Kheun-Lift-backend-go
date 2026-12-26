@@ -1,4 +1,28 @@
 {
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=7BvG3B0Buds": {
+    "observation": {
+      "summary": "A woman is dancing in a room.",
+      "content": "unrelated",
+      "liftVisible": false,
+      "exercise": "unclear",
+      "reps": null,
+      "weightKg": null,
+      "spotterTouch": "unclear"
+    },
+    "unrelated": true
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=9-cj-X8MQGc": {
+    "observation": {
+      "summary": "A man deadlifts a heavy barbell in the gym.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "deadlift",
+      "reps": 1,
+      "weightKg": null,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
   "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=9TsMfnVcc7I": {
     "observation": {
       "summary": "A man shows how to cook pasta in a kitchen.",
@@ -10,6 +34,66 @@
       "spotterTouch": "unclear"
     },
     "unrelated": true
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=GkIDFeb9TVg": {
+    "observation": {
+      "summary": "This video shows a compilation of funny interactions between cats and dogs.",
+      "content": "unrelated",
+      "liftVisible": false,
+      "exercise": "unclear",
+      "reps": null,
+      "weightKg": null,
+      "spotterTouch": "unclear"
+    },
+    "unrelated": true
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=HBNF9kD0KHA": {
+    "observation": {
+      "summary": "A man demonstrates how to lift U-Haul boxes properly.",
+      "content": "unrelated",
+      "liftVisible": false,
+      "exercise": "unclear",
+      "reps": null,
+      "weightKg": null,
+      "spotterTouch": "unclear"
+    },
+    "unrelated": true
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=KhgaiFzZWrE": {
+    "observation": {
+      "summary": "A woman performs a clean and jerk lift in the gym.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "other",
+      "reps": 1,
+      "weightKg": 220,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=KxYYqN10NNk": {
+    "observation": {
+      "summary": "A lifter performs squats in the gym.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "squat",
+      "reps": 3,
+      "weightKg": null,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=NC_ES2b44vI": {
+    "observation": {
+      "summary": "A man performs a bench press in the gym.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "bench_press",
+      "reps": 2,
+      "weightKg": null,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
   },
   "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=NK-VV6Wdj7o": {
     "observation": {
@@ -35,6 +119,18 @@
     },
     "unrelated": true
   },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=Pg1ZIEfaOxU": {
+    "observation": {
+      "summary": "A man performs a bench press in a home gym with a spotter present.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "bench_press",
+      "reps": 1,
+      "weightKg": null,
+      "spotterTouch": "yes"
+    },
+    "unrelated": false
+  },
   "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=PnbE-StoWhU": {
     "observation": {
       "summary": "This video shows a powerlifter successfully performing a squat at a competition.",
@@ -47,9 +143,117 @@
     },
     "unrelated": false
   },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=RB9UcBkJhTI": {
+    "observation": {
+      "summary": "A man performs a barbell squat in the gym.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "squat",
+      "reps": 1,
+      "weightKg": null,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=SCLVvNzaktM": {
+    "observation": {
+      "summary": "A man performs bench press repetitions with the assistance of a spotter in a gym.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "bench_press",
+      "reps": 1,
+      "weightKg": null,
+      "spotterTouch": "yes"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=T1kg17Zx04Y": {
+    "observation": {
+      "summary": "A man is performing a bench press with a spotter in a gym.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "bench_press",
+      "reps": 1,
+      "weightKg": null,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=Td-QFwNv6dE": {
+    "observation": {
+      "summary": "A lifter performs a deadlift in the gym.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "deadlift",
+      "reps": 1,
+      "weightKg": 320,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=UklJS08pidc": {
+    "observation": {
+      "summary": "This video shows a powerlifting competition where athletes perform squats on stage.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "squat",
+      "reps": 1,
+      "weightKg": null,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
   "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=V8rYMv_s8wg": {
     "observation": {
       "summary": "This video is a promotional trailer for the movie Minecraft.",
+      "content": "unrelated",
+      "liftVisible": false,
+      "exercise": "unclear",
+      "reps": null,
+      "weightKg": null,
+      "spotterTouch": "unclear"
+    },
+    "unrelated": true
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=Xb-g-kmjnXw": {
+    "observation": {
+      "summary": "A woman performs bench press repetitions in a gym with a spotter.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "bench_press",
+      "reps": 4,
+      "weightKg": null,
+      "spotterTouch": "yes"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=YpCuLheTd1g": {
+    "observation": {
+      "summary": "A man performs a deadlift in a gym.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "deadlift",
+      "reps": 1,
+      "weightKg": null,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=aFWdx73csfM": {
+    "observation": {
+      "summary": "A young man performs a bench press in a gym.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "bench_press",
+      "reps": 1,
+      "weightKg": null,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=c_yOXufO5wg": {
+    "observation": {
+      "summary": "A physical therapist demonstrates how to correctly lift a box from the floor.",
       "content": "unrelated",
       "liftVisible": false,
       "exercise": "unclear",
@@ -83,6 +287,114 @@
     },
     "unrelated": true
   },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=eExOY18_nes": {
+    "observation": {
+      "summary": "A man performs a deadlift in a gym.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "deadlift",
+      "reps": 1,
+      "weightKg": null,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=eFWb3VMwd4I": {
+    "observation": {
+      "summary": "This video shows a compilation of basketball dunks.",
+      "content": "unrelated",
+      "liftVisible": false,
+      "exercise": "unclear",
+      "reps": null,
+      "weightKg": null,
+      "spotterTouch": "unclear"
+    },
+    "unrelated": true
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=f4zwetQ4W7Y": {
+    "observation": {
+      "summary": "This video shows a compilation of impressive goals scored by various football players.",
+      "content": "unrelated",
+      "liftVisible": false,
+      "exercise": "unclear",
+      "reps": null,
+      "weightKg": null,
+      "spotterTouch": "unclear"
+    },
+    "unrelated": true
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=gfjYlpR6KAY": {
+    "observation": {
+      "summary": "An older man attempts a squat in a gym setting before the video cuts off abruptly.",
+      "content": "training",
+      "liftVisible": false,
+      "exercise": "squat",
+      "reps": null,
+      "weightKg": null,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=hDjYkVNO7oU": {
+    "observation": {
+      "summary": "A man performs a deadlift in a gym.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "deadlift",
+      "reps": 1,
+      "weightKg": null,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=hh2w_MYwS28": {
+    "observation": {
+      "summary": "A compilation of various clips featuring funny and cute cats.",
+      "content": "unrelated",
+      "liftVisible": false,
+      "exercise": "unclear",
+      "reps": null,
+      "weightKg": null,
+      "spotterTouch": "unclear"
+    },
+    "unrelated": true
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=hhZwrbsFw2A": {
+    "observation": {
+      "summary": "A person dances in a studio.",
+      "content": "unrelated",
+      "liftVisible": false,
+      "exercise": "unclear",
+      "reps": null,
+      "weightKg": null,
+      "spotterTouch": "unclear"
+    },
+    "unrelated": true
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=iXJrvEQ3DQs": {
+    "observation": {
+      "summary": "A man fails a heavy leg press and is rescued by a spotter.",
+      "content": "training",
+      "liftVisible": false,
+      "exercise": "other",
+      "reps": null,
+      "weightKg": null,
+      "spotterTouch": "yes"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=iqHng3djWZY": {
+    "observation": {
+      "summary": "This video shows an industrial crane operating outdoors.",
+      "content": "unrelated",
+      "liftVisible": false,
+      "exercise": "unclear",
+      "reps": null,
+      "weightKg": null,
+      "spotterTouch": "unclear"
+    },
+    "unrelated": true
+  },
   "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=jKa25OWL9zM": {
     "observation": {
       "summary": "A man is performing bench press training in a gym with spotters assisting.",
@@ -107,6 +419,66 @@
     },
     "unrelated": true
   },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=lrohqaRwMsk": {
+    "observation": {
+      "summary": "A lifter attempts a squat with a heavy load and fails.",
+      "content": "training",
+      "liftVisible": false,
+      "exercise": "squat",
+      "reps": null,
+      "weightKg": null,
+      "spotterTouch": "yes"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=mMr6oHfCj9Q": {
+    "observation": {
+      "summary": "A man performs a squat set with 100 kilograms in a gym.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "squat",
+      "reps": 5,
+      "weightKg": 100,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=mN0VuHnzpkg": {
+    "observation": {
+      "summary": "A woman performs a bench press in the gym with a spotter assisting.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "bench_press",
+      "reps": 1,
+      "weightKg": 70,
+      "spotterTouch": "yes"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=ooPwGU_B0uQ": {
+    "observation": {
+      "summary": "A man performs a deadlift in a powerlifting setting.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "deadlift",
+      "reps": 1,
+      "weightKg": 226.8,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=qv4LyN2ZZIU": {
+    "observation": {
+      "summary": "A man demonstrates deadlift training in his basement gym after upgrading the lighting.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "deadlift",
+      "reps": 4,
+      "weightKg": 250,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
   "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=uai4iOWUHFU": {
     "observation": {
       "summary": "A person performs barbell squats in a home gym.",
@@ -114,6 +486,54 @@
       "liftVisible": true,
       "exercise": "squat",
       "reps": 1,
+      "weightKg": null,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=vQleKhd_ZXU": {
+    "observation": {
+      "summary": "A man is performing barbell squats in the gym.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "squat",
+      "reps": 1,
+      "weightKg": null,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=w37OsX0IjJE": {
+    "observation": {
+      "summary": "This video shows piano sheet music scrolling on a green background.",
+      "content": "unrelated",
+      "liftVisible": false,
+      "exercise": "unclear",
+      "reps": null,
+      "weightKg": null,
+      "spotterTouch": "unclear"
+    },
+    "unrelated": true
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=wYcDPYD1a7Q": {
+    "observation": {
+      "summary": "This video is a motivational montage showcasing powerlifters training hard in the gym and performing heavy lifts at competitions.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "squat",
+      "reps": 1,
+      "weightKg": null,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=x_e9xhQrIDM": {
+    "observation": {
+      "summary": "A man performs bench press training in a gym.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "bench_press",
+      "reps": 10,
       "weightKg": null,
       "spotterTouch": "no"
     },
