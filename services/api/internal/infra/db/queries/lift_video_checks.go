@@ -79,7 +79,7 @@ const liftVideoCheckResultsForAdmin = `
 	)
 `
 
-// The EXISTS finds a later lift with the same video, where an admin saw a real lift: verified, or rejected for how it was done.
+// The EXISTS finds another lift with the same video, where an admin saw a real lift: verified, or rejected for how it was done.
 // Its pattern finds the video id in every link that youtubePattern in entity/video_url.go accepts; change them together.
 // The observation keys are the JSON names in ai-verifier's videocheck/dto.go: after a rename there, the counts go wrong silently.
 const CountLiftVideoCheckResultsForAdmin = liftVideoCheckResultsForAdmin + `
@@ -93,10 +93,10 @@ const CountLiftVideoCheckResultsForAdmin = liftVideoCheckResultsForAdmin + `
 	       count(*) FILTER (WHERE "result" = 'unflagged' AND "decision" = 'pending'),
 	       count(*) FILTER (WHERE "result" = 'auto_rejected'),
 	       count(*) FILTER (WHERE "result" = 'auto_rejected' AND EXISTS (
-	           SELECT 1 FROM "Lifts" again
-	           WHERE again."userId" = checked."userId" AND again."id" > checked."id"
-	             AND (again."status" = 'verified' OR again."rejectCategory" IN ('range_of_motion', 'lockout', 'spotter_help'))
-	             AND strpos(again."videoUrl", substring(checked."videoUrl" FROM '(?:[?&]v=|/)([A-Za-z0-9_-]{11})(?:[?&#/]|$)')) > 0
+	           SELECT 1 FROM "Lifts" other
+	           WHERE other."userId" = checked."userId"
+	             AND (other."status" = 'verified' OR other."rejectCategory" IN ('range_of_motion', 'lockout', 'spotter_help'))
+	             AND strpos(other."videoUrl", substring(checked."videoUrl" FROM '(?:[?&]v=|/)([A-Za-z0-9_-]{11})(?:[?&#/]|$)')) > 0
 	       )),
 	       count(*) FILTER (WHERE "result" = 'unflagged' AND "decision" = 'rejected'
 	           AND "category" IN ('log_mismatch', 'spotter_help', 'video_problem')),

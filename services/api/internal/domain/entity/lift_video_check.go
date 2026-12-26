@@ -102,7 +102,7 @@ type LiftVideoCheckStats struct {
 	Flagged      LiftVideoCheckDecisions
 	Unflagged    LiftVideoCheckDecisions
 	AutoRejected int
-	Overturned   int // auto-rejected, but an admin saw a real lift when the owner logged the same video again
+	Overturned   int // auto-rejected, but an admin saw a real lift in the same video on another lift of the owner
 	Missed       int // unflagged, then rejected for something the AI has a flag for
 	CantOpen     int
 	Failed       int
