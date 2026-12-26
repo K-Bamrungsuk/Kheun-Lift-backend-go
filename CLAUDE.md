@@ -108,7 +108,8 @@ is not enough, then wait for approval.
   once `R2_BUCKET` is set), so links cannot be guessed, but anyone who has a link can open it.
   `DELETE /users/me` deletes the photo before the account: if R2 fails it answers 500 and the account stays.
 - Mock users and lifts live in `seeds/` and run only via `make seed` (local
-  dev). `make migrate` never loads them.
+  dev). `make migrate` never loads them. Password `password123`: `admin@seed.example.com` is an admin,
+  `m83_001@seed.example.com` has a lift in every status.
 - Admins (`Users.role = 'admin'`, set by SQL in the Neon console) use `/admin/*`:
   - `GET /admin/lifts?status=&exerciseId=&search=&page=`: default `pending`, oldest first; other
     statuses and `all` newest first. `search` matches the lift's owner with the same rules as
