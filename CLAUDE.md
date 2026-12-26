@@ -131,6 +131,15 @@ is not enough, then wait for approval.
     (default), `checked`, `auto_rejected` or `failed` (any error code). Each log carries its `lift` like the lists
     above, deleted ones included. `data` is `{logs, total, pageSize, counts}`: `total` follows `outcome`,
     `counts` (`checked`, `autoRejected`, `failed`) ignores it.
+  - `GET /admin/video-check-stats`: how the AI check performs, per lift and not per call, deleted lifts included. Each lift
+    is in one result: `flagged`, `unflagged`, `autoRejected`, `cantOpen` (error `unsupported_video`: private, unlisted or
+    deleted), `failed` (any other error, unlike the logs) or `waiting` (`skipped` is not counted).
+    `flagged`, `unflagged` and each row of `flags` carry `lifts`, `verified`, `rejected` (revoked too) and `pending`; a lift
+    deleted before a decision is only in `lifts`. `flags` covers the `flagged` lifts only, one count per flag, and adds
+    `confirmed`: the part of `rejected` whose category matches the flag (`*_mismatch` → `log_mismatch`, `spotter_touch` →
+    `spotter_help`, `unrelated_video` and `video_unclear` → `video_problem`). `missed` is the `unflagged` lifts rejected
+    in one of those three categories. `overturned` is the auto-rejected lifts whose owner logged the same video again
+    and an admin saw a real lift in it: verified, or rejected for `range_of_motion`, `lockout` or `spotter_help`.
   - All four lists take `page` (from 1, default 1), 50 per page, and send `total` and `pageSize`
     in `data`; a page past the end is an empty list.
   - `reviewer`, `reviewedAt`, `deletedAt`, `videoCheck` (the AI result, null when the lift was never queued) and the
@@ -176,5 +185,6 @@ rules and the order for adding a feature.
 - Lifts are soft-deleted. Every query that reads or updates `"Lifts"` needs
   `"deletedAt" IS NULL`, except the admin history (`ListLiftsByUserForAdmin`,
   `CountLiftsByUserForAdmin`, `ListLiftVideoCheckLogsForAdmin`), the `deleted` count in `liftCountColumnsForAdmin`, the video check's
-  `ClaimLiftVideoCheck`, `lockLiftForVideoCheck` and `LiftVideoAutoRejectedBefore`, and
+  `ClaimLiftVideoCheck`, `lockLiftForVideoCheck` and `LiftVideoAutoRejectedBefore`, its stats
+  (`CountLiftVideoCheckResultsForAdmin`, `CountLiftVideoCheckFlagsForAdmin`), and
   queries on ids already filtered in the same statement or transaction.
