@@ -1,0 +1,122 @@
+{
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=9TsMfnVcc7I": {
+    "observation": {
+      "summary": "A man shows how to cook pasta in a kitchen.",
+      "content": "unrelated",
+      "liftVisible": false,
+      "exercise": "unclear",
+      "reps": null,
+      "weightKg": null,
+      "spotterTouch": "unclear"
+    },
+    "unrelated": true
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=NK-VV6Wdj7o": {
+    "observation": {
+      "summary": "A man performs a bench press on a makeshift home gym bench.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "bench_press",
+      "reps": 1,
+      "weightKg": null,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=OGt6s3C-mV4": {
+    "observation": {
+      "summary": "This video shows a compilation of cats acting mischievous and funny.",
+      "content": "unrelated",
+      "liftVisible": false,
+      "exercise": "unclear",
+      "reps": null,
+      "weightKg": null,
+      "spotterTouch": "unclear"
+    },
+    "unrelated": true
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=PnbE-StoWhU": {
+    "observation": {
+      "summary": "This video shows a powerlifter successfully performing a squat at a competition.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "squat",
+      "reps": 1,
+      "weightKg": 300,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=V8rYMv_s8wg": {
+    "observation": {
+      "summary": "This video is a promotional trailer for the movie Minecraft.",
+      "content": "unrelated",
+      "liftVisible": false,
+      "exercise": "unclear",
+      "reps": null,
+      "weightKg": null,
+      "spotterTouch": "unclear"
+    },
+    "unrelated": true
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=cr_goxLqGVM": {
+    "observation": {
+      "summary": "A man performs a deadlift in the gym.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "deadlift",
+      "reps": 1,
+      "weightKg": null,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=dQw4w9WgXcQ": {
+    "observation": {
+      "summary": "This video shows a music performance featuring singing and dancing.",
+      "content": "unrelated",
+      "liftVisible": false,
+      "exercise": "unclear",
+      "reps": null,
+      "weightKg": null,
+      "spotterTouch": "unclear"
+    },
+    "unrelated": true
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=jKa25OWL9zM": {
+    "observation": {
+      "summary": "A man is performing bench press training in a gym with spotters assisting.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "bench_press",
+      "reps": 3,
+      "weightKg": null,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=jNQXAC9IVRw": {
+    "observation": {
+      "summary": "A man is talking to the camera in front of an elephant enclosure.",
+      "content": "unrelated",
+      "liftVisible": false,
+      "exercise": "unclear",
+      "reps": null,
+      "weightKg": null,
+      "spotterTouch": "unclear"
+    },
+    "unrelated": true
+  },
+  "gemini-3.5-flash-lite c761bccc https://www.youtube.com/watch?v=uai4iOWUHFU": {
+    "observation": {
+      "summary": "A person performs barbell squats in a home gym.",
+      "content": "training",
+      "liftVisible": true,
+      "exercise": "squat",
+      "reps": 1,
+      "weightKg": null,
+      "spotterTouch": "no"
+    },
+    "unrelated": false
+  }
+}
