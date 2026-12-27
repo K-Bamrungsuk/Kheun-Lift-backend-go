@@ -105,6 +105,13 @@ is not enough, then wait for approval.
   `(total - rank) * 100 / (total - 1)` truncated: null without a rank, under 10 lifters, at rank 1
   or when it is 0. `/exercises` and `/leaderboards/me` are ordered by id, which is Squat, Bench Press,
   Deadlift; the frontend opens the first one.
+- A lifter is only on the boards of their current weight class. Changing class (body weight or gender) sets `"retiredAt"` on
+  their pending and verified lifts for good: going back does not restore them. `PATCH /users/me` then needs
+  `confirmClassChange: true` (409 otherwise, and nothing is saved); getting a first class does not.
+  `GET /weight-classes?gender=&bodyWeight=` returns only the class that fits, so the frontend can warn first.
+  Retired lifts keep their `status`, so they still show and count as personal records. Every lift carries `retiredAt`
+  except leaderboard entries. `POST /lifts` skips retired lifts in the duplicate check, but answers 409 when one of
+  them, deleted or not, has the same exercise and video.
 - `POST /auth/register/verify` needs `termsAccepted: true` (400 otherwise) and stores the time in
   `Users.termsAcceptedAt`. It is NULL for older accounts and no endpoint returns it. The agreement text lives in the frontend.
 - Profile photos sit in a public R2 bucket. Their key is an HMAC of the user id with `PROFILE_IMAGE_KEY_SECRET` (required
@@ -193,5 +200,5 @@ rules and the order for adding a feature.
   `"deletedAt" IS NULL`, except the admin history (`ListLiftsByUserForAdmin`,
   `CountLiftsByUserForAdmin`, `ListLiftVideoCheckLogsForAdmin`), the `deleted` count in `liftCountColumnsForAdmin`, the video check's
   `ClaimLiftVideoCheck`, `lockLiftForVideoCheck` and `LiftVideoAutoRejectedBefore`, its stats
-  (`CountLiftVideoCheckResultsForAdmin`, `CountLiftVideoCheckFlagsForAdmin`), and
+  (`CountLiftVideoCheckResultsForAdmin`, `CountLiftVideoCheckFlagsForAdmin`), `RetireLiftsByUser`, `RetiredLiftVideoExists`, and
   queries on ids already filtered in the same statement or transaction.
