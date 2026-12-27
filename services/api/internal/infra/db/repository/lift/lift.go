@@ -29,7 +29,7 @@ func scanLift(row pgx.Row, extra ...any) (entity.Lift, error) {
 	err := row.Scan(append([]any{
 		&lift.ID, &lift.UserID, &lift.ExerciseID, &lift.WeightClassID,
 		&lift.Weight, &lift.Reps, &lift.BodyWeight, &lift.Caption, &lift.VideoURL,
-		&lift.Status, &lift.RejectCategory, &lift.RejectReason, &lift.CreatedAt, &lift.UpdatedAt,
+		&lift.Status, &lift.RejectCategory, &lift.RejectReason, &lift.RetiredAt, &lift.CreatedAt, &lift.UpdatedAt,
 		&lift.User.Username, &lift.User.ProfileImage, &lift.Exercise.Name,
 		&lift.WeightClass.Name, &lift.WeightClass.Gender,
 	}, extra...)...)
@@ -191,6 +191,17 @@ func (store *Repository) Exists(ctx context.Context, userID int, exerciseID int3
 	var exists bool
 	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.LiftExists, userID, exerciseID, weight, reps).Scan(&exists)
 	return exists, err
+}
+
+func (store *Repository) RetiredVideoExists(ctx context.Context, userID int, exerciseID int32, videoID string) (bool, error) {
+	var exists bool
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.RetiredLiftVideoExists, userID, exerciseID, videoID).Scan(&exists)
+	return exists, err
+}
+
+func (store *Repository) RetireByUser(ctx context.Context, userID int) error {
+	_, err := db.Executor(ctx, store.pool).Exec(ctx, queries.RetireLiftsByUser, userID)
+	return err
 }
 
 func (store *Repository) Insert(ctx context.Context, lift entity.Lift) (entity.Lift, error) {

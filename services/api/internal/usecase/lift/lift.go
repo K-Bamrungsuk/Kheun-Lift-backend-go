@@ -74,6 +74,16 @@ func (usecase *Usecase) Create(ctx context.Context, userID int, input CreateInpu
 			return errs.ErrLiftDuplicate
 		}
 
+		// The handler has already refused anything but a YouTube link.
+		videoID, _ := entity.YouTubeVideoID(*input.VideoURL)
+		exists, err = usecase.liftRepository.RetiredVideoExists(ctx, userID, input.ExerciseID, videoID)
+		if err != nil {
+			return err
+		}
+		if exists {
+			return errs.ErrLiftVideoRetired
+		}
+
 		weightClass, err := usecase.weightClassRepository.FindByProfile(ctx, *gender, *bodyWeight)
 		if err != nil {
 			return err

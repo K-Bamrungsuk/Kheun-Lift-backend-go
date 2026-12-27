@@ -20,20 +20,21 @@ type UpdateLiftRequest struct {
 }
 
 type LiftResponse struct {
-	ID             int       `json:"id"`
-	UserID         int       `json:"userId"`
-	ExerciseID     int       `json:"exerciseId"`
-	WeightClassID  int       `json:"weightClassId"`
-	Weight         float64   `json:"weight"`
-	Reps           int       `json:"reps"`
-	BodyWeight     *float64  `json:"bodyWeight"`
-	Caption        *string   `json:"caption"`
-	VideoURL       *string   `json:"videoUrl"`
-	Status         string    `json:"status"`
-	RejectCategory *string   `json:"rejectCategory"`
-	RejectReason   *string   `json:"rejectReason"`
-	CreatedAt      time.Time `json:"createdAt"`
-	UpdatedAt      time.Time `json:"updatedAt"`
+	ID             int        `json:"id"`
+	UserID         int        `json:"userId"`
+	ExerciseID     int        `json:"exerciseId"`
+	WeightClassID  int        `json:"weightClassId"`
+	Weight         float64    `json:"weight"`
+	Reps           int        `json:"reps"`
+	BodyWeight     *float64   `json:"bodyWeight"`
+	Caption        *string    `json:"caption"`
+	VideoURL       *string    `json:"videoUrl"`
+	Status         string     `json:"status"`
+	RejectCategory *string    `json:"rejectCategory"`
+	RejectReason   *string    `json:"rejectReason"`
+	RetiredAt      *time.Time `json:"retiredAt"`
+	CreatedAt      time.Time  `json:"createdAt"`
+	UpdatedAt      time.Time  `json:"updatedAt"`
 	User           struct {
 		Username     string  `json:"username"`
 		ProfileImage *string `json:"profileImage"`

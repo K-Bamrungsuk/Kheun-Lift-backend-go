@@ -1453,6 +1453,141 @@ func (_c *MockLiftRepository_LockStatus_Call) RunAndReturn(run func(ctx context.
 	return _c
 }
 
+// RetireByUser provides a mock function for the type MockLiftRepository
+func (_mock *MockLiftRepository) RetireByUser(ctx context.Context, userID int) error {
+	ret := _mock.Called(ctx, userID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for RetireByUser")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int) error); ok {
+		r0 = returnFunc(ctx, userID)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockLiftRepository_RetireByUser_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'RetireByUser'
+type MockLiftRepository_RetireByUser_Call struct {
+	*mock.Call
+}
+
+// RetireByUser is a helper method to define mock.On call
+//   - ctx context.Context
+//   - userID int
+func (_e *MockLiftRepository_Expecter) RetireByUser(ctx any, userID any) *MockLiftRepository_RetireByUser_Call {
+	return &MockLiftRepository_RetireByUser_Call{Call: _e.mock.On("RetireByUser", ctx, userID)}
+}
+
+func (_c *MockLiftRepository_RetireByUser_Call) Run(run func(ctx context.Context, userID int)) *MockLiftRepository_RetireByUser_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int
+		if args[1] != nil {
+			arg1 = args[1].(int)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockLiftRepository_RetireByUser_Call) Return(err error) *MockLiftRepository_RetireByUser_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockLiftRepository_RetireByUser_Call) RunAndReturn(run func(ctx context.Context, userID int) error) *MockLiftRepository_RetireByUser_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// RetiredVideoExists provides a mock function for the type MockLiftRepository
+func (_mock *MockLiftRepository) RetiredVideoExists(ctx context.Context, userID int, exerciseID int32, videoID string) (bool, error) {
+	ret := _mock.Called(ctx, userID, exerciseID, videoID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for RetiredVideoExists")
+	}
+
+	var r0 bool
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int, int32, string) (bool, error)); ok {
+		return returnFunc(ctx, userID, exerciseID, videoID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int, int32, string) bool); ok {
+		r0 = returnFunc(ctx, userID, exerciseID, videoID)
+	} else {
+		r0 = ret.Get(0).(bool)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, int, int32, string) error); ok {
+		r1 = returnFunc(ctx, userID, exerciseID, videoID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockLiftRepository_RetiredVideoExists_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'RetiredVideoExists'
+type MockLiftRepository_RetiredVideoExists_Call struct {
+	*mock.Call
+}
+
+// RetiredVideoExists is a helper method to define mock.On call
+//   - ctx context.Context
+//   - userID int
+//   - exerciseID int32
+//   - videoID string
+func (_e *MockLiftRepository_Expecter) RetiredVideoExists(ctx any, userID any, exerciseID any, videoID any) *MockLiftRepository_RetiredVideoExists_Call {
+	return &MockLiftRepository_RetiredVideoExists_Call{Call: _e.mock.On("RetiredVideoExists", ctx, userID, exerciseID, videoID)}
+}
+
+func (_c *MockLiftRepository_RetiredVideoExists_Call) Run(run func(ctx context.Context, userID int, exerciseID int32, videoID string)) *MockLiftRepository_RetiredVideoExists_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int
+		if args[1] != nil {
+			arg1 = args[1].(int)
+		}
+		var arg2 int32
+		if args[2] != nil {
+			arg2 = args[2].(int32)
+		}
+		var arg3 string
+		if args[3] != nil {
+			arg3 = args[3].(string)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+			arg3,
+		)
+	})
+	return _c
+}
+
+func (_c *MockLiftRepository_RetiredVideoExists_Call) Return(b bool, err error) *MockLiftRepository_RetiredVideoExists_Call {
+	_c.Call.Return(b, err)
+	return _c
+}
+
+func (_c *MockLiftRepository_RetiredVideoExists_Call) RunAndReturn(run func(ctx context.Context, userID int, exerciseID int32, videoID string) (bool, error)) *MockLiftRepository_RetiredVideoExists_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // UpdateCaption provides a mock function for the type MockLiftRepository
 func (_mock *MockLiftRepository) UpdateCaption(ctx context.Context, id int32, userID int, caption string) (entity.Lift, error) {
 	ret := _mock.Called(ctx, id, userID, caption)

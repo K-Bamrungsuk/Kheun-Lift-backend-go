@@ -15,6 +15,7 @@ type Lift struct {
 	Status         string
 	RejectCategory *string
 	RejectReason   *string
+	RetiredAt      *time.Time // set when the owner changed weight class: off the leaderboard for good
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
 	User           struct {

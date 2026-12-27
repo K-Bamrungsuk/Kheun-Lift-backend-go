@@ -2,7 +2,7 @@ package queries
 
 const liftColumns = `
 	SELECT l."id", l."userId", l."exerciseId", l."weightClassId",
-	       l."weight", l."reps", l."bodyWeight", l."caption", l."videoUrl", l."status", l."rejectCategory", l."rejectReason",
+	       l."weight", l."reps", l."bodyWeight", l."caption", l."videoUrl", l."status", l."rejectCategory", l."rejectReason", l."retiredAt",
 	       l."createdAt", l."updatedAt", u."username", u."profileImage", e."name", w."name", w."gender"
 `
 
@@ -103,8 +103,24 @@ const LiftExists = `
 		WHERE "userId" = $1 AND "exerciseId" = $2
 		  AND "weight" = $3 AND "reps" = $4
 		  AND "status" NOT IN ('rejected', 'revoked')
-		  AND "deletedAt" IS NULL
+		  AND "deletedAt" IS NULL AND "retiredAt" IS NULL
 	)
+`
+
+// Deleted lifts count on purpose, so deleting a lift before changing class does not free its video.
+const RetiredLiftVideoExists = `
+	SELECT EXISTS (
+		SELECT 1 FROM "Lifts"
+		WHERE "userId" = $1 AND "exerciseId" = $2 AND "retiredAt" IS NOT NULL
+		  AND strpos("videoUrl", $3) > 0
+	)
+`
+
+// Deleted lifts are retired too, for RetiredLiftVideoExists.
+const RetireLiftsByUser = `
+	UPDATE "Lifts"
+	SET "retiredAt" = CURRENT_TIMESTAMP, "updatedAt" = CURRENT_TIMESTAMP
+	WHERE "userId" = $1 AND "status" IN ('pending', 'verified') AND "retiredAt" IS NULL
 `
 
 const InsertLift = `

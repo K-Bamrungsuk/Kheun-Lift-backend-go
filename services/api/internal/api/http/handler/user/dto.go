@@ -26,6 +26,8 @@ type UpdateUserRequest struct {
 	Height      Optional[float64] `json:"height"`
 	Gender      Optional[string]  `json:"gender"`
 	DateOfBirth Optional[string]  `json:"dateOfBirth"`
+	// Must be true when the update moves the user to another weight class.
+	ConfirmClassChange bool `json:"confirmClassChange"`
 }
 
 type PublicUserResponse struct {
