@@ -38,30 +38,42 @@ const liftJoinsForAdmin = liftJoins + `LEFT JOIN "Users" r ON r."id" = l."review
 	LEFT JOIN "LiftVideoChecks" c ON c."liftId" = l."id"
 `
 
-// $1 is the owner search; a NULL status or exercise means no filter.
-const liftFilterForAdmin = userSearchForAdmin + ` AND ($2::"LiftStatus" IS NULL OR l."status" = $2) AND ($3::integer IS NULL OR l."exerciseId" = $3) AND l."deletedAt" IS NULL`
-
-// Ids follow insert order: the pending queue is oldest first, everything else is newest first.
-const ListLiftsOldestForAdmin = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `
-	WHERE ` + liftFilterForAdmin + `
-	ORDER BY l."id"
-	LIMIT $4 OFFSET $5
+// $1 is the owner search; a NULL filter matches every lift.
+const liftFilterForAdmin = userSearchForAdmin + `
+	  AND ($2::"LiftStatus" IS NULL OR l."status" = $2)
+	  AND ($3::integer IS NULL OR l."exerciseId" = $3)
+	  AND ($4::"Gender" IS NULL OR w."gender" = $4)
+	  AND ($5::integer IS NULL OR l."weightClassId" = $5)
+	  AND ($6::text IS NULL OR CASE $6
+	      WHEN 'flagged' THEN c."status" = 'done' AND cardinality(c."flags") > 0
+	      WHEN 'unflagged' THEN c."status" = 'done' AND cardinality(c."flags") = 0
+	      WHEN 'failed' THEN c."status" = 'failed'
+	      WHEN 'none' THEN c."status" IS NULL OR c."status" NOT IN ('done', 'failed')
+	      ELSE $6 = ANY(c."flags")
+	  END)
+	  AND ($7::boolean IS NULL OR (l."retiredAt" IS NOT NULL) = $7)
+	  AND l."deletedAt" IS NULL
 `
 
-const ListLiftsNewestForAdmin = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `
-	WHERE ` + liftFilterForAdmin + `
-	ORDER BY l."id" DESC
-	LIMIT $4 OFFSET $5
-`
+const listLiftsForAdmin = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `WHERE ` + liftFilterForAdmin
 
-const CountLiftsForAdmin = `SELECT count(*) FROM "Lifts" l JOIN "Users" u ON u."id" = l."userId" WHERE ` + liftFilterForAdmin
+// ListLiftsForAdmin is keyed by sort. Ids follow insert order.
+var ListLiftsForAdmin = map[string]string{
+	"newest":   listLiftsForAdmin + `ORDER BY l."id" DESC LIMIT $8 OFFSET $9`,
+	"oldest":   listLiftsForAdmin + `ORDER BY l."id" LIMIT $8 OFFSET $9`,
+	"reviewed": listLiftsForAdmin + `ORDER BY l."reviewedAt" DESC NULLS LAST, l."id" DESC LIMIT $8 OFFSET $9`,
+}
 
-// Ignores the list filters; FILTER on one row keeps an empty status at 0.
+const CountLiftsForAdmin = `SELECT count(*) FROM "Lifts" l` + liftJoinsForAdmin + `WHERE ` + liftFilterForAdmin
+
+// FILTER on one row keeps an empty status at 0.
 const CountLiftsByStatusForAdmin = `
-	SELECT count(*) FILTER (WHERE "status" = 'pending'), count(*) FILTER (WHERE "status" = 'verified'),
-	       count(*) FILTER (WHERE "status" = 'rejected'), count(*) FILTER (WHERE "status" = 'revoked')
-	FROM "Lifts" WHERE "deletedAt" IS NULL
-`
+	SELECT count(*) FILTER (WHERE l."status" = 'pending'), count(*) FILTER (WHERE l."status" = 'verified'),
+	       count(*) FILTER (WHERE l."status" = 'rejected'), count(*) FILTER (WHERE l."status" = 'revoked')
+	FROM "Lifts" l` + liftJoinsForAdmin + `WHERE ` + liftFilterForAdmin
+
+const CountLiftsByWeightClassForAdmin = `SELECT ` + weightClassCountColumnsForAdmin + `
+	FROM "Lifts" l` + liftJoinsForAdmin + `WHERE ` + liftFilterForAdmin + weightClassCountGroupForAdmin
 
 const LockLiftStatus = `SELECT "status" FROM "Lifts" WHERE "id" = $1 AND "deletedAt" IS NULL FOR UPDATE`
 

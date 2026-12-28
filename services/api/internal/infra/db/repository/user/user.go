@@ -147,8 +147,13 @@ func scanUserForAdmin(row pgx.Row) (entity.UserForAdmin, error) {
 	return user, err
 }
 
-func (store *Repository) ListForAdmin(ctx context.Context, search string, limit int32, offset int64) ([]entity.UserForAdmin, error) {
-	rows, err := db.Executor(ctx, store.pool).Query(ctx, queries.ListUsersForAdmin, search, limit, offset)
+// userFilterArgs are $1 to $6 of the user list's queries.
+func userFilterArgs(query entity.UserQueryForAdmin) []any {
+	return []any{query.Search, query.Gender, query.WeightClassID, query.NoWeightClass, query.LiftStatus, query.Role}
+}
+
+func (store *Repository) ListForAdmin(ctx context.Context, query entity.UserQueryForAdmin, limit int32, offset int64) ([]entity.UserForAdmin, error) {
+	rows, err := db.Executor(ctx, store.pool).Query(ctx, queries.ListUsersForAdmin[query.Sort], append(userFilterArgs(query), limit, offset)...)
 	if err != nil {
 		return nil, err
 	}
@@ -163,8 +168,16 @@ func (store *Repository) GetByIDForAdmin(ctx context.Context, id int32) (entity.
 	return user, err
 }
 
-func (store *Repository) CountForAdmin(ctx context.Context, search string) (int, error) {
+func (store *Repository) CountForAdmin(ctx context.Context, query entity.UserQueryForAdmin) (int, error) {
 	var total int
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountUsersForAdmin, search).Scan(&total)
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountUsersForAdmin, userFilterArgs(query)...).Scan(&total)
 	return total, err
+}
+
+func (store *Repository) CountByWeightClassForAdmin(ctx context.Context, query entity.UserQueryForAdmin) ([]entity.WeightClassCount, error) {
+	rows, err := db.Executor(ctx, store.pool).Query(ctx, queries.CountUsersByWeightClassForAdmin, userFilterArgs(query)...)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[entity.WeightClassCount])
 }

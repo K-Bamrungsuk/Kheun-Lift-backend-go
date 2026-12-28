@@ -48,6 +48,18 @@ type LiftForAdmin struct {
 	VideoCheck *LiftVideoCheck // nil when the lift was never queued
 }
 
+// LiftQueryForAdmin is how the lift queue is filtered and ordered. A nil filter or an empty search matches all.
+type LiftQueryForAdmin struct {
+	Search        string // the owner
+	Status        *string
+	ExerciseID    *int32
+	Gender        *string
+	WeightClassID *int32  // the class when the lift was posted
+	AI            *string // flagged, unflagged, failed, none (no result yet or skipped) or one flag
+	Retired       *bool
+	Sort          string // newest, oldest or reviewed
+}
+
 // UserLiftCounts is one user's lifts by status.
 type UserLiftCounts struct {
 	Pending  int
@@ -76,4 +88,6 @@ type LiftQueueForAdmin struct {
 	Total    int
 	PageSize int
 	Counts   LiftStatusCounts
+
+	WeightClassCounts []WeightClassCount
 }

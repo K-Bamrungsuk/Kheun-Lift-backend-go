@@ -10,6 +10,7 @@ import (
 	"unicode/utf8"
 
 	"kheun-Lift-backend-go/services/api/internal/api/http/middleware"
+	"kheun-Lift-backend-go/services/api/internal/domain/entity"
 	liftusecase "kheun-Lift-backend-go/services/api/internal/usecase/lift"
 
 	"github.com/gin-gonic/gin"
@@ -18,6 +19,10 @@ import (
 const maxRejectReasonLength = 300
 
 var liftStatuses = []string{"pending", "verified", "rejected", "revoked"}
+
+// The flags come from ai-verifier's flags.go: a new flag there needs an entry here before admins can filter by it.
+var aiFilters = []string{"flagged", "unflagged", "none", "failed",
+	"unrelated_video", "video_unclear", "exercise_mismatch", "reps_mismatch", "weight_mismatch", "spotter_touch"}
 
 var videoCheckOutcomes = []string{"all", "checked", "auto_rejected", "failed"}
 
@@ -75,9 +80,49 @@ func (handler *Handler) ListForAdmin(c *gin.Context) {
 	if !ok {
 		return
 	}
+	gender, ok := middleware.ParseQueryOption(c, "gender", "male", "female")
+	if !ok {
+		return
+	}
+	weightClassID, ok := middleware.ParseQueryInt(c, "weightClassId")
+	if !ok {
+		return
+	}
+	ai, ok := middleware.ParseQueryOption(c, "ai", aiFilters...)
+	if !ok {
+		return
+	}
+	retiredOption, ok := middleware.ParseQueryOption(c, "retired", "true", "false")
+	if !ok {
+		return
+	}
+	var retired *bool
+	if retiredOption != nil {
+		value := *retiredOption == "true"
+		retired = &value
+	}
+	sortOption, ok := middleware.ParseQueryOption(c, "sort", "newest", "oldest", "reviewed")
+	if !ok {
+		return
+	}
+	sort := "newest"
+	if sortOption != nil {
+		sort = *sortOption
+	} else if status != nil && *status == "pending" {
+		sort = "oldest"
+	}
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
-	queue, err := handler.liftUsecase.ListForAdmin(ctx, search, status, exerciseID, pageNumber)
+	queue, err := handler.liftUsecase.ListForAdmin(ctx, entity.LiftQueryForAdmin{
+		Search:        search,
+		Status:        status,
+		ExerciseID:    exerciseID,
+		Gender:        gender,
+		WeightClassID: weightClassID,
+		AI:            ai,
+		Retired:       retired,
+		Sort:          sort,
+	}, pageNumber)
 	if err != nil {
 		respondError(c, err)
 		return

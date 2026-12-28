@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"kheun-Lift-backend-go/services/api/internal/api/http/middleware"
+	"kheun-Lift-backend-go/services/api/internal/domain/entity"
 	"kheun-Lift-backend-go/services/api/internal/domain/errs"
 
 	"github.com/gin-gonic/gin"
@@ -22,9 +23,44 @@ func (handler *Handler) ListForAdmin(c *gin.Context) {
 	if !ok {
 		return
 	}
+	gender, ok := middleware.ParseQueryOption(c, "gender", "male", "female")
+	if !ok {
+		return
+	}
+	noWeightClass := c.Query("weightClassId") == "none"
+	var weightClassID *int32
+	if !noWeightClass {
+		if weightClassID, ok = middleware.ParseQueryInt(c, "weightClassId"); !ok {
+			return
+		}
+	}
+	liftStatus, ok := middleware.ParseQueryOption(c, "liftStatus", "pending", "verified", "rejected", "revoked")
+	if !ok {
+		return
+	}
+	role, ok := middleware.ParseQueryOption(c, "role", "admin", "user")
+	if !ok {
+		return
+	}
+	sortOption, ok := middleware.ParseQueryOption(c, "sort", "newest", "oldest", "pending", "name")
+	if !ok {
+		return
+	}
+	sort := "newest"
+	if sortOption != nil {
+		sort = *sortOption
+	}
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
-	page, err := handler.userUsecase.ListForAdmin(ctx, search, pageNumber)
+	page, err := handler.userUsecase.ListForAdmin(ctx, entity.UserQueryForAdmin{
+		Search:        search,
+		Gender:        gender,
+		WeightClassID: weightClassID,
+		NoWeightClass: noWeightClass,
+		LiftStatus:    liftStatus,
+		Role:          role,
+		Sort:          sort,
+	}, pageNumber)
 	if err != nil {
 		log.Printf("List users failed: %v", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Unable to load users."})

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"time"
 
+	weightclasshandler "kheun-Lift-backend-go/services/api/internal/api/http/handler/weightclass"
 	"kheun-Lift-backend-go/services/api/internal/domain/entity"
 )
 
@@ -155,6 +156,8 @@ type LiftQueueForAdminResponse struct {
 	Total    int                      `json:"total"`
 	PageSize int                      `json:"pageSize"`
 	Counts   LiftStatusCountsResponse `json:"counts"`
+
+	WeightClassCounts []weightclasshandler.WeightClassCountResponse `json:"weightClassCounts"`
 }
 
 func newLiftQueueForAdminResponse(queue entity.LiftQueueForAdmin) LiftQueueForAdminResponse {
@@ -163,6 +166,8 @@ func newLiftQueueForAdminResponse(queue entity.LiftQueueForAdmin) LiftQueueForAd
 		Total:    queue.Total,
 		PageSize: queue.PageSize,
 		Counts:   LiftStatusCountsResponse(queue.Counts),
+
+		WeightClassCounts: weightclasshandler.NewWeightClassCountResponses(queue.WeightClassCounts),
 	}
 }
 

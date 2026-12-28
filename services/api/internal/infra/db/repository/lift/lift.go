@@ -89,25 +89,35 @@ func (store *Repository) listForAdmin(ctx context.Context, query string, args ..
 	return collect(ctx, store.pool, func(row pgx.Row) (entity.LiftForAdmin, error) { return scanLiftForAdmin(row) }, query, args...)
 }
 
-func (store *Repository) ListForAdmin(ctx context.Context, search string, status *string, exerciseID *int32, limit int32, offset int64) ([]entity.LiftForAdmin, error) {
-	query := queries.ListLiftsNewestForAdmin
-	if status != nil && *status == "pending" {
-		query = queries.ListLiftsOldestForAdmin
-	}
-	return store.listForAdmin(ctx, query, search, status, exerciseID, limit, offset)
+// liftFilterArgs are $1 to $7 of the queue's queries.
+func liftFilterArgs(query entity.LiftQueryForAdmin) []any {
+	return []any{query.Search, query.Status, query.ExerciseID, query.Gender, query.WeightClassID, query.AI, query.Retired}
 }
 
-func (store *Repository) CountForAdmin(ctx context.Context, search string, status *string, exerciseID *int32) (int, error) {
+func (store *Repository) ListForAdmin(ctx context.Context, query entity.LiftQueryForAdmin, limit int32, offset int64) ([]entity.LiftForAdmin, error) {
+	return store.listForAdmin(ctx, queries.ListLiftsForAdmin[query.Sort], append(liftFilterArgs(query), limit, offset)...)
+}
+
+func (store *Repository) CountForAdmin(ctx context.Context, query entity.LiftQueryForAdmin) (int, error) {
 	var total int
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountLiftsForAdmin, search, status, exerciseID).Scan(&total)
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountLiftsForAdmin, liftFilterArgs(query)...).Scan(&total)
 	return total, err
 }
 
-func (store *Repository) CountByStatusForAdmin(ctx context.Context) (entity.LiftStatusCounts, error) {
+func (store *Repository) CountByStatusForAdmin(ctx context.Context, query entity.LiftQueryForAdmin) (entity.LiftStatusCounts, error) {
+	query.Status = nil // every status is counted, whichever one is being listed
 	var counts entity.LiftStatusCounts
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountLiftsByStatusForAdmin).
+	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountLiftsByStatusForAdmin, liftFilterArgs(query)...).
 		Scan(&counts.Pending, &counts.Verified, &counts.Rejected, &counts.Revoked)
 	return counts, err
+}
+
+func (store *Repository) CountByWeightClassForAdmin(ctx context.Context, query entity.LiftQueryForAdmin) ([]entity.WeightClassCount, error) {
+	rows, err := db.Executor(ctx, store.pool).Query(ctx, queries.CountLiftsByWeightClassForAdmin, liftFilterArgs(query)...)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[entity.WeightClassCount])
 }
 
 func (store *Repository) ListByUserForAdmin(ctx context.Context, userID int, status string, limit int32, offset int64) ([]entity.LiftForAdmin, error) {

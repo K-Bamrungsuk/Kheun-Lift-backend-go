@@ -106,6 +106,8 @@ type UserPageForAdminResponse struct {
 	Users    []UserForAdminResponse `json:"users"`
 	Total    int                    `json:"total"`
 	PageSize int                    `json:"pageSize"`
+
+	WeightClassCounts []weightclasshandler.WeightClassCountResponse `json:"weightClassCounts"`
 }
 
 func newUserPageForAdminResponse(page entity.UserPageForAdmin) UserPageForAdminResponse {
@@ -113,5 +115,8 @@ func newUserPageForAdminResponse(page entity.UserPageForAdmin) UserPageForAdminR
 	for _, user := range page.Users {
 		users = append(users, UserForAdminResponse(user))
 	}
-	return UserPageForAdminResponse{Users: users, Total: page.Total, PageSize: page.PageSize}
+	return UserPageForAdminResponse{
+		Users: users, Total: page.Total, PageSize: page.PageSize,
+		WeightClassCounts: weightclasshandler.NewWeightClassCountResponses(page.WeightClassCounts),
+	}
 }

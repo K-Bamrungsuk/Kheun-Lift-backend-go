@@ -6,6 +6,7 @@ import (
 	"mime"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -76,6 +77,19 @@ func ParsePage(c *gin.Context) (int32, bool) {
 		return 1, ok
 	}
 	return *page, true
+}
+
+// ParseQueryOption reads an optional query value that must be one of options; nil means absent. On failure it answers 400 and returns false.
+func ParseQueryOption(c *gin.Context, name string, options ...string) (*string, bool) {
+	value, present := c.GetQuery(name)
+	if !present {
+		return nil, true
+	}
+	if !slices.Contains(options, value) {
+		c.JSON(http.StatusBadRequest, gin.H{"message": name + " must be one of: " + strings.Join(options, ", ") + "."})
+		return nil, false
+	}
+	return &value, true
 }
 
 const maxSearchLength = 100

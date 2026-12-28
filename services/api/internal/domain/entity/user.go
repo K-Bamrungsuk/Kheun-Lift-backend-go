@@ -75,8 +75,21 @@ type UserForAdmin struct {
 	}
 }
 
+// UserQueryForAdmin is how the user list is filtered and ordered. A nil filter or an empty search matches all.
+type UserQueryForAdmin struct {
+	Search        string
+	Gender        *string
+	WeightClassID *int32 // the current class
+	NoWeightClass bool
+	LiftStatus    *string // has at least one lift with this status that is not deleted
+	Role          *string
+	Sort          string // newest, oldest, pending (most pending lifts first) or name
+}
+
 type UserPageForAdmin struct {
 	Users    []UserForAdmin
 	Total    int
 	PageSize int
+
+	WeightClassCounts []WeightClassCount
 }

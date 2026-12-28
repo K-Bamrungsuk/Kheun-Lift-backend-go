@@ -128,18 +128,22 @@ func (usecase *Usecase) DeleteAccount(ctx context.Context, userID int) error {
 
 const pageSize = 50
 
-func (usecase *Usecase) ListForAdmin(ctx context.Context, search string, page int32) (entity.UserPageForAdmin, error) {
+func (usecase *Usecase) ListForAdmin(ctx context.Context, query entity.UserQueryForAdmin, page int32) (entity.UserPageForAdmin, error) {
 	// int64 so a huge page number cannot overflow.
 	offset := int64(page-1) * pageSize
-	users, err := usecase.userRepository.ListForAdmin(ctx, search, pageSize, offset)
+	users, err := usecase.userRepository.ListForAdmin(ctx, query, pageSize, offset)
 	if err != nil {
 		return entity.UserPageForAdmin{}, err
 	}
-	total, err := usecase.userRepository.CountForAdmin(ctx, search)
+	total, err := usecase.userRepository.CountForAdmin(ctx, query)
 	if err != nil {
 		return entity.UserPageForAdmin{}, err
 	}
-	return entity.UserPageForAdmin{Users: users, Total: total, PageSize: pageSize}, nil
+	weightClassCounts, err := usecase.userRepository.CountByWeightClassForAdmin(ctx, query)
+	if err != nil {
+		return entity.UserPageForAdmin{}, err
+	}
+	return entity.UserPageForAdmin{Users: users, Total: total, PageSize: pageSize, WeightClassCounts: weightClassCounts}, nil
 }
 
 func (usecase *Usecase) GetByIDForAdmin(ctx context.Context, id int32) (entity.UserForAdmin, error) {

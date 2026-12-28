@@ -19,8 +19,9 @@ type UserRepository interface {
 
 	// Admin only
 
-	// ListForAdmin returns users newest first, an empty search matches everyone.
-	ListForAdmin(ctx context.Context, search string, limit int32, offset int64) ([]entity.UserForAdmin, error)
-	CountForAdmin(ctx context.Context, search string) (int, error)
+	ListForAdmin(ctx context.Context, query entity.UserQueryForAdmin, limit int32, offset int64) ([]entity.UserForAdmin, error)
+	CountForAdmin(ctx context.Context, query entity.UserQueryForAdmin) (int, error)
+	// CountByWeightClassForAdmin counts the users matching query by their current class.
+	CountByWeightClassForAdmin(ctx context.Context, query entity.UserQueryForAdmin) ([]entity.WeightClassCount, error)
 	GetByIDForAdmin(ctx context.Context, id int32) (entity.UserForAdmin, error)
 }

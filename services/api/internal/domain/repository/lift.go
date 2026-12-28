@@ -12,11 +12,12 @@ type LiftRepository interface {
 
 	// Admin only
 
-	// ListForAdmin returns pending lifts oldest first, otherwise newest first; an empty search or nil filter matches all.
-	ListForAdmin(ctx context.Context, search string, status *string, exerciseID *int32, limit int32, offset int64) ([]entity.LiftForAdmin, error)
-	CountForAdmin(ctx context.Context, search string, status *string, exerciseID *int32) (int, error)
-	// CountByStatusForAdmin counts every lift that is not deleted.
-	CountByStatusForAdmin(ctx context.Context) (entity.LiftStatusCounts, error)
+	ListForAdmin(ctx context.Context, query entity.LiftQueryForAdmin, limit int32, offset int64) ([]entity.LiftForAdmin, error)
+	CountForAdmin(ctx context.Context, query entity.LiftQueryForAdmin) (int, error)
+	// CountByStatusForAdmin applies every filter except query.Status.
+	CountByStatusForAdmin(ctx context.Context, query entity.LiftQueryForAdmin) (entity.LiftStatusCounts, error)
+	// CountByWeightClassForAdmin counts the lifts matching query by the class they were posted in.
+	CountByWeightClassForAdmin(ctx context.Context, query entity.LiftQueryForAdmin) ([]entity.WeightClassCount, error)
 	// ListByUserForAdmin returns newest first; status is all, deleted or a lift status, and only the first two include deleted lifts.
 	ListByUserForAdmin(ctx context.Context, userID int, status string, limit int32, offset int64) ([]entity.LiftForAdmin, error)
 	// CountByUserForAdmin returns the total for status, and counts that ignore it.

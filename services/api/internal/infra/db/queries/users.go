@@ -70,24 +70,54 @@ const liftCountColumnsForAdmin = `count(*) FILTER (WHERE "status" = 'pending' AN
 	       count("deletedAt")`
 
 // The class boundaries must match FindUserWeightClass in weightclasses.go.
+const userWeightClassJoinForAdmin = `
+	LEFT JOIN "WeightClasses" w ON w."gender" = u."gender" AND w."minWeight" < u."bodyWeight"
+	     AND (w."maxWeight" >= u."bodyWeight" OR w."maxWeight" IS NULL)
+`
+
+// Shared with the lift queue; w is the class. The CASE keeps "no class" a NULL instead of an object of NULLs.
+const weightClassCountColumnsForAdmin = `CASE WHEN w."id" IS NOT NULL
+	       THEN json_build_object('id', w."id", 'name', w."name", 'gender', w."gender") END, count(*)`
+
+const weightClassCountGroupForAdmin = `
+	GROUP BY w."id"
+	ORDER BY w."gender", w."minWeight" NULLS LAST
+`
+
 const userSelectForAdmin = `
 	SELECT u."id", u."username", u."email", u."profileImage", u."role", u."gender", u."bodyWeight", u."createdAt",
 	       w."id", w."name", w."gender", c.*
-	FROM "Users" u
-	LEFT JOIN "WeightClasses" w ON w."gender" = u."gender" AND w."minWeight" < u."bodyWeight"
-	     AND (w."maxWeight" >= u."bodyWeight" OR w."maxWeight" IS NULL)
+	FROM "Users" u` + userWeightClassJoinForAdmin + `
 	CROSS JOIN LATERAL (
 		SELECT ` + liftCountColumnsForAdmin + `
 		FROM "Lifts" WHERE "userId" = u."id"
-	) c
+	) c("pending", "verified", "rejected", "revoked", "deleted")
 `
 
 const GetUserForAdmin = userSelectForAdmin + `WHERE u."id" = $1`
 
-const ListUsersForAdmin = userSelectForAdmin + `
-	WHERE ` + userSearchForAdmin + `
-	ORDER BY u."id" DESC
-	LIMIT $2 OFFSET $3
+// $1 is the search; a NULL filter matches everyone.
+const userFilterForAdmin = userSearchForAdmin + `
+	  AND ($2::"Gender" IS NULL OR u."gender" = $2)
+	  AND ($3::integer IS NULL OR w."id" = $3)
+	  AND (NOT $4::boolean OR w."id" IS NULL)
+	  AND ($5::"LiftStatus" IS NULL OR EXISTS (
+	      SELECT 1 FROM "Lifts" WHERE "userId" = u."id" AND "status" = $5 AND "deletedAt" IS NULL
+	  ))
+	  AND ($6::"UserRole" IS NULL OR u."role" = $6)
 `
 
-const CountUsersForAdmin = `SELECT count(*) FROM "Users" u WHERE ` + userSearchForAdmin
+const listUsersForAdmin = userSelectForAdmin + `WHERE ` + userFilterForAdmin
+
+// ListUsersForAdmin is keyed by sort. Ids follow insert order.
+var ListUsersForAdmin = map[string]string{
+	"newest":  listUsersForAdmin + `ORDER BY u."id" DESC LIMIT $7 OFFSET $8`,
+	"oldest":  listUsersForAdmin + `ORDER BY u."id" LIMIT $7 OFFSET $8`,
+	"pending": listUsersForAdmin + `ORDER BY c."pending" DESC, u."id" DESC LIMIT $7 OFFSET $8`,
+	"name":    listUsersForAdmin + `ORDER BY lower(u."username"), u."id" LIMIT $7 OFFSET $8`,
+}
+
+const CountUsersForAdmin = `SELECT count(*) FROM "Users" u` + userWeightClassJoinForAdmin + `WHERE ` + userFilterForAdmin
+
+const CountUsersByWeightClassForAdmin = `SELECT ` + weightClassCountColumnsForAdmin + `
+	FROM "Users" u` + userWeightClassJoinForAdmin + `WHERE ` + userFilterForAdmin + weightClassCountGroupForAdmin
