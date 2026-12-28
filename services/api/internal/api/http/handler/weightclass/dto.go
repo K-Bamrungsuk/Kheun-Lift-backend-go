@@ -17,3 +17,21 @@ func newWeightClassResponses(weightClasses []entity.WeightClass) []WeightClassRe
 	}
 	return responses
 }
+
+// WeightClassCountResponse is shared by the admin lift and user lists.
+type WeightClassCountResponse struct {
+	WeightClass *struct {
+		ID     int    `json:"id"`
+		Name   string `json:"name"`
+		Gender string `json:"gender"`
+	} `json:"weightClass"`
+	Count int `json:"count"`
+}
+
+func NewWeightClassCountResponses(counts []entity.WeightClassCount) []WeightClassCountResponse {
+	responses := make([]WeightClassCountResponse, 0, len(counts))
+	for _, count := range counts {
+		responses = append(responses, WeightClassCountResponse(count))
+	}
+	return responses
+}

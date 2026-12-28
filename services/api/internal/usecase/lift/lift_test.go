@@ -16,12 +16,14 @@ import (
 func TestCreate(t *testing.T) {
 	bodyWeight := 80.5
 	gender := "male"
-	input := liftusecase.CreateInput{ExerciseID: 1, Weight: 100, Reps: 5}
+	videoURL := "https://youtu.be/dQw4w9WgXcQ"
+	input := liftusecase.CreateInput{ExerciseID: 1, Weight: 100, Reps: 5, VideoURL: &videoURL}
 
 	tests := []struct {
 		name       string
 		bodyWeight *float64
 		duplicate  bool
+		oldVideo   bool
 		classErr   error
 		wantErr    error
 		wantInsert bool
@@ -29,6 +31,7 @@ func TestCreate(t *testing.T) {
 		{name: "success", bodyWeight: &bodyWeight, wantInsert: true},
 		{name: "profile incomplete", wantErr: errs.ErrProfileIncomplete},
 		{name: "duplicate", bodyWeight: &bodyWeight, duplicate: true, wantErr: errs.ErrLiftDuplicate},
+		{name: "video from the old class", bodyWeight: &bodyWeight, oldVideo: true, wantErr: errs.ErrLiftVideoRetired},
 		{name: "weight class not found", bodyWeight: &bodyWeight, classErr: errs.ErrWeightClassNotFound, wantErr: errs.ErrWeightClassNotFound},
 	}
 
@@ -49,11 +52,14 @@ func TestCreate(t *testing.T) {
 				liftRepository.EXPECT().Exists(mock.Anything, 7, int32(1), 100.0, int32(5)).Return(test.duplicate, nil)
 			}
 			if test.bodyWeight != nil && !test.duplicate {
+				liftRepository.EXPECT().RetiredVideoExists(mock.Anything, 7, int32(1), "dQw4w9WgXcQ").Return(test.oldVideo, nil)
+			}
+			if test.bodyWeight != nil && !test.duplicate && !test.oldVideo {
 				weightClassRepository.EXPECT().FindByProfile(mock.Anything, gender, bodyWeight).Return(entity.WeightClass{ID: 3}, test.classErr)
 			}
 			if test.wantInsert {
 				liftRepository.EXPECT().Insert(mock.Anything, entity.Lift{
-					UserID: 7, ExerciseID: 1, WeightClassID: 3, Weight: 100, Reps: 5, BodyWeight: &bodyWeight,
+					UserID: 7, ExerciseID: 1, WeightClassID: 3, Weight: 100, Reps: 5, BodyWeight: &bodyWeight, VideoURL: &videoURL,
 				}).Return(entity.Lift{ID: 9}, nil)
 			}
 

@@ -36,7 +36,7 @@ func respondError(c *gin.Context, err error) {
 	switch {
 	case errors.Is(err, errs.ErrLiftStatusNotAllowed), errors.Is(err, errs.ErrProfileIncomplete):
 		c.JSON(http.StatusBadRequest, gin.H{"message": err.Error()})
-	case errors.Is(err, errs.ErrLiftDuplicate), errors.Is(err, errs.ErrLiftStatusChanged):
+	case errors.Is(err, errs.ErrLiftDuplicate), errors.Is(err, errs.ErrLiftVideoRetired), errors.Is(err, errs.ErrLiftStatusChanged):
 		c.JSON(http.StatusConflict, gin.H{"message": err.Error()})
 	case errors.Is(err, errs.ErrLiftNotFound), errors.Is(err, errs.ErrExerciseNotFound), errors.Is(err, errs.ErrWeightClassNotFound):
 		c.JSON(http.StatusNotFound, gin.H{"message": err.Error()})

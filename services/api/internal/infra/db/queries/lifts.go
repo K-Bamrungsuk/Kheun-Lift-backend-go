@@ -2,7 +2,7 @@ package queries
 
 const liftColumns = `
 	SELECT l."id", l."userId", l."exerciseId", l."weightClassId",
-	       l."weight", l."reps", l."bodyWeight", l."caption", l."videoUrl", l."status", l."rejectCategory", l."rejectReason",
+	       l."weight", l."reps", l."bodyWeight", l."caption", l."videoUrl", l."status", l."rejectCategory", l."rejectReason", l."retiredAt",
 	       l."createdAt", l."updatedAt", u."username", u."profileImage", e."name", w."name", w."gender"
 `
 
@@ -38,30 +38,42 @@ const liftJoinsForAdmin = liftJoins + `LEFT JOIN "Users" r ON r."id" = l."review
 	LEFT JOIN "LiftVideoChecks" c ON c."liftId" = l."id"
 `
 
-// $1 is the owner search; a NULL status or exercise means no filter.
-const liftFilterForAdmin = userSearchForAdmin + ` AND ($2::"LiftStatus" IS NULL OR l."status" = $2) AND ($3::integer IS NULL OR l."exerciseId" = $3) AND l."deletedAt" IS NULL`
-
-// Ids follow insert order: the pending queue is oldest first, everything else is newest first.
-const ListLiftsOldestForAdmin = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `
-	WHERE ` + liftFilterForAdmin + `
-	ORDER BY l."id"
-	LIMIT $4 OFFSET $5
+// $1 is the owner search; a NULL filter matches every lift.
+const liftFilterForAdmin = userSearchForAdmin + `
+	  AND ($2::"LiftStatus" IS NULL OR l."status" = $2)
+	  AND ($3::integer IS NULL OR l."exerciseId" = $3)
+	  AND ($4::"Gender" IS NULL OR w."gender" = $4)
+	  AND ($5::integer IS NULL OR l."weightClassId" = $5)
+	  AND ($6::text IS NULL OR CASE $6
+	      WHEN 'flagged' THEN c."status" = 'done' AND cardinality(c."flags") > 0
+	      WHEN 'unflagged' THEN c."status" = 'done' AND cardinality(c."flags") = 0
+	      WHEN 'failed' THEN c."status" = 'failed'
+	      WHEN 'none' THEN c."status" IS NULL OR c."status" NOT IN ('done', 'failed')
+	      ELSE $6 = ANY(c."flags")
+	  END)
+	  AND ($7::boolean IS NULL OR (l."retiredAt" IS NOT NULL) = $7)
+	  AND l."deletedAt" IS NULL
 `
 
-const ListLiftsNewestForAdmin = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `
-	WHERE ` + liftFilterForAdmin + `
-	ORDER BY l."id" DESC
-	LIMIT $4 OFFSET $5
-`
+const listLiftsForAdmin = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `WHERE ` + liftFilterForAdmin
 
-const CountLiftsForAdmin = `SELECT count(*) FROM "Lifts" l JOIN "Users" u ON u."id" = l."userId" WHERE ` + liftFilterForAdmin
+// ListLiftsForAdmin is keyed by sort. Ids follow insert order.
+var ListLiftsForAdmin = map[string]string{
+	"newest":   listLiftsForAdmin + `ORDER BY l."id" DESC LIMIT $8 OFFSET $9`,
+	"oldest":   listLiftsForAdmin + `ORDER BY l."id" LIMIT $8 OFFSET $9`,
+	"reviewed": listLiftsForAdmin + `ORDER BY l."reviewedAt" DESC NULLS LAST, l."id" DESC LIMIT $8 OFFSET $9`,
+}
 
-// Ignores the list filters; FILTER on one row keeps an empty status at 0.
+const CountLiftsForAdmin = `SELECT count(*) FROM "Lifts" l` + liftJoinsForAdmin + `WHERE ` + liftFilterForAdmin
+
+// FILTER on one row keeps an empty status at 0.
 const CountLiftsByStatusForAdmin = `
-	SELECT count(*) FILTER (WHERE "status" = 'pending'), count(*) FILTER (WHERE "status" = 'verified'),
-	       count(*) FILTER (WHERE "status" = 'rejected'), count(*) FILTER (WHERE "status" = 'revoked')
-	FROM "Lifts" WHERE "deletedAt" IS NULL
-`
+	SELECT count(*) FILTER (WHERE l."status" = 'pending'), count(*) FILTER (WHERE l."status" = 'verified'),
+	       count(*) FILTER (WHERE l."status" = 'rejected'), count(*) FILTER (WHERE l."status" = 'revoked')
+	FROM "Lifts" l` + liftJoinsForAdmin + `WHERE ` + liftFilterForAdmin
+
+const CountLiftsByWeightClassForAdmin = `SELECT ` + weightClassCountColumnsForAdmin + `
+	FROM "Lifts" l` + liftJoinsForAdmin + `WHERE ` + liftFilterForAdmin + weightClassCountGroupForAdmin
 
 const LockLiftStatus = `SELECT "status" FROM "Lifts" WHERE "id" = $1 AND "deletedAt" IS NULL FOR UPDATE`
 
@@ -103,8 +115,24 @@ const LiftExists = `
 		WHERE "userId" = $1 AND "exerciseId" = $2
 		  AND "weight" = $3 AND "reps" = $4
 		  AND "status" NOT IN ('rejected', 'revoked')
-		  AND "deletedAt" IS NULL
+		  AND "deletedAt" IS NULL AND "retiredAt" IS NULL
 	)
+`
+
+// Deleted lifts count on purpose, so deleting a lift before changing class does not free its video.
+const RetiredLiftVideoExists = `
+	SELECT EXISTS (
+		SELECT 1 FROM "Lifts"
+		WHERE "userId" = $1 AND "exerciseId" = $2 AND "retiredAt" IS NOT NULL
+		  AND strpos("videoUrl", $3) > 0
+	)
+`
+
+// Deleted lifts are retired too, for RetiredLiftVideoExists.
+const RetireLiftsByUser = `
+	UPDATE "Lifts"
+	SET "retiredAt" = CURRENT_TIMESTAMP, "updatedAt" = CURRENT_TIMESTAMP
+	WHERE "userId" = $1 AND "status" IN ('pending', 'verified') AND "retiredAt" IS NULL
 `
 
 const InsertLift = `

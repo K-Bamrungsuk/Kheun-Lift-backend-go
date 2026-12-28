@@ -26,6 +26,8 @@ type UpdateUserRequest struct {
 	Height      Optional[float64] `json:"height"`
 	Gender      Optional[string]  `json:"gender"`
 	DateOfBirth Optional[string]  `json:"dateOfBirth"`
+	// Must be true when the update moves the user to another weight class.
+	ConfirmClassChange bool `json:"confirmClassChange"`
 }
 
 type PublicUserResponse struct {
@@ -104,6 +106,8 @@ type UserPageForAdminResponse struct {
 	Users    []UserForAdminResponse `json:"users"`
 	Total    int                    `json:"total"`
 	PageSize int                    `json:"pageSize"`
+
+	WeightClassCounts []weightclasshandler.WeightClassCountResponse `json:"weightClassCounts"`
 }
 
 func newUserPageForAdminResponse(page entity.UserPageForAdmin) UserPageForAdminResponse {
@@ -111,5 +115,8 @@ func newUserPageForAdminResponse(page entity.UserPageForAdmin) UserPageForAdminR
 	for _, user := range page.Users {
 		users = append(users, UserForAdminResponse(user))
 	}
-	return UserPageForAdminResponse{Users: users, Total: page.Total, PageSize: page.PageSize}
+	return UserPageForAdminResponse{
+		Users: users, Total: page.Total, PageSize: page.PageSize,
+		WeightClassCounts: weightclasshandler.NewWeightClassCountResponses(page.WeightClassCounts),
+	}
 }

@@ -74,6 +74,16 @@ func (usecase *Usecase) Create(ctx context.Context, userID int, input CreateInpu
 			return errs.ErrLiftDuplicate
 		}
 
+		// The handler has already refused anything but a YouTube link.
+		videoID, _ := entity.YouTubeVideoID(*input.VideoURL)
+		exists, err = usecase.liftRepository.RetiredVideoExists(ctx, userID, input.ExerciseID, videoID)
+		if err != nil {
+			return err
+		}
+		if exists {
+			return errs.ErrLiftVideoRetired
+		}
+
 		weightClass, err := usecase.weightClassRepository.FindByProfile(ctx, *gender, *bodyWeight)
 		if err != nil {
 			return err
@@ -128,22 +138,28 @@ func (usecase *Usecase) Delete(ctx context.Context, id int32, userID int) error 
 
 const pageSize = 50
 
-func (usecase *Usecase) ListForAdmin(ctx context.Context, search string, status *string, exerciseID *int32, page int32) (entity.LiftQueueForAdmin, error) {
+func (usecase *Usecase) ListForAdmin(ctx context.Context, query entity.LiftQueryForAdmin, page int32) (entity.LiftQueueForAdmin, error) {
 	// int64 so a huge page number cannot overflow.
 	offset := int64(page-1) * pageSize
-	lifts, err := usecase.liftRepository.ListForAdmin(ctx, search, status, exerciseID, pageSize, offset)
+	lifts, err := usecase.liftRepository.ListForAdmin(ctx, query, pageSize, offset)
 	if err != nil {
 		return entity.LiftQueueForAdmin{}, err
 	}
-	total, err := usecase.liftRepository.CountForAdmin(ctx, search, status, exerciseID)
+	total, err := usecase.liftRepository.CountForAdmin(ctx, query)
 	if err != nil {
 		return entity.LiftQueueForAdmin{}, err
 	}
-	counts, err := usecase.liftRepository.CountByStatusForAdmin(ctx)
+	counts, err := usecase.liftRepository.CountByStatusForAdmin(ctx, query)
 	if err != nil {
 		return entity.LiftQueueForAdmin{}, err
 	}
-	return entity.LiftQueueForAdmin{Lifts: lifts, Total: total, PageSize: pageSize, Counts: counts}, nil
+	weightClassCounts, err := usecase.liftRepository.CountByWeightClassForAdmin(ctx, query)
+	if err != nil {
+		return entity.LiftQueueForAdmin{}, err
+	}
+	return entity.LiftQueueForAdmin{
+		Lifts: lifts, Total: total, PageSize: pageSize, Counts: counts, WeightClassCounts: weightClassCounts,
+	}, nil
 }
 
 func (usecase *Usecase) ListByUserForAdmin(ctx context.Context, userID int, status string, page int32) (entity.LiftPageForAdmin, error) {

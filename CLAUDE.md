@@ -101,10 +101,16 @@ is not enough, then wait for approval.
   The `/leaderboards/exercises/...` response also carries `myStanding` (total,
   me, above, below, top, median for the logged-in user, across all
   pages). `GET /leaderboards/me` returns that object per exercise for the user's
-  current class (`data: []` when the profile has no class). Both carry `percentAhead`,
-  `(total - rank) * 100 / (total - 1)` truncated: null without a rank, under 10 lifters, at rank 1
-  or when it is 0. `/exercises` and `/leaderboards/me` are ordered by id, which is Squat, Bench Press,
+  current class (`data: []` when the profile has no class). Both carry `topPercent`,
+  `rank * 100 / total` rounded up ("Top X%"): null without a rank, under 10 lifters, at rank 1
+  or when it is over 50. `/exercises` and `/leaderboards/me` are ordered by id, which is Squat, Bench Press,
   Deadlift; the frontend opens the first one.
+- A lifter is only on the boards of their current weight class. Changing class (body weight or gender) sets `"retiredAt"` on
+  their pending and verified lifts for good: going back does not restore them. `PATCH /users/me` then needs
+  `confirmClassChange: true` (409 otherwise, and nothing is saved); getting a first class does not.
+  Retired lifts keep their `status`, so they still show and count as personal records. Every lift carries `retiredAt`
+  except leaderboard entries. `POST /lifts` skips retired lifts in the duplicate check, but answers 409 when one of
+  them, deleted or not, has the same exercise and video.
 - `POST /auth/register/verify` needs `termsAccepted: true` (400 otherwise) and stores the time in
   `Users.termsAcceptedAt`. It is NULL for older accounts and no endpoint returns it. The agreement text lives in the frontend.
 - Profile photos sit in a public R2 bucket. Their key is an HMAC of the user id with `PROFILE_IMAGE_KEY_SECRET` (required
@@ -114,16 +120,27 @@ is not enough, then wait for approval.
   dev). `make migrate` never loads them. Password `password123`: `admin@seed.example.com` is an admin,
   `m83_001@seed.example.com` has a lift in every status.
 - Admins (`Users.role = 'admin'`, set by SQL in the Neon console) use `/admin/*`:
-  - `GET /admin/lifts?status=&exerciseId=&search=&page=`: default `pending`, oldest first; other
-    statuses and `all` newest first. `search` matches the lift's owner with the same rules as
-    `/admin/users`. Deleted lifts are never listed here. `data` is `{lifts, total, pageSize, counts}`:
-    `total` follows the filters, `counts` (`pending`, `verified`, `rejected`, `revoked`) covers every lift
-    that is not deleted and ignores them.
+  - `GET /admin/lifts?status=&exerciseId=&gender=&weightClassId=&ai=&retired=&search=&sort=&page=`: default `pending`.
+    `sort` is `newest`, `oldest` or `reviewed` (last review first); without it `pending` is oldest first and the rest
+    newest first. `weightClassId` is the class when the lift was posted. `ai` is `flagged`, `unflagged`, `failed` (the check
+    failed), `none` (no result: waiting, skipped or never queued) or one flag name. `retired` is `true` or `false`.
+    `ai=failed` includes videos the AI could not open, which `/admin/video-check-stats` counts apart as `cantOpen`.
+    `gender` is `male` or `female`. `search` matches the lift's owner with the same rules as `/admin/users`. Deleted lifts
+    are never listed here.
+    `data` is `{lifts, total, pageSize, counts, weightClassCounts}`: `total` follows the filters, `counts` (`pending`,
+    `verified`, `rejected`, `revoked`) follows every filter except `status`. `weightClassCounts` is
+    `[{weightClass: {id, name, gender}, count}]` by the class each lift was posted in: it follows every filter, sums
+    to `total`, leaves empty classes out and is ordered by gender, then weight.
   - `PATCH /admin/lifts/:id/status` `{currentStatus, status, category, reason}`: only
     pending → verified, pending → rejected and verified → revoked (else 400). 409 when
     `currentStatus` no longer matches the DB. Reject and revoke need a `category`; `reason`
     is optional except for `other`.
-  - `GET /admin/users?search=&page=`: search matches any part of username or email, or an exact id.
+  - `GET /admin/users?gender=&weightClassId=&liftStatus=&role=&search=&sort=&page=`: search matches any part of username or
+    email, or an exact id. `sort` is `newest` (default), `oldest`, `pending` (most pending lifts first) or `name`.
+    `weightClassId` is the current class, or `none` for users without one. `liftStatus` keeps users with at least one lift
+    in that status that is not deleted. `gender` is `male` or `female`, `role` is `admin` or `user`.
+    `data` is `{users, total, pageSize, weightClassCounts}`, the last as in `/admin/lifts` but counting users by current
+    class, with `weightClass: null` (last) for those without one.
     Each user carries `weightClass` (current class, or null) and `liftCounts` (`pending`, `verified`,
     `rejected`, `revoked` without deleted lifts, plus `deleted`).
   - `GET /admin/users/:id`: the same user object as the list; 404 when missing.
@@ -148,7 +165,7 @@ is not enough, then wait for approval.
     `unclear` is how often the AI could not tell `exercise`, `reps`, `weight` or `spotterTouch`; `outOf` is the lifts where
     it saw a full rep. That raises no flag about it, so read `unflagged` together with it.
   - All four lists take `page` (from 1, default 1), 50 per page, and send `total` and `pageSize`
-    in `data`; a page past the end is an empty list.
+    in `data`; a page past the end is an empty list. A filter or sort value that is not listed here answers 400.
   - `reviewer`, `reviewedAt`, `deletedAt`, `videoCheck` (the AI result, null when the lift was never queued) and the
     lift owner's `user.email` are sent only under `/admin/*`.
 - Rejected and revoked are final: the owner posts a new lift.
@@ -193,5 +210,5 @@ rules and the order for adding a feature.
   `"deletedAt" IS NULL`, except the admin history (`ListLiftsByUserForAdmin`,
   `CountLiftsByUserForAdmin`, `ListLiftVideoCheckLogsForAdmin`), the `deleted` count in `liftCountColumnsForAdmin`, the video check's
   `ClaimLiftVideoCheck`, `lockLiftForVideoCheck` and `LiftVideoAutoRejectedBefore`, its stats
-  (`CountLiftVideoCheckResultsForAdmin`, `CountLiftVideoCheckFlagsForAdmin`), and
+  (`CountLiftVideoCheckResultsForAdmin`, `CountLiftVideoCheckFlagsForAdmin`), `RetireLiftsByUser`, `RetiredLiftVideoExists`, and
   queries on ids already filtered in the same statement or transaction.

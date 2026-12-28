@@ -54,7 +54,7 @@ func (usecase *Usecase) List(ctx context.Context, exerciseID int32, weightClassI
 		return nil, entity.Standing{}, err
 	}
 	standing := standings[0] // exercise was validated, so one row
-	standing.PercentAhead = percentAhead(standing)
+	standing.TopPercent = topPercent(standing)
 	return entries, standing, nil
 }
 
@@ -73,19 +73,21 @@ func (usecase *Usecase) MyStandings(ctx context.Context, userID int, gender *str
 		return nil, err
 	}
 	for i := range standings {
-		standings[i].PercentAhead = percentAhead(standings[i])
+		standings[i].TopPercent = topPercent(standings[i])
 	}
 	return standings, nil
 }
 
-// percentAhead is the share of the other lifters on the board ranked below the user; nil when not worth showing.
-func percentAhead(standing entity.Standing) *int {
+// topPercent is the user's "Top X%" place on the board; nil when not worth showing.
+func topPercent(standing entity.Standing) *int {
 	// Under 10 lifters a percentage says too little.
 	if standing.Me == nil || standing.Total < 10 || standing.Me.Rank == 1 {
 		return nil
 	}
-	percent := (standing.Total - standing.Me.Rank) * 100 / (standing.Total - 1)
-	if percent == 0 {
+	// Rounded up so it never overstates the place.
+	percent := (standing.Me.Rank*100 + standing.Total - 1) / standing.Total
+	// The lower half reads badly as "Top"; rank and total are still sent.
+	if percent > 50 {
 		return nil
 	}
 	return &percent

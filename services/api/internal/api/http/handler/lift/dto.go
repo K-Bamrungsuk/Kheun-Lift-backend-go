@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"time"
 
+	weightclasshandler "kheun-Lift-backend-go/services/api/internal/api/http/handler/weightclass"
 	"kheun-Lift-backend-go/services/api/internal/domain/entity"
 )
 
@@ -20,20 +21,21 @@ type UpdateLiftRequest struct {
 }
 
 type LiftResponse struct {
-	ID             int       `json:"id"`
-	UserID         int       `json:"userId"`
-	ExerciseID     int       `json:"exerciseId"`
-	WeightClassID  int       `json:"weightClassId"`
-	Weight         float64   `json:"weight"`
-	Reps           int       `json:"reps"`
-	BodyWeight     *float64  `json:"bodyWeight"`
-	Caption        *string   `json:"caption"`
-	VideoURL       *string   `json:"videoUrl"`
-	Status         string    `json:"status"`
-	RejectCategory *string   `json:"rejectCategory"`
-	RejectReason   *string   `json:"rejectReason"`
-	CreatedAt      time.Time `json:"createdAt"`
-	UpdatedAt      time.Time `json:"updatedAt"`
+	ID             int        `json:"id"`
+	UserID         int        `json:"userId"`
+	ExerciseID     int        `json:"exerciseId"`
+	WeightClassID  int        `json:"weightClassId"`
+	Weight         float64    `json:"weight"`
+	Reps           int        `json:"reps"`
+	BodyWeight     *float64   `json:"bodyWeight"`
+	Caption        *string    `json:"caption"`
+	VideoURL       *string    `json:"videoUrl"`
+	Status         string     `json:"status"`
+	RejectCategory *string    `json:"rejectCategory"`
+	RejectReason   *string    `json:"rejectReason"`
+	RetiredAt      *time.Time `json:"retiredAt"`
+	CreatedAt      time.Time  `json:"createdAt"`
+	UpdatedAt      time.Time  `json:"updatedAt"`
 	User           struct {
 		Username     string  `json:"username"`
 		ProfileImage *string `json:"profileImage"`
@@ -154,6 +156,8 @@ type LiftQueueForAdminResponse struct {
 	Total    int                      `json:"total"`
 	PageSize int                      `json:"pageSize"`
 	Counts   LiftStatusCountsResponse `json:"counts"`
+
+	WeightClassCounts []weightclasshandler.WeightClassCountResponse `json:"weightClassCounts"`
 }
 
 func newLiftQueueForAdminResponse(queue entity.LiftQueueForAdmin) LiftQueueForAdminResponse {
@@ -162,6 +166,8 @@ func newLiftQueueForAdminResponse(queue entity.LiftQueueForAdmin) LiftQueueForAd
 		Total:    queue.Total,
 		PageSize: queue.PageSize,
 		Counts:   LiftStatusCountsResponse(queue.Counts),
+
+		WeightClassCounts: weightclasshandler.NewWeightClassCountResponses(queue.WeightClassCounts),
 	}
 }
 

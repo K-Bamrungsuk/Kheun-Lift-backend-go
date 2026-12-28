@@ -102,12 +102,16 @@ func (handler *Handler) UpdateMe(c *gin.Context) {
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
 
-	user, err := handler.userUsecase.Update(ctx, session.User.ID, update)
+	user, err := handler.userUsecase.Update(ctx, session.User.ID, update, request.ConfirmClassChange)
 	if err != nil {
 		switch {
 		case errors.Is(err, errs.ErrUsernameTaken):
 			c.JSON(http.StatusConflict, gin.H{
 				"message": "Username is already registered.",
+			})
+		case errors.Is(err, errs.ErrWeightClassNotConfirmed):
+			c.JSON(http.StatusConflict, gin.H{
+				"message": err.Error(),
 			})
 		case errors.Is(err, errs.ErrUserNotFound):
 			c.JSON(http.StatusUnauthorized, gin.H{
