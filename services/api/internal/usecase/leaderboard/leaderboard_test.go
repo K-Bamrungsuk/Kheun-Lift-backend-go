@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestPercentAhead(t *testing.T) {
+func TestTopPercent(t *testing.T) {
 	gender, bodyWeight := "male", 80.5
 	percent := func(value int) *int { return &value }
 
@@ -23,12 +23,13 @@ func TestPercentAhead(t *testing.T) {
 		total int
 		want  *int
 	}{
-		{name: "truncated", rank: 12, total: 57, want: percent(80)},
-		{name: "ten lifters", rank: 2, total: 10, want: percent(88)},
+		{name: "rounded up", rank: 12, total: 57, want: percent(22)},
+		{name: "ten lifters", rank: 2, total: 10, want: percent(20)},
+		{name: "exactly half", rank: 25, total: 50, want: percent(50)},
+		{name: "just over half", rank: 51, total: 101},
 		{name: "first", rank: 1, total: 57},
 		{name: "last", rank: 57, total: 57},
 		{name: "under ten lifters", rank: 3, total: 9},
-		{name: "rounds down to zero", rank: 499, total: 500},
 		{name: "no rank", total: 57},
 	}
 
@@ -58,8 +59,8 @@ func TestPercentAhead(t *testing.T) {
 			require.NoError(t, err)
 			require.Len(t, mine, 1)
 
-			assert.Equal(t, test.want, listed.PercentAhead)
-			assert.Equal(t, test.want, mine[0].PercentAhead)
+			assert.Equal(t, test.want, listed.TopPercent)
+			assert.Equal(t, test.want, mine[0].TopPercent)
 		})
 	}
 }
