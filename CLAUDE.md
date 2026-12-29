@@ -125,10 +125,10 @@ is not enough, then wait for approval.
     newest first. `weightClassId` is the class when the lift was posted. `ai` is `flagged`, `unflagged`, `failed` (the check
     failed), `none` (no result: waiting, skipped or never queued) or one flag name. `retired` is `true` or `false`.
     `ai=failed` includes videos the AI could not open, which `/admin/video-check-stats` counts apart as `cantOpen`.
-    `gender` is `male` or `female`. `search` matches the lift's owner with the same rules as `/admin/users`. Deleted lifts
-    are never listed here.
+    `gender` is `male` or `female`. `search` matches the lift's owner with the same rules as `/admin/users`.
+    `status=deleted` lists the deleted lifts, whatever their status; every other value, `all` included, leaves them out.
     `data` is `{lifts, total, pageSize, counts, weightClassCounts}`: `total` follows the filters, `counts` (`pending`,
-    `verified`, `rejected`, `revoked`) follows every filter except `status`. `weightClassCounts` is
+    `verified`, `rejected`, `revoked`) ignores them and covers every lift that is not deleted. `weightClassCounts` is
     `[{weightClass: {id, name, gender}, count}]` by the class each lift was posted in: it follows every filter, sums
     to `total`, leaves empty classes out and is ordered by gender, then weight.
   - `PATCH /admin/lifts/:id/status` `{currentStatus, status, category, reason}`: only
@@ -208,7 +208,8 @@ rules and the order for adding a feature.
   (config in `.mockery.yaml`, output in `internal/domain/repository/mocks`).
 - Lifts are soft-deleted. Every query that reads or updates `"Lifts"` needs
   `"deletedAt" IS NULL`, except the admin history (`ListLiftsByUserForAdmin`,
-  `CountLiftsByUserForAdmin`, `ListLiftVideoCheckLogsForAdmin`), the `deleted` count in `liftCountColumnsForAdmin`, the video check's
+  `CountLiftsByUserForAdmin`, `ListLiftVideoCheckLogsForAdmin`), the `deleted` count in `liftCountColumnsForAdmin`,
+  the `deleted` status in `liftFilterForAdmin`, the video check's
   `ClaimLiftVideoCheck`, `lockLiftForVideoCheck` and `LiftVideoAutoRejectedBefore`, its stats
   (`CountLiftVideoCheckResultsForAdmin`, `CountLiftVideoCheckFlagsForAdmin`), `RetireLiftsByUser`, `RetiredLiftVideoExists`, and
   queries on ids already filtered in the same statement or transaction.
