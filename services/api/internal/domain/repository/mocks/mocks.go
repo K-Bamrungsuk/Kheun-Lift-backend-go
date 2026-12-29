@@ -420,72 +420,6 @@ func (_m *MockLiftRepository) EXPECT() *MockLiftRepository_Expecter {
 	return &MockLiftRepository_Expecter{mock: &_m.Mock}
 }
 
-// CountByStatusForAdmin provides a mock function for the type MockLiftRepository
-func (_mock *MockLiftRepository) CountByStatusForAdmin(ctx context.Context, query entity.LiftQueryForAdmin) (entity.LiftStatusCounts, error) {
-	ret := _mock.Called(ctx, query)
-
-	if len(ret) == 0 {
-		panic("no return value specified for CountByStatusForAdmin")
-	}
-
-	var r0 entity.LiftStatusCounts
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.LiftQueryForAdmin) (entity.LiftStatusCounts, error)); ok {
-		return returnFunc(ctx, query)
-	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.LiftQueryForAdmin) entity.LiftStatusCounts); ok {
-		r0 = returnFunc(ctx, query)
-	} else {
-		r0 = ret.Get(0).(entity.LiftStatusCounts)
-	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, entity.LiftQueryForAdmin) error); ok {
-		r1 = returnFunc(ctx, query)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// MockLiftRepository_CountByStatusForAdmin_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CountByStatusForAdmin'
-type MockLiftRepository_CountByStatusForAdmin_Call struct {
-	*mock.Call
-}
-
-// CountByStatusForAdmin is a helper method to define mock.On call
-//   - ctx context.Context
-//   - query entity.LiftQueryForAdmin
-func (_e *MockLiftRepository_Expecter) CountByStatusForAdmin(ctx any, query any) *MockLiftRepository_CountByStatusForAdmin_Call {
-	return &MockLiftRepository_CountByStatusForAdmin_Call{Call: _e.mock.On("CountByStatusForAdmin", ctx, query)}
-}
-
-func (_c *MockLiftRepository_CountByStatusForAdmin_Call) Run(run func(ctx context.Context, query entity.LiftQueryForAdmin)) *MockLiftRepository_CountByStatusForAdmin_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 context.Context
-		if args[0] != nil {
-			arg0 = args[0].(context.Context)
-		}
-		var arg1 entity.LiftQueryForAdmin
-		if args[1] != nil {
-			arg1 = args[1].(entity.LiftQueryForAdmin)
-		}
-		run(
-			arg0,
-			arg1,
-		)
-	})
-	return _c
-}
-
-func (_c *MockLiftRepository_CountByStatusForAdmin_Call) Return(liftStatusCounts entity.LiftStatusCounts, err error) *MockLiftRepository_CountByStatusForAdmin_Call {
-	_c.Call.Return(liftStatusCounts, err)
-	return _c
-}
-
-func (_c *MockLiftRepository_CountByStatusForAdmin_Call) RunAndReturn(run func(ctx context.Context, query entity.LiftQueryForAdmin) (entity.LiftStatusCounts, error)) *MockLiftRepository_CountByStatusForAdmin_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
 // CountByUserForAdmin provides a mock function for the type MockLiftRepository
 func (_mock *MockLiftRepository) CountByUserForAdmin(ctx context.Context, userID int, status string) (int, entity.UserLiftCounts, error) {
 	ret := _mock.Called(ctx, userID, status)
@@ -560,140 +494,6 @@ func (_c *MockLiftRepository_CountByUserForAdmin_Call) Return(total int, counts 
 }
 
 func (_c *MockLiftRepository_CountByUserForAdmin_Call) RunAndReturn(run func(ctx context.Context, userID int, status string) (int, entity.UserLiftCounts, error)) *MockLiftRepository_CountByUserForAdmin_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
-// CountByWeightClassForAdmin provides a mock function for the type MockLiftRepository
-func (_mock *MockLiftRepository) CountByWeightClassForAdmin(ctx context.Context, query entity.LiftQueryForAdmin) ([]entity.WeightClassCount, error) {
-	ret := _mock.Called(ctx, query)
-
-	if len(ret) == 0 {
-		panic("no return value specified for CountByWeightClassForAdmin")
-	}
-
-	var r0 []entity.WeightClassCount
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.LiftQueryForAdmin) ([]entity.WeightClassCount, error)); ok {
-		return returnFunc(ctx, query)
-	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.LiftQueryForAdmin) []entity.WeightClassCount); ok {
-		r0 = returnFunc(ctx, query)
-	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]entity.WeightClassCount)
-		}
-	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, entity.LiftQueryForAdmin) error); ok {
-		r1 = returnFunc(ctx, query)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// MockLiftRepository_CountByWeightClassForAdmin_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CountByWeightClassForAdmin'
-type MockLiftRepository_CountByWeightClassForAdmin_Call struct {
-	*mock.Call
-}
-
-// CountByWeightClassForAdmin is a helper method to define mock.On call
-//   - ctx context.Context
-//   - query entity.LiftQueryForAdmin
-func (_e *MockLiftRepository_Expecter) CountByWeightClassForAdmin(ctx any, query any) *MockLiftRepository_CountByWeightClassForAdmin_Call {
-	return &MockLiftRepository_CountByWeightClassForAdmin_Call{Call: _e.mock.On("CountByWeightClassForAdmin", ctx, query)}
-}
-
-func (_c *MockLiftRepository_CountByWeightClassForAdmin_Call) Run(run func(ctx context.Context, query entity.LiftQueryForAdmin)) *MockLiftRepository_CountByWeightClassForAdmin_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 context.Context
-		if args[0] != nil {
-			arg0 = args[0].(context.Context)
-		}
-		var arg1 entity.LiftQueryForAdmin
-		if args[1] != nil {
-			arg1 = args[1].(entity.LiftQueryForAdmin)
-		}
-		run(
-			arg0,
-			arg1,
-		)
-	})
-	return _c
-}
-
-func (_c *MockLiftRepository_CountByWeightClassForAdmin_Call) Return(weightClassCounts []entity.WeightClassCount, err error) *MockLiftRepository_CountByWeightClassForAdmin_Call {
-	_c.Call.Return(weightClassCounts, err)
-	return _c
-}
-
-func (_c *MockLiftRepository_CountByWeightClassForAdmin_Call) RunAndReturn(run func(ctx context.Context, query entity.LiftQueryForAdmin) ([]entity.WeightClassCount, error)) *MockLiftRepository_CountByWeightClassForAdmin_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
-// CountForAdmin provides a mock function for the type MockLiftRepository
-func (_mock *MockLiftRepository) CountForAdmin(ctx context.Context, query entity.LiftQueryForAdmin) (int, error) {
-	ret := _mock.Called(ctx, query)
-
-	if len(ret) == 0 {
-		panic("no return value specified for CountForAdmin")
-	}
-
-	var r0 int
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.LiftQueryForAdmin) (int, error)); ok {
-		return returnFunc(ctx, query)
-	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.LiftQueryForAdmin) int); ok {
-		r0 = returnFunc(ctx, query)
-	} else {
-		r0 = ret.Get(0).(int)
-	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, entity.LiftQueryForAdmin) error); ok {
-		r1 = returnFunc(ctx, query)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// MockLiftRepository_CountForAdmin_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CountForAdmin'
-type MockLiftRepository_CountForAdmin_Call struct {
-	*mock.Call
-}
-
-// CountForAdmin is a helper method to define mock.On call
-//   - ctx context.Context
-//   - query entity.LiftQueryForAdmin
-func (_e *MockLiftRepository_Expecter) CountForAdmin(ctx any, query any) *MockLiftRepository_CountForAdmin_Call {
-	return &MockLiftRepository_CountForAdmin_Call{Call: _e.mock.On("CountForAdmin", ctx, query)}
-}
-
-func (_c *MockLiftRepository_CountForAdmin_Call) Run(run func(ctx context.Context, query entity.LiftQueryForAdmin)) *MockLiftRepository_CountForAdmin_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 context.Context
-		if args[0] != nil {
-			arg0 = args[0].(context.Context)
-		}
-		var arg1 entity.LiftQueryForAdmin
-		if args[1] != nil {
-			arg1 = args[1].(entity.LiftQueryForAdmin)
-		}
-		run(
-			arg0,
-			arg1,
-		)
-	})
-	return _c
-}
-
-func (_c *MockLiftRepository_CountForAdmin_Call) Return(n int, err error) *MockLiftRepository_CountForAdmin_Call {
-	_c.Call.Return(n, err)
-	return _c
-}
-
-func (_c *MockLiftRepository_CountForAdmin_Call) RunAndReturn(run func(ctx context.Context, query entity.LiftQueryForAdmin) (int, error)) *MockLiftRepository_CountForAdmin_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -1210,7 +1010,7 @@ func (_c *MockLiftRepository_ListByUserForAdmin_Call) RunAndReturn(run func(ctx 
 }
 
 // ListForAdmin provides a mock function for the type MockLiftRepository
-func (_mock *MockLiftRepository) ListForAdmin(ctx context.Context, query entity.LiftQueryForAdmin, limit int32, offset int64) ([]entity.LiftForAdmin, error) {
+func (_mock *MockLiftRepository) ListForAdmin(ctx context.Context, query entity.LiftQueryForAdmin, limit int32, offset int64) ([]entity.LiftForAdmin, entity.LiftStatusCounts, []entity.WeightClassCount, error) {
 	ret := _mock.Called(ctx, query, limit, offset)
 
 	if len(ret) == 0 {
@@ -1218,8 +1018,10 @@ func (_mock *MockLiftRepository) ListForAdmin(ctx context.Context, query entity.
 	}
 
 	var r0 []entity.LiftForAdmin
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.LiftQueryForAdmin, int32, int64) ([]entity.LiftForAdmin, error)); ok {
+	var r1 entity.LiftStatusCounts
+	var r2 []entity.WeightClassCount
+	var r3 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.LiftQueryForAdmin, int32, int64) ([]entity.LiftForAdmin, entity.LiftStatusCounts, []entity.WeightClassCount, error)); ok {
 		return returnFunc(ctx, query, limit, offset)
 	}
 	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.LiftQueryForAdmin, int32, int64) []entity.LiftForAdmin); ok {
@@ -1229,12 +1031,24 @@ func (_mock *MockLiftRepository) ListForAdmin(ctx context.Context, query entity.
 			r0 = ret.Get(0).([]entity.LiftForAdmin)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, entity.LiftQueryForAdmin, int32, int64) error); ok {
+	if returnFunc, ok := ret.Get(1).(func(context.Context, entity.LiftQueryForAdmin, int32, int64) entity.LiftStatusCounts); ok {
 		r1 = returnFunc(ctx, query, limit, offset)
 	} else {
-		r1 = ret.Error(1)
+		r1 = ret.Get(1).(entity.LiftStatusCounts)
 	}
-	return r0, r1
+	if returnFunc, ok := ret.Get(2).(func(context.Context, entity.LiftQueryForAdmin, int32, int64) []entity.WeightClassCount); ok {
+		r2 = returnFunc(ctx, query, limit, offset)
+	} else {
+		if ret.Get(2) != nil {
+			r2 = ret.Get(2).([]entity.WeightClassCount)
+		}
+	}
+	if returnFunc, ok := ret.Get(3).(func(context.Context, entity.LiftQueryForAdmin, int32, int64) error); ok {
+		r3 = returnFunc(ctx, query, limit, offset)
+	} else {
+		r3 = ret.Error(3)
+	}
+	return r0, r1, r2, r3
 }
 
 // MockLiftRepository_ListForAdmin_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ListForAdmin'
@@ -1279,12 +1093,12 @@ func (_c *MockLiftRepository_ListForAdmin_Call) Run(run func(ctx context.Context
 	return _c
 }
 
-func (_c *MockLiftRepository_ListForAdmin_Call) Return(liftForAdmins []entity.LiftForAdmin, err error) *MockLiftRepository_ListForAdmin_Call {
-	_c.Call.Return(liftForAdmins, err)
+func (_c *MockLiftRepository_ListForAdmin_Call) Return(lifts []entity.LiftForAdmin, counts entity.LiftStatusCounts, weightClassCounts []entity.WeightClassCount, err error) *MockLiftRepository_ListForAdmin_Call {
+	_c.Call.Return(lifts, counts, weightClassCounts, err)
 	return _c
 }
 
-func (_c *MockLiftRepository_ListForAdmin_Call) RunAndReturn(run func(ctx context.Context, query entity.LiftQueryForAdmin, limit int32, offset int64) ([]entity.LiftForAdmin, error)) *MockLiftRepository_ListForAdmin_Call {
+func (_c *MockLiftRepository_ListForAdmin_Call) RunAndReturn(run func(ctx context.Context, query entity.LiftQueryForAdmin, limit int32, offset int64) ([]entity.LiftForAdmin, entity.LiftStatusCounts, []entity.WeightClassCount, error)) *MockLiftRepository_ListForAdmin_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -3327,140 +3141,6 @@ func (_c *MockUserRepository_ClearProfileImage_Call) RunAndReturn(run func(ctx c
 	return _c
 }
 
-// CountByWeightClassForAdmin provides a mock function for the type MockUserRepository
-func (_mock *MockUserRepository) CountByWeightClassForAdmin(ctx context.Context, query entity.UserQueryForAdmin) ([]entity.WeightClassCount, error) {
-	ret := _mock.Called(ctx, query)
-
-	if len(ret) == 0 {
-		panic("no return value specified for CountByWeightClassForAdmin")
-	}
-
-	var r0 []entity.WeightClassCount
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.UserQueryForAdmin) ([]entity.WeightClassCount, error)); ok {
-		return returnFunc(ctx, query)
-	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.UserQueryForAdmin) []entity.WeightClassCount); ok {
-		r0 = returnFunc(ctx, query)
-	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]entity.WeightClassCount)
-		}
-	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, entity.UserQueryForAdmin) error); ok {
-		r1 = returnFunc(ctx, query)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// MockUserRepository_CountByWeightClassForAdmin_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CountByWeightClassForAdmin'
-type MockUserRepository_CountByWeightClassForAdmin_Call struct {
-	*mock.Call
-}
-
-// CountByWeightClassForAdmin is a helper method to define mock.On call
-//   - ctx context.Context
-//   - query entity.UserQueryForAdmin
-func (_e *MockUserRepository_Expecter) CountByWeightClassForAdmin(ctx any, query any) *MockUserRepository_CountByWeightClassForAdmin_Call {
-	return &MockUserRepository_CountByWeightClassForAdmin_Call{Call: _e.mock.On("CountByWeightClassForAdmin", ctx, query)}
-}
-
-func (_c *MockUserRepository_CountByWeightClassForAdmin_Call) Run(run func(ctx context.Context, query entity.UserQueryForAdmin)) *MockUserRepository_CountByWeightClassForAdmin_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 context.Context
-		if args[0] != nil {
-			arg0 = args[0].(context.Context)
-		}
-		var arg1 entity.UserQueryForAdmin
-		if args[1] != nil {
-			arg1 = args[1].(entity.UserQueryForAdmin)
-		}
-		run(
-			arg0,
-			arg1,
-		)
-	})
-	return _c
-}
-
-func (_c *MockUserRepository_CountByWeightClassForAdmin_Call) Return(weightClassCounts []entity.WeightClassCount, err error) *MockUserRepository_CountByWeightClassForAdmin_Call {
-	_c.Call.Return(weightClassCounts, err)
-	return _c
-}
-
-func (_c *MockUserRepository_CountByWeightClassForAdmin_Call) RunAndReturn(run func(ctx context.Context, query entity.UserQueryForAdmin) ([]entity.WeightClassCount, error)) *MockUserRepository_CountByWeightClassForAdmin_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
-// CountForAdmin provides a mock function for the type MockUserRepository
-func (_mock *MockUserRepository) CountForAdmin(ctx context.Context, query entity.UserQueryForAdmin) (int, error) {
-	ret := _mock.Called(ctx, query)
-
-	if len(ret) == 0 {
-		panic("no return value specified for CountForAdmin")
-	}
-
-	var r0 int
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.UserQueryForAdmin) (int, error)); ok {
-		return returnFunc(ctx, query)
-	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.UserQueryForAdmin) int); ok {
-		r0 = returnFunc(ctx, query)
-	} else {
-		r0 = ret.Get(0).(int)
-	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, entity.UserQueryForAdmin) error); ok {
-		r1 = returnFunc(ctx, query)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// MockUserRepository_CountForAdmin_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CountForAdmin'
-type MockUserRepository_CountForAdmin_Call struct {
-	*mock.Call
-}
-
-// CountForAdmin is a helper method to define mock.On call
-//   - ctx context.Context
-//   - query entity.UserQueryForAdmin
-func (_e *MockUserRepository_Expecter) CountForAdmin(ctx any, query any) *MockUserRepository_CountForAdmin_Call {
-	return &MockUserRepository_CountForAdmin_Call{Call: _e.mock.On("CountForAdmin", ctx, query)}
-}
-
-func (_c *MockUserRepository_CountForAdmin_Call) Run(run func(ctx context.Context, query entity.UserQueryForAdmin)) *MockUserRepository_CountForAdmin_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 context.Context
-		if args[0] != nil {
-			arg0 = args[0].(context.Context)
-		}
-		var arg1 entity.UserQueryForAdmin
-		if args[1] != nil {
-			arg1 = args[1].(entity.UserQueryForAdmin)
-		}
-		run(
-			arg0,
-			arg1,
-		)
-	})
-	return _c
-}
-
-func (_c *MockUserRepository_CountForAdmin_Call) Return(n int, err error) *MockUserRepository_CountForAdmin_Call {
-	_c.Call.Return(n, err)
-	return _c
-}
-
-func (_c *MockUserRepository_CountForAdmin_Call) RunAndReturn(run func(ctx context.Context, query entity.UserQueryForAdmin) (int, error)) *MockUserRepository_CountForAdmin_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
 // CreateUser provides a mock function for the type MockUserRepository
 func (_mock *MockUserRepository) CreateUser(ctx context.Context, username string, email string, passwordHash string) (entity.User, error) {
 	ret := _mock.Called(ctx, username, email, passwordHash)
@@ -3801,7 +3481,7 @@ func (_c *MockUserRepository_GetByIDForAdmin_Call) RunAndReturn(run func(ctx con
 }
 
 // ListForAdmin provides a mock function for the type MockUserRepository
-func (_mock *MockUserRepository) ListForAdmin(ctx context.Context, query entity.UserQueryForAdmin, limit int32, offset int64) ([]entity.UserForAdmin, error) {
+func (_mock *MockUserRepository) ListForAdmin(ctx context.Context, query entity.UserQueryForAdmin, limit int32, offset int64) ([]entity.UserForAdmin, []entity.WeightClassCount, error) {
 	ret := _mock.Called(ctx, query, limit, offset)
 
 	if len(ret) == 0 {
@@ -3809,8 +3489,9 @@ func (_mock *MockUserRepository) ListForAdmin(ctx context.Context, query entity.
 	}
 
 	var r0 []entity.UserForAdmin
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.UserQueryForAdmin, int32, int64) ([]entity.UserForAdmin, error)); ok {
+	var r1 []entity.WeightClassCount
+	var r2 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.UserQueryForAdmin, int32, int64) ([]entity.UserForAdmin, []entity.WeightClassCount, error)); ok {
 		return returnFunc(ctx, query, limit, offset)
 	}
 	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.UserQueryForAdmin, int32, int64) []entity.UserForAdmin); ok {
@@ -3820,12 +3501,19 @@ func (_mock *MockUserRepository) ListForAdmin(ctx context.Context, query entity.
 			r0 = ret.Get(0).([]entity.UserForAdmin)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, entity.UserQueryForAdmin, int32, int64) error); ok {
+	if returnFunc, ok := ret.Get(1).(func(context.Context, entity.UserQueryForAdmin, int32, int64) []entity.WeightClassCount); ok {
 		r1 = returnFunc(ctx, query, limit, offset)
 	} else {
-		r1 = ret.Error(1)
+		if ret.Get(1) != nil {
+			r1 = ret.Get(1).([]entity.WeightClassCount)
+		}
 	}
-	return r0, r1
+	if returnFunc, ok := ret.Get(2).(func(context.Context, entity.UserQueryForAdmin, int32, int64) error); ok {
+		r2 = returnFunc(ctx, query, limit, offset)
+	} else {
+		r2 = ret.Error(2)
+	}
+	return r0, r1, r2
 }
 
 // MockUserRepository_ListForAdmin_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ListForAdmin'
@@ -3870,12 +3558,12 @@ func (_c *MockUserRepository_ListForAdmin_Call) Run(run func(ctx context.Context
 	return _c
 }
 
-func (_c *MockUserRepository_ListForAdmin_Call) Return(userForAdmins []entity.UserForAdmin, err error) *MockUserRepository_ListForAdmin_Call {
-	_c.Call.Return(userForAdmins, err)
+func (_c *MockUserRepository_ListForAdmin_Call) Return(users []entity.UserForAdmin, weightClassCounts []entity.WeightClassCount, err error) *MockUserRepository_ListForAdmin_Call {
+	_c.Call.Return(users, weightClassCounts, err)
 	return _c
 }
 
-func (_c *MockUserRepository_ListForAdmin_Call) RunAndReturn(run func(ctx context.Context, query entity.UserQueryForAdmin, limit int32, offset int64) ([]entity.UserForAdmin, error)) *MockUserRepository_ListForAdmin_Call {
+func (_c *MockUserRepository_ListForAdmin_Call) RunAndReturn(run func(ctx context.Context, query entity.UserQueryForAdmin, limit int32, offset int64) ([]entity.UserForAdmin, []entity.WeightClassCount, error)) *MockUserRepository_ListForAdmin_Call {
 	_c.Call.Return(run)
 	return _c
 }

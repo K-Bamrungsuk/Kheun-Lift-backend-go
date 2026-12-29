@@ -141,21 +141,14 @@ const pageSize = 50
 func (usecase *Usecase) ListForAdmin(ctx context.Context, query entity.LiftQueryForAdmin, page int32) (entity.LiftQueueForAdmin, error) {
 	// int64 so a huge page number cannot overflow.
 	offset := int64(page-1) * pageSize
-	lifts, err := usecase.liftRepository.ListForAdmin(ctx, query, pageSize, offset)
+	lifts, counts, weightClassCounts, err := usecase.liftRepository.ListForAdmin(ctx, query, pageSize, offset)
 	if err != nil {
 		return entity.LiftQueueForAdmin{}, err
 	}
-	total, err := usecase.liftRepository.CountForAdmin(ctx, query)
-	if err != nil {
-		return entity.LiftQueueForAdmin{}, err
-	}
-	counts, err := usecase.liftRepository.CountByStatusForAdmin(ctx, query)
-	if err != nil {
-		return entity.LiftQueueForAdmin{}, err
-	}
-	weightClassCounts, err := usecase.liftRepository.CountByWeightClassForAdmin(ctx, query)
-	if err != nil {
-		return entity.LiftQueueForAdmin{}, err
+	// Every lift has a class, so the class counts add up to the total.
+	total := 0
+	for _, class := range weightClassCounts {
+		total += class.Count
 	}
 	return entity.LiftQueueForAdmin{
 		Lifts: lifts, Total: total, PageSize: pageSize, Counts: counts, WeightClassCounts: weightClassCounts,

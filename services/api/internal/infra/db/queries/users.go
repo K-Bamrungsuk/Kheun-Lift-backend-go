@@ -117,7 +117,5 @@ var ListUsersForAdmin = map[string]string{
 	"name":    listUsersForAdmin + `ORDER BY lower(u."username"), u."id" LIMIT $7 OFFSET $8`,
 }
 
-const CountUsersForAdmin = `SELECT count(*) FROM "Users" u` + userWeightClassJoinForAdmin + `WHERE ` + userFilterForAdmin
-
 const CountUsersByWeightClassForAdmin = `SELECT ` + weightClassCountColumnsForAdmin + `
 	FROM "Users" u` + userWeightClassJoinForAdmin + `WHERE ` + userFilterForAdmin + weightClassCountGroupForAdmin

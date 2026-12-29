@@ -94,30 +94,23 @@ func liftFilterArgs(query entity.LiftQueryForAdmin) []any {
 	return []any{query.Search, query.Status, query.ExerciseID, query.Gender, query.WeightClassID, query.AI, query.Retired}
 }
 
-func (store *Repository) ListForAdmin(ctx context.Context, query entity.LiftQueryForAdmin, limit int32, offset int64) ([]entity.LiftForAdmin, error) {
-	return store.listForAdmin(ctx, queries.ListLiftsForAdmin[query.Sort], append(liftFilterArgs(query), limit, offset)...)
-}
-
-func (store *Repository) CountForAdmin(ctx context.Context, query entity.LiftQueryForAdmin) (int, error) {
-	var total int
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountLiftsForAdmin, liftFilterArgs(query)...).Scan(&total)
-	return total, err
-}
-
-func (store *Repository) CountByStatusForAdmin(ctx context.Context, query entity.LiftQueryForAdmin) (entity.LiftStatusCounts, error) {
+func (store *Repository) ListForAdmin(ctx context.Context, query entity.LiftQueryForAdmin, limit int32, offset int64) (lifts []entity.LiftForAdmin, counts entity.LiftStatusCounts, weightClassCounts []entity.WeightClassCount, err error) {
+	// One batch, so the page waits for one database round trip.
+	batch := &pgx.Batch{}
+	batch.Queue(queries.ListLiftsForAdmin[query.Sort], append(liftFilterArgs(query), limit, offset)...).Query(func(rows pgx.Rows) error {
+		lifts, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (entity.LiftForAdmin, error) { return scanLiftForAdmin(row) })
+		return err
+	})
+	batch.Queue(queries.CountLiftsByWeightClassForAdmin, liftFilterArgs(query)...).Query(func(rows pgx.Rows) error {
+		weightClassCounts, err = pgx.CollectRows(rows, pgx.RowToStructByPos[entity.WeightClassCount])
+		return err
+	})
 	query.Status = nil // every status is counted, whichever one is being listed
-	var counts entity.LiftStatusCounts
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountLiftsByStatusForAdmin, liftFilterArgs(query)...).
-		Scan(&counts.Pending, &counts.Verified, &counts.Rejected, &counts.Revoked)
-	return counts, err
-}
-
-func (store *Repository) CountByWeightClassForAdmin(ctx context.Context, query entity.LiftQueryForAdmin) ([]entity.WeightClassCount, error) {
-	rows, err := db.Executor(ctx, store.pool).Query(ctx, queries.CountLiftsByWeightClassForAdmin, liftFilterArgs(query)...)
-	if err != nil {
-		return nil, err
-	}
-	return pgx.CollectRows(rows, pgx.RowToStructByPos[entity.WeightClassCount])
+	batch.Queue(queries.CountLiftsByStatusForAdmin, liftFilterArgs(query)...).QueryRow(func(row pgx.Row) error {
+		return row.Scan(&counts.Pending, &counts.Verified, &counts.Rejected, &counts.Revoked)
+	})
+	err = db.Executor(ctx, store.pool).SendBatch(ctx, batch).Close()
+	return lifts, counts, weightClassCounts, err
 }
 
 func (store *Repository) ListByUserForAdmin(ctx context.Context, userID int, status string, limit int32, offset int64) ([]entity.LiftForAdmin, error) {

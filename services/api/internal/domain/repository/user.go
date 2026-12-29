@@ -19,9 +19,6 @@ type UserRepository interface {
 
 	// Admin only
 
-	ListForAdmin(ctx context.Context, query entity.UserQueryForAdmin, limit int32, offset int64) ([]entity.UserForAdmin, error)
-	CountForAdmin(ctx context.Context, query entity.UserQueryForAdmin) (int, error)
-	// CountByWeightClassForAdmin counts the users matching query by their current class.
-	CountByWeightClassForAdmin(ctx context.Context, query entity.UserQueryForAdmin) ([]entity.WeightClassCount, error)
+	ListForAdmin(ctx context.Context, query entity.UserQueryForAdmin, limit int32, offset int64) (users []entity.UserForAdmin, weightClassCounts []entity.WeightClassCount, err error)
 	GetByIDForAdmin(ctx context.Context, id int32) (entity.UserForAdmin, error)
 }

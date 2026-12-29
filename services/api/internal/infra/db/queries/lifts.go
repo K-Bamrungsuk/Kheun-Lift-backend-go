@@ -64,8 +64,6 @@ var ListLiftsForAdmin = map[string]string{
 	"reviewed": listLiftsForAdmin + `ORDER BY l."reviewedAt" DESC NULLS LAST, l."id" DESC LIMIT $8 OFFSET $9`,
 }
 
-const CountLiftsForAdmin = `SELECT count(*) FROM "Lifts" l` + liftJoinsForAdmin + `WHERE ` + liftFilterForAdmin
-
 // FILTER on one row keeps an empty status at 0.
 const CountLiftsByStatusForAdmin = `
 	SELECT count(*) FILTER (WHERE l."status" = 'pending'), count(*) FILTER (WHERE l."status" = 'verified'),
