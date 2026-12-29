@@ -168,9 +168,9 @@ func (usecase *Usecase) ListByUserForAdmin(ctx context.Context, userID int, stat
 	return entity.LiftPageForAdmin{Lifts: lifts, Total: total, PageSize: pageSize, Counts: counts}, nil
 }
 
-func (usecase *Usecase) ListVideoCheckLogsForAdmin(ctx context.Context, outcome string, page int32) (entity.LiftVideoCheckLogPage, error) {
+func (usecase *Usecase) ListVideoCheckLogsForAdmin(ctx context.Context, outcome, sort string, page int32) (entity.LiftVideoCheckLogPage, error) {
 	offset := int64(page-1) * pageSize
-	logs, err := usecase.liftRepository.ListVideoCheckLogsForAdmin(ctx, outcome, pageSize, offset)
+	logs, err := usecase.liftRepository.ListVideoCheckLogsForAdmin(ctx, outcome, sort, pageSize, offset)
 	if err != nil {
 		return entity.LiftVideoCheckLogPage{}, err
 	}

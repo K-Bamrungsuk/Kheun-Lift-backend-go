@@ -124,7 +124,7 @@ func (store *Repository) CountByUserForAdmin(ctx context.Context, userID int, st
 	return total, counts, err
 }
 
-func (store *Repository) ListVideoCheckLogsForAdmin(ctx context.Context, outcome string, limit int32, offset int64) ([]entity.LiftVideoCheckLogForAdmin, error) {
+func (store *Repository) ListVideoCheckLogsForAdmin(ctx context.Context, outcome, sort string, limit int32, offset int64) ([]entity.LiftVideoCheckLogForAdmin, error) {
 	return collect(ctx, store.pool, func(row pgx.Row) (entity.LiftVideoCheckLogForAdmin, error) {
 		var entry entity.LiftVideoCheckLogForAdmin
 		var err error
@@ -132,7 +132,7 @@ func (store *Repository) ListVideoCheckLogsForAdmin(ctx context.Context, outcome
 			&entry.ID, &entry.Attempt, &entry.Outcome, &entry.DurationMs, &entry.Model, &entry.PromptVersion, &entry.CreatedAt,
 		)
 		return entry, err
-	}, queries.ListLiftVideoCheckLogsForAdmin, outcome, limit, offset)
+	}, queries.ListLiftVideoCheckLogsForAdmin[sort], outcome, limit, offset)
 }
 
 func (store *Repository) CountVideoCheckLogsForAdmin(ctx context.Context, outcome string) (int, entity.LiftVideoCheckLogCounts, error) {

@@ -161,13 +161,21 @@ func (handler *Handler) ListVideoCheckLogsForAdmin(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"message": "outcome must be one of: " + strings.Join(videoCheckOutcomes, ", ") + "."})
 		return
 	}
+	sortOption, ok := middleware.ParseQueryOption(c, "sort", "newest", "oldest")
+	if !ok {
+		return
+	}
+	sort := "newest"
+	if sortOption != nil {
+		sort = *sortOption
+	}
 	pageNumber, ok := middleware.ParsePage(c)
 	if !ok {
 		return
 	}
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
-	page, err := handler.liftUsecase.ListVideoCheckLogsForAdmin(ctx, outcome, pageNumber)
+	page, err := handler.liftUsecase.ListVideoCheckLogsForAdmin(ctx, outcome, sort, pageNumber)
 	if err != nil {
 		respondError(c, err)
 		return

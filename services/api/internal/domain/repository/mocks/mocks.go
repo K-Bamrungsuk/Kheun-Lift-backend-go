@@ -1172,8 +1172,8 @@ func (_c *MockLiftRepository_ListVerifiedByUser_Call) RunAndReturn(run func(ctx 
 }
 
 // ListVideoCheckLogsForAdmin provides a mock function for the type MockLiftRepository
-func (_mock *MockLiftRepository) ListVideoCheckLogsForAdmin(ctx context.Context, outcome string, limit int32, offset int64) ([]entity.LiftVideoCheckLogForAdmin, error) {
-	ret := _mock.Called(ctx, outcome, limit, offset)
+func (_mock *MockLiftRepository) ListVideoCheckLogsForAdmin(ctx context.Context, outcome string, sort string, limit int32, offset int64) ([]entity.LiftVideoCheckLogForAdmin, error) {
+	ret := _mock.Called(ctx, outcome, sort, limit, offset)
 
 	if len(ret) == 0 {
 		panic("no return value specified for ListVideoCheckLogsForAdmin")
@@ -1181,18 +1181,18 @@ func (_mock *MockLiftRepository) ListVideoCheckLogsForAdmin(ctx context.Context,
 
 	var r0 []entity.LiftVideoCheckLogForAdmin
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string, int32, int64) ([]entity.LiftVideoCheckLogForAdmin, error)); ok {
-		return returnFunc(ctx, outcome, limit, offset)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, int32, int64) ([]entity.LiftVideoCheckLogForAdmin, error)); ok {
+		return returnFunc(ctx, outcome, sort, limit, offset)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string, int32, int64) []entity.LiftVideoCheckLogForAdmin); ok {
-		r0 = returnFunc(ctx, outcome, limit, offset)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, int32, int64) []entity.LiftVideoCheckLogForAdmin); ok {
+		r0 = returnFunc(ctx, outcome, sort, limit, offset)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).([]entity.LiftVideoCheckLogForAdmin)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, string, int32, int64) error); ok {
-		r1 = returnFunc(ctx, outcome, limit, offset)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string, int32, int64) error); ok {
+		r1 = returnFunc(ctx, outcome, sort, limit, offset)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -1207,13 +1207,14 @@ type MockLiftRepository_ListVideoCheckLogsForAdmin_Call struct {
 // ListVideoCheckLogsForAdmin is a helper method to define mock.On call
 //   - ctx context.Context
 //   - outcome string
+//   - sort string
 //   - limit int32
 //   - offset int64
-func (_e *MockLiftRepository_Expecter) ListVideoCheckLogsForAdmin(ctx any, outcome any, limit any, offset any) *MockLiftRepository_ListVideoCheckLogsForAdmin_Call {
-	return &MockLiftRepository_ListVideoCheckLogsForAdmin_Call{Call: _e.mock.On("ListVideoCheckLogsForAdmin", ctx, outcome, limit, offset)}
+func (_e *MockLiftRepository_Expecter) ListVideoCheckLogsForAdmin(ctx any, outcome any, sort any, limit any, offset any) *MockLiftRepository_ListVideoCheckLogsForAdmin_Call {
+	return &MockLiftRepository_ListVideoCheckLogsForAdmin_Call{Call: _e.mock.On("ListVideoCheckLogsForAdmin", ctx, outcome, sort, limit, offset)}
 }
 
-func (_c *MockLiftRepository_ListVideoCheckLogsForAdmin_Call) Run(run func(ctx context.Context, outcome string, limit int32, offset int64)) *MockLiftRepository_ListVideoCheckLogsForAdmin_Call {
+func (_c *MockLiftRepository_ListVideoCheckLogsForAdmin_Call) Run(run func(ctx context.Context, outcome string, sort string, limit int32, offset int64)) *MockLiftRepository_ListVideoCheckLogsForAdmin_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -1223,19 +1224,24 @@ func (_c *MockLiftRepository_ListVideoCheckLogsForAdmin_Call) Run(run func(ctx c
 		if args[1] != nil {
 			arg1 = args[1].(string)
 		}
-		var arg2 int32
+		var arg2 string
 		if args[2] != nil {
-			arg2 = args[2].(int32)
+			arg2 = args[2].(string)
 		}
-		var arg3 int64
+		var arg3 int32
 		if args[3] != nil {
-			arg3 = args[3].(int64)
+			arg3 = args[3].(int32)
+		}
+		var arg4 int64
+		if args[4] != nil {
+			arg4 = args[4].(int64)
 		}
 		run(
 			arg0,
 			arg1,
 			arg2,
 			arg3,
+			arg4,
 		)
 	})
 	return _c
@@ -1246,7 +1252,7 @@ func (_c *MockLiftRepository_ListVideoCheckLogsForAdmin_Call) Return(liftVideoCh
 	return _c
 }
 
-func (_c *MockLiftRepository_ListVideoCheckLogsForAdmin_Call) RunAndReturn(run func(ctx context.Context, outcome string, limit int32, offset int64) ([]entity.LiftVideoCheckLogForAdmin, error)) *MockLiftRepository_ListVideoCheckLogsForAdmin_Call {
+func (_c *MockLiftRepository_ListVideoCheckLogsForAdmin_Call) RunAndReturn(run func(ctx context.Context, outcome string, sort string, limit int32, offset int64) ([]entity.LiftVideoCheckLogForAdmin, error)) *MockLiftRepository_ListVideoCheckLogsForAdmin_Call {
 	_c.Call.Return(run)
 	return _c
 }
