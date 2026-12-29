@@ -62,8 +62,8 @@ func reviewInputError(input *UpdateLiftStatusRequest) string {
 func (handler *Handler) ListForAdmin(c *gin.Context) {
 	var status *string // nil means every status
 	if value := c.DefaultQuery("status", "pending"); value != "all" {
-		if !slices.Contains(liftStatuses, value) {
-			c.JSON(http.StatusBadRequest, gin.H{"message": "status must be one of: " + strings.Join(liftStatuses, ", ") + ", all."})
+		if value != "deleted" && !slices.Contains(liftStatuses, value) {
+			c.JSON(http.StatusBadRequest, gin.H{"message": "status must be one of: " + strings.Join(liftStatuses, ", ") + ", deleted, all."})
 			return
 		}
 		status = &value
@@ -135,7 +135,7 @@ func (handler *Handler) ListByUserForAdmin(c *gin.Context) {
 	if !ok {
 		return
 	}
-	// deleted is a filter here only, not a lift status.
+	// deleted is a filter, not a lift status.
 	status := c.DefaultQuery("status", "all")
 	if status != "all" && status != "deleted" && !slices.Contains(liftStatuses, status) {
 		c.JSON(http.StatusBadRequest, gin.H{"message": "status must be one of: " + strings.Join(liftStatuses, ", ") + ", deleted, all."})

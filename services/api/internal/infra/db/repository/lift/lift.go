@@ -105,8 +105,7 @@ func (store *Repository) ListForAdmin(ctx context.Context, query entity.LiftQuer
 		weightClassCounts, err = pgx.CollectRows(rows, pgx.RowToStructByPos[entity.WeightClassCount])
 		return err
 	})
-	query.Status = nil // every status is counted, whichever one is being listed
-	batch.Queue(queries.CountLiftsByStatusForAdmin, liftFilterArgs(query)...).QueryRow(func(row pgx.Row) error {
+	batch.Queue(queries.CountLiftsByStatusForAdmin).QueryRow(func(row pgx.Row) error {
 		return row.Scan(&counts.Pending, &counts.Verified, &counts.Rejected, &counts.Revoked)
 	})
 	err = db.Executor(ctx, store.pool).SendBatch(ctx, batch).Close()
