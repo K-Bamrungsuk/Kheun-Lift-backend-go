@@ -148,10 +148,11 @@ is not enough, then wait for approval.
     `pending`, `verified`, `rejected` and `revoked` leave deleted lifts out; `deleted` lists only those.
     `data` is `{lifts, total, pageSize, counts}`: `total` follows `status`, `counts` (the four statuses
     plus `deleted`) covers all of that user's lifts.
-  - `GET /admin/video-check-logs?outcome=&page=`: every call to ai-verifier, newest first. `outcome` is `all`
-    (default), `checked`, `auto_rejected` or `failed` (any error code). Each log carries its `lift` like the lists
-    above, deleted ones included. `data` is `{logs, total, pageSize, counts}`: `total` follows `outcome`,
-    `counts` (`checked`, `autoRejected`, `failed`) ignores it.
+  - `GET /admin/video-check-logs?outcome=&sort=&page=`: every call to ai-verifier. `outcome` is `all`
+    (default), `checked`, `auto_rejected` or `failed` (any error code). `sort` is `newest` (default) or `oldest`.
+    Each log carries its `lift` like the lists above, deleted ones included. `data` is
+    `{logs, total, pageSize, counts}`: `total` follows `outcome`, `counts` (`checked`, `autoRejected`, `failed`)
+    ignores it.
   - `GET /admin/video-check-stats`: how the AI check performs, per lift and not per call, deleted lifts included. Each lift
     is in one result: `flagged`, `unflagged`, `autoRejected`, `cantOpen` (error `unsupported_video`: private, unlisted or
     deleted), `failed` (any other error, unlike the logs) or `waiting` (`skipped` is not counted).
