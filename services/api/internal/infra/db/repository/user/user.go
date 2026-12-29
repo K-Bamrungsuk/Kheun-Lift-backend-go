@@ -152,12 +152,19 @@ func userFilterArgs(query entity.UserQueryForAdmin) []any {
 	return []any{query.Search, query.Gender, query.WeightClassID, query.NoWeightClass, query.LiftStatus, query.Role}
 }
 
-func (store *Repository) ListForAdmin(ctx context.Context, query entity.UserQueryForAdmin, limit int32, offset int64) ([]entity.UserForAdmin, error) {
-	rows, err := db.Executor(ctx, store.pool).Query(ctx, queries.ListUsersForAdmin[query.Sort], append(userFilterArgs(query), limit, offset)...)
-	if err != nil {
-		return nil, err
-	}
-	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (entity.UserForAdmin, error) { return scanUserForAdmin(row) })
+func (store *Repository) ListForAdmin(ctx context.Context, query entity.UserQueryForAdmin, limit int32, offset int64) (users []entity.UserForAdmin, weightClassCounts []entity.WeightClassCount, err error) {
+	// One batch, so the page waits for one database round trip.
+	batch := &pgx.Batch{}
+	batch.Queue(queries.ListUsersForAdmin[query.Sort], append(userFilterArgs(query), limit, offset)...).Query(func(rows pgx.Rows) error {
+		users, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (entity.UserForAdmin, error) { return scanUserForAdmin(row) })
+		return err
+	})
+	batch.Queue(queries.CountUsersByWeightClassForAdmin, userFilterArgs(query)...).Query(func(rows pgx.Rows) error {
+		weightClassCounts, err = pgx.CollectRows(rows, pgx.RowToStructByPos[entity.WeightClassCount])
+		return err
+	})
+	err = db.Executor(ctx, store.pool).SendBatch(ctx, batch).Close()
+	return users, weightClassCounts, err
 }
 
 func (store *Repository) GetByIDForAdmin(ctx context.Context, id int32) (entity.UserForAdmin, error) {
@@ -166,18 +173,4 @@ func (store *Repository) GetByIDForAdmin(ctx context.Context, id int32) (entity.
 		return entity.UserForAdmin{}, errs.ErrUserNotFound
 	}
 	return user, err
-}
-
-func (store *Repository) CountForAdmin(ctx context.Context, query entity.UserQueryForAdmin) (int, error) {
-	var total int
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountUsersForAdmin, userFilterArgs(query)...).Scan(&total)
-	return total, err
-}
-
-func (store *Repository) CountByWeightClassForAdmin(ctx context.Context, query entity.UserQueryForAdmin) ([]entity.WeightClassCount, error) {
-	rows, err := db.Executor(ctx, store.pool).Query(ctx, queries.CountUsersByWeightClassForAdmin, userFilterArgs(query)...)
-	if err != nil {
-		return nil, err
-	}
-	return pgx.CollectRows(rows, pgx.RowToStructByPos[entity.WeightClassCount])
 }

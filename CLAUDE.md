@@ -125,10 +125,10 @@ is not enough, then wait for approval.
     newest first. `weightClassId` is the class when the lift was posted. `ai` is `flagged`, `unflagged`, `failed` (the check
     failed), `none` (no result: waiting, skipped or never queued) or one flag name. `retired` is `true` or `false`.
     `ai=failed` includes videos the AI could not open, which `/admin/video-check-stats` counts apart as `cantOpen`.
-    `gender` is `male` or `female`. `search` matches the lift's owner with the same rules as `/admin/users`. Deleted lifts
-    are never listed here.
+    `gender` is `male` or `female`. `search` matches the lift's owner with the same rules as `/admin/users`.
+    `status=deleted` lists the deleted lifts, whatever their status; every other value, `all` included, leaves them out.
     `data` is `{lifts, total, pageSize, counts, weightClassCounts}`: `total` follows the filters, `counts` (`pending`,
-    `verified`, `rejected`, `revoked`) follows every filter except `status`. `weightClassCounts` is
+    `verified`, `rejected`, `revoked`) ignores them and covers every lift that is not deleted. `weightClassCounts` is
     `[{weightClass: {id, name, gender}, count}]` by the class each lift was posted in: it follows every filter, sums
     to `total`, leaves empty classes out and is ordered by gender, then weight.
   - `PATCH /admin/lifts/:id/status` `{currentStatus, status, category, reason}`: only
@@ -148,10 +148,11 @@ is not enough, then wait for approval.
     `pending`, `verified`, `rejected` and `revoked` leave deleted lifts out; `deleted` lists only those.
     `data` is `{lifts, total, pageSize, counts}`: `total` follows `status`, `counts` (the four statuses
     plus `deleted`) covers all of that user's lifts.
-  - `GET /admin/video-check-logs?outcome=&page=`: every call to ai-verifier, newest first. `outcome` is `all`
-    (default), `checked`, `auto_rejected` or `failed` (any error code). Each log carries its `lift` like the lists
-    above, deleted ones included. `data` is `{logs, total, pageSize, counts}`: `total` follows `outcome`,
-    `counts` (`checked`, `autoRejected`, `failed`) ignores it.
+  - `GET /admin/video-check-logs?outcome=&sort=&page=`: every call to ai-verifier. `outcome` is `all`
+    (default), `checked`, `auto_rejected` or `failed` (any error code). `sort` is `newest` (default) or `oldest`.
+    Each log carries its `lift` like the lists above, deleted ones included. `data` is
+    `{logs, total, pageSize, counts}`: `total` follows `outcome`, `counts` (`checked`, `autoRejected`, `failed`)
+    ignores it.
   - `GET /admin/video-check-stats`: how the AI check performs, per lift and not per call, deleted lifts included. Each lift
     is in one result: `flagged`, `unflagged`, `autoRejected`, `cantOpen` (error `unsupported_video`: private, unlisted or
     deleted), `failed` (any other error, unlike the logs) or `waiting` (`skipped` is not counted).
@@ -208,7 +209,8 @@ rules and the order for adding a feature.
   (config in `.mockery.yaml`, output in `internal/domain/repository/mocks`).
 - Lifts are soft-deleted. Every query that reads or updates `"Lifts"` needs
   `"deletedAt" IS NULL`, except the admin history (`ListLiftsByUserForAdmin`,
-  `CountLiftsByUserForAdmin`, `ListLiftVideoCheckLogsForAdmin`), the `deleted` count in `liftCountColumnsForAdmin`, the video check's
+  `CountLiftsByUserForAdmin`, `ListLiftVideoCheckLogsForAdmin`), the `deleted` count in `liftCountColumnsForAdmin`,
+  the `deleted` status in `liftFilterForAdmin`, the video check's
   `ClaimLiftVideoCheck`, `lockLiftForVideoCheck` and `LiftVideoAutoRejectedBefore`, its stats
   (`CountLiftVideoCheckResultsForAdmin`, `CountLiftVideoCheckFlagsForAdmin`), `RetireLiftsByUser`, `RetiredLiftVideoExists`, and
   queries on ids already filtered in the same statement or transaction.

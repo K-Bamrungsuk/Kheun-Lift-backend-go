@@ -40,7 +40,10 @@ const liftJoinsForAdmin = liftJoins + `LEFT JOIN "Users" r ON r."id" = l."review
 
 // $1 is the owner search; a NULL filter matches every lift.
 const liftFilterForAdmin = userSearchForAdmin + `
-	  AND ($2::"LiftStatus" IS NULL OR l."status" = $2)
+	  AND CASE $2::text
+	      WHEN 'deleted' THEN l."deletedAt" IS NOT NULL
+	      ELSE ($2 IS NULL OR l."status"::text = $2) AND l."deletedAt" IS NULL
+	  END
 	  AND ($3::integer IS NULL OR l."exerciseId" = $3)
 	  AND ($4::"Gender" IS NULL OR w."gender" = $4)
 	  AND ($5::integer IS NULL OR l."weightClassId" = $5)
@@ -52,7 +55,6 @@ const liftFilterForAdmin = userSearchForAdmin + `
 	      ELSE $6 = ANY(c."flags")
 	  END)
 	  AND ($7::boolean IS NULL OR (l."retiredAt" IS NOT NULL) = $7)
-	  AND l."deletedAt" IS NULL
 `
 
 const listLiftsForAdmin = liftColumnsForAdmin + `FROM "Lifts" l` + liftJoinsForAdmin + `WHERE ` + liftFilterForAdmin
@@ -64,13 +66,12 @@ var ListLiftsForAdmin = map[string]string{
 	"reviewed": listLiftsForAdmin + `ORDER BY l."reviewedAt" DESC NULLS LAST, l."id" DESC LIMIT $8 OFFSET $9`,
 }
 
-const CountLiftsForAdmin = `SELECT count(*) FROM "Lifts" l` + liftJoinsForAdmin + `WHERE ` + liftFilterForAdmin
-
 // FILTER on one row keeps an empty status at 0.
 const CountLiftsByStatusForAdmin = `
 	SELECT count(*) FILTER (WHERE l."status" = 'pending'), count(*) FILTER (WHERE l."status" = 'verified'),
 	       count(*) FILTER (WHERE l."status" = 'rejected'), count(*) FILTER (WHERE l."status" = 'revoked')
-	FROM "Lifts" l` + liftJoinsForAdmin + `WHERE ` + liftFilterForAdmin
+	FROM "Lifts" l WHERE l."deletedAt" IS NULL
+`
 
 const CountLiftsByWeightClassForAdmin = `SELECT ` + weightClassCountColumnsForAdmin + `
 	FROM "Lifts" l` + liftJoinsForAdmin + `WHERE ` + liftFilterForAdmin + weightClassCountGroupForAdmin

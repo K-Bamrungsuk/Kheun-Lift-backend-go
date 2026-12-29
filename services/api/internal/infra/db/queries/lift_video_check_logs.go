@@ -14,14 +14,17 @@ const logOutcomeFilterForAdmin = `CASE $1::text
 	ELSE g."outcome" = $1
 END`
 
-const ListLiftVideoCheckLogsForAdmin = liftColumnsForAdmin + `,
+const listLiftVideoCheckLogsForAdmin = liftColumnsForAdmin + `,
 	       g."id", g."attempt", g."outcome", g."durationMs", g."model", g."promptVersion", g."createdAt"
 	FROM "LiftVideoCheckLogs" g
 	JOIN "Lifts" l ON l."id" = g."liftId"` + liftJoinsForAdmin + `
-	WHERE ` + logOutcomeFilterForAdmin + `
-	ORDER BY g."id" DESC
-	LIMIT $2 OFFSET $3
-`
+	WHERE ` + logOutcomeFilterForAdmin
+
+// ListLiftVideoCheckLogsForAdmin is keyed by sort. Ids follow insert order.
+var ListLiftVideoCheckLogsForAdmin = map[string]string{
+	"newest": listLiftVideoCheckLogsForAdmin + ` ORDER BY g."id" DESC LIMIT $2 OFFSET $3`,
+	"oldest": listLiftVideoCheckLogsForAdmin + ` ORDER BY g."id" LIMIT $2 OFFSET $3`,
+}
 
 // The total follows the filter; the three counts ignore it.
 const CountLiftVideoCheckLogsForAdmin = `
