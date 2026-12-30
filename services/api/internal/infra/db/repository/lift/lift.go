@@ -70,24 +70,16 @@ func (store *Repository) ListVerifiedByUser(ctx context.Context, userID int) ([]
 	return store.list(ctx, queries.ListVerifiedLiftsByUser, userID)
 }
 
+// list returns an empty slice, never nil, when there are no rows.
 func (store *Repository) list(ctx context.Context, query string, args ...any) ([]entity.Lift, error) {
-	return collect(ctx, store.pool, func(row pgx.Row) (entity.Lift, error) { return scanLift(row) }, query, args...)
-}
-
-// collect returns an empty slice, never nil, when there are no rows.
-func collect[T any](ctx context.Context, pool *pgxpool.Pool, scan func(pgx.Row) (T, error), query string, args ...any) ([]T, error) {
-	rows, err := db.Executor(ctx, pool).Query(ctx, query, args...)
+	rows, err := db.Executor(ctx, store.pool).Query(ctx, query, args...)
 	if err != nil {
 		return nil, err
 	}
-	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (T, error) { return scan(row) })
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (entity.Lift, error) { return scanLift(row) })
 }
 
 // Admin only
-
-func (store *Repository) listForAdmin(ctx context.Context, query string, args ...any) ([]entity.LiftForAdmin, error) {
-	return collect(ctx, store.pool, func(row pgx.Row) (entity.LiftForAdmin, error) { return scanLiftForAdmin(row) }, query, args...)
-}
 
 // liftFilterArgs are $1 to $7 of the queue's queries.
 func liftFilterArgs(query entity.LiftQueryForAdmin) []any {
@@ -112,35 +104,39 @@ func (store *Repository) ListForAdmin(ctx context.Context, query entity.LiftQuer
 	return lifts, counts, weightClassCounts, err
 }
 
-func (store *Repository) ListByUserForAdmin(ctx context.Context, userID int, status string, limit int32, offset int64) ([]entity.LiftForAdmin, error) {
-	return store.listForAdmin(ctx, queries.ListLiftsByUserForAdmin, userID, status, limit, offset)
+func (store *Repository) ListByUserForAdmin(ctx context.Context, userID int, status string, limit int32, offset int64) (lifts []entity.LiftForAdmin, total int, counts entity.UserLiftCounts, err error) {
+	// One batch, so the page waits for one database round trip.
+	batch := &pgx.Batch{}
+	batch.Queue(queries.ListLiftsByUserForAdmin, userID, status, limit, offset).Query(func(rows pgx.Rows) error {
+		lifts, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (entity.LiftForAdmin, error) { return scanLiftForAdmin(row) })
+		return err
+	})
+	batch.Queue(queries.CountLiftsByUserForAdmin, userID, status).QueryRow(func(row pgx.Row) error {
+		return row.Scan(&total, &counts.Pending, &counts.Verified, &counts.Rejected, &counts.Revoked, &counts.Deleted)
+	})
+	err = db.Executor(ctx, store.pool).SendBatch(ctx, batch).Close()
+	return lifts, total, counts, err
 }
 
-func (store *Repository) CountByUserForAdmin(ctx context.Context, userID int, status string) (int, entity.UserLiftCounts, error) {
-	var total int
-	var counts entity.UserLiftCounts
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountLiftsByUserForAdmin, userID, status).
-		Scan(&total, &counts.Pending, &counts.Verified, &counts.Rejected, &counts.Revoked, &counts.Deleted)
-	return total, counts, err
-}
-
-func (store *Repository) ListVideoCheckLogsForAdmin(ctx context.Context, outcome, sort string, limit int32, offset int64) ([]entity.LiftVideoCheckLogForAdmin, error) {
-	return collect(ctx, store.pool, func(row pgx.Row) (entity.LiftVideoCheckLogForAdmin, error) {
-		var entry entity.LiftVideoCheckLogForAdmin
-		var err error
-		entry.Lift, err = scanLiftForAdmin(row,
-			&entry.ID, &entry.Attempt, &entry.Outcome, &entry.DurationMs, &entry.Model, &entry.PromptVersion, &entry.CreatedAt,
-		)
-		return entry, err
-	}, queries.ListLiftVideoCheckLogsForAdmin[sort], outcome, limit, offset)
-}
-
-func (store *Repository) CountVideoCheckLogsForAdmin(ctx context.Context, outcome string) (int, entity.LiftVideoCheckLogCounts, error) {
-	var total int
-	var counts entity.LiftVideoCheckLogCounts
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountLiftVideoCheckLogsForAdmin, outcome).
-		Scan(&total, &counts.Checked, &counts.AutoRejected, &counts.Failed)
-	return total, counts, err
+func (store *Repository) ListVideoCheckLogsForAdmin(ctx context.Context, outcome, sort string, limit int32, offset int64) (logs []entity.LiftVideoCheckLogForAdmin, total int, counts entity.LiftVideoCheckLogCounts, err error) {
+	// One batch, so the page waits for one database round trip.
+	batch := &pgx.Batch{}
+	batch.Queue(queries.ListLiftVideoCheckLogsForAdmin[sort], outcome, limit, offset).Query(func(rows pgx.Rows) error {
+		logs, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (entity.LiftVideoCheckLogForAdmin, error) {
+			var entry entity.LiftVideoCheckLogForAdmin
+			var err error
+			entry.Lift, err = scanLiftForAdmin(row,
+				&entry.ID, &entry.Attempt, &entry.Outcome, &entry.DurationMs, &entry.Model, &entry.PromptVersion, &entry.CreatedAt,
+			)
+			return entry, err
+		})
+		return err
+	})
+	batch.Queue(queries.CountLiftVideoCheckLogsForAdmin, outcome).QueryRow(func(row pgx.Row) error {
+		return row.Scan(&total, &counts.Checked, &counts.AutoRejected, &counts.Failed)
+	})
+	err = db.Executor(ctx, store.pool).SendBatch(ctx, batch).Close()
+	return logs, total, counts, err
 }
 
 func (store *Repository) LockStatus(ctx context.Context, id int32) (string, error) {

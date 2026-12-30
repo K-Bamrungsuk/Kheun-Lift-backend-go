@@ -420,156 +420,6 @@ func (_m *MockLiftRepository) EXPECT() *MockLiftRepository_Expecter {
 	return &MockLiftRepository_Expecter{mock: &_m.Mock}
 }
 
-// CountByUserForAdmin provides a mock function for the type MockLiftRepository
-func (_mock *MockLiftRepository) CountByUserForAdmin(ctx context.Context, userID int, status string) (int, entity.UserLiftCounts, error) {
-	ret := _mock.Called(ctx, userID, status)
-
-	if len(ret) == 0 {
-		panic("no return value specified for CountByUserForAdmin")
-	}
-
-	var r0 int
-	var r1 entity.UserLiftCounts
-	var r2 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int, string) (int, entity.UserLiftCounts, error)); ok {
-		return returnFunc(ctx, userID, status)
-	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int, string) int); ok {
-		r0 = returnFunc(ctx, userID, status)
-	} else {
-		r0 = ret.Get(0).(int)
-	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, int, string) entity.UserLiftCounts); ok {
-		r1 = returnFunc(ctx, userID, status)
-	} else {
-		r1 = ret.Get(1).(entity.UserLiftCounts)
-	}
-	if returnFunc, ok := ret.Get(2).(func(context.Context, int, string) error); ok {
-		r2 = returnFunc(ctx, userID, status)
-	} else {
-		r2 = ret.Error(2)
-	}
-	return r0, r1, r2
-}
-
-// MockLiftRepository_CountByUserForAdmin_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CountByUserForAdmin'
-type MockLiftRepository_CountByUserForAdmin_Call struct {
-	*mock.Call
-}
-
-// CountByUserForAdmin is a helper method to define mock.On call
-//   - ctx context.Context
-//   - userID int
-//   - status string
-func (_e *MockLiftRepository_Expecter) CountByUserForAdmin(ctx any, userID any, status any) *MockLiftRepository_CountByUserForAdmin_Call {
-	return &MockLiftRepository_CountByUserForAdmin_Call{Call: _e.mock.On("CountByUserForAdmin", ctx, userID, status)}
-}
-
-func (_c *MockLiftRepository_CountByUserForAdmin_Call) Run(run func(ctx context.Context, userID int, status string)) *MockLiftRepository_CountByUserForAdmin_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 context.Context
-		if args[0] != nil {
-			arg0 = args[0].(context.Context)
-		}
-		var arg1 int
-		if args[1] != nil {
-			arg1 = args[1].(int)
-		}
-		var arg2 string
-		if args[2] != nil {
-			arg2 = args[2].(string)
-		}
-		run(
-			arg0,
-			arg1,
-			arg2,
-		)
-	})
-	return _c
-}
-
-func (_c *MockLiftRepository_CountByUserForAdmin_Call) Return(total int, counts entity.UserLiftCounts, err error) *MockLiftRepository_CountByUserForAdmin_Call {
-	_c.Call.Return(total, counts, err)
-	return _c
-}
-
-func (_c *MockLiftRepository_CountByUserForAdmin_Call) RunAndReturn(run func(ctx context.Context, userID int, status string) (int, entity.UserLiftCounts, error)) *MockLiftRepository_CountByUserForAdmin_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
-// CountVideoCheckLogsForAdmin provides a mock function for the type MockLiftRepository
-func (_mock *MockLiftRepository) CountVideoCheckLogsForAdmin(ctx context.Context, outcome string) (int, entity.LiftVideoCheckLogCounts, error) {
-	ret := _mock.Called(ctx, outcome)
-
-	if len(ret) == 0 {
-		panic("no return value specified for CountVideoCheckLogsForAdmin")
-	}
-
-	var r0 int
-	var r1 entity.LiftVideoCheckLogCounts
-	var r2 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string) (int, entity.LiftVideoCheckLogCounts, error)); ok {
-		return returnFunc(ctx, outcome)
-	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string) int); ok {
-		r0 = returnFunc(ctx, outcome)
-	} else {
-		r0 = ret.Get(0).(int)
-	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, string) entity.LiftVideoCheckLogCounts); ok {
-		r1 = returnFunc(ctx, outcome)
-	} else {
-		r1 = ret.Get(1).(entity.LiftVideoCheckLogCounts)
-	}
-	if returnFunc, ok := ret.Get(2).(func(context.Context, string) error); ok {
-		r2 = returnFunc(ctx, outcome)
-	} else {
-		r2 = ret.Error(2)
-	}
-	return r0, r1, r2
-}
-
-// MockLiftRepository_CountVideoCheckLogsForAdmin_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CountVideoCheckLogsForAdmin'
-type MockLiftRepository_CountVideoCheckLogsForAdmin_Call struct {
-	*mock.Call
-}
-
-// CountVideoCheckLogsForAdmin is a helper method to define mock.On call
-//   - ctx context.Context
-//   - outcome string
-func (_e *MockLiftRepository_Expecter) CountVideoCheckLogsForAdmin(ctx any, outcome any) *MockLiftRepository_CountVideoCheckLogsForAdmin_Call {
-	return &MockLiftRepository_CountVideoCheckLogsForAdmin_Call{Call: _e.mock.On("CountVideoCheckLogsForAdmin", ctx, outcome)}
-}
-
-func (_c *MockLiftRepository_CountVideoCheckLogsForAdmin_Call) Run(run func(ctx context.Context, outcome string)) *MockLiftRepository_CountVideoCheckLogsForAdmin_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 context.Context
-		if args[0] != nil {
-			arg0 = args[0].(context.Context)
-		}
-		var arg1 string
-		if args[1] != nil {
-			arg1 = args[1].(string)
-		}
-		run(
-			arg0,
-			arg1,
-		)
-	})
-	return _c
-}
-
-func (_c *MockLiftRepository_CountVideoCheckLogsForAdmin_Call) Return(total int, counts entity.LiftVideoCheckLogCounts, err error) *MockLiftRepository_CountVideoCheckLogsForAdmin_Call {
-	_c.Call.Return(total, counts, err)
-	return _c
-}
-
-func (_c *MockLiftRepository_CountVideoCheckLogsForAdmin_Call) RunAndReturn(run func(ctx context.Context, outcome string) (int, entity.LiftVideoCheckLogCounts, error)) *MockLiftRepository_CountVideoCheckLogsForAdmin_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
 // DeleteByID provides a mock function for the type MockLiftRepository
 func (_mock *MockLiftRepository) DeleteByID(ctx context.Context, id int32, userID int) error {
 	ret := _mock.Called(ctx, id, userID)
@@ -924,7 +774,7 @@ func (_c *MockLiftRepository_ListByUser_Call) RunAndReturn(run func(ctx context.
 }
 
 // ListByUserForAdmin provides a mock function for the type MockLiftRepository
-func (_mock *MockLiftRepository) ListByUserForAdmin(ctx context.Context, userID int, status string, limit int32, offset int64) ([]entity.LiftForAdmin, error) {
+func (_mock *MockLiftRepository) ListByUserForAdmin(ctx context.Context, userID int, status string, limit int32, offset int64) ([]entity.LiftForAdmin, int, entity.UserLiftCounts, error) {
 	ret := _mock.Called(ctx, userID, status, limit, offset)
 
 	if len(ret) == 0 {
@@ -932,8 +782,10 @@ func (_mock *MockLiftRepository) ListByUserForAdmin(ctx context.Context, userID 
 	}
 
 	var r0 []entity.LiftForAdmin
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int, string, int32, int64) ([]entity.LiftForAdmin, error)); ok {
+	var r1 int
+	var r2 entity.UserLiftCounts
+	var r3 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int, string, int32, int64) ([]entity.LiftForAdmin, int, entity.UserLiftCounts, error)); ok {
 		return returnFunc(ctx, userID, status, limit, offset)
 	}
 	if returnFunc, ok := ret.Get(0).(func(context.Context, int, string, int32, int64) []entity.LiftForAdmin); ok {
@@ -943,12 +795,22 @@ func (_mock *MockLiftRepository) ListByUserForAdmin(ctx context.Context, userID 
 			r0 = ret.Get(0).([]entity.LiftForAdmin)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, int, string, int32, int64) error); ok {
+	if returnFunc, ok := ret.Get(1).(func(context.Context, int, string, int32, int64) int); ok {
 		r1 = returnFunc(ctx, userID, status, limit, offset)
 	} else {
-		r1 = ret.Error(1)
+		r1 = ret.Get(1).(int)
 	}
-	return r0, r1
+	if returnFunc, ok := ret.Get(2).(func(context.Context, int, string, int32, int64) entity.UserLiftCounts); ok {
+		r2 = returnFunc(ctx, userID, status, limit, offset)
+	} else {
+		r2 = ret.Get(2).(entity.UserLiftCounts)
+	}
+	if returnFunc, ok := ret.Get(3).(func(context.Context, int, string, int32, int64) error); ok {
+		r3 = returnFunc(ctx, userID, status, limit, offset)
+	} else {
+		r3 = ret.Error(3)
+	}
+	return r0, r1, r2, r3
 }
 
 // MockLiftRepository_ListByUserForAdmin_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ListByUserForAdmin'
@@ -999,12 +861,12 @@ func (_c *MockLiftRepository_ListByUserForAdmin_Call) Run(run func(ctx context.C
 	return _c
 }
 
-func (_c *MockLiftRepository_ListByUserForAdmin_Call) Return(liftForAdmins []entity.LiftForAdmin, err error) *MockLiftRepository_ListByUserForAdmin_Call {
-	_c.Call.Return(liftForAdmins, err)
+func (_c *MockLiftRepository_ListByUserForAdmin_Call) Return(lifts []entity.LiftForAdmin, total int, counts entity.UserLiftCounts, err error) *MockLiftRepository_ListByUserForAdmin_Call {
+	_c.Call.Return(lifts, total, counts, err)
 	return _c
 }
 
-func (_c *MockLiftRepository_ListByUserForAdmin_Call) RunAndReturn(run func(ctx context.Context, userID int, status string, limit int32, offset int64) ([]entity.LiftForAdmin, error)) *MockLiftRepository_ListByUserForAdmin_Call {
+func (_c *MockLiftRepository_ListByUserForAdmin_Call) RunAndReturn(run func(ctx context.Context, userID int, status string, limit int32, offset int64) ([]entity.LiftForAdmin, int, entity.UserLiftCounts, error)) *MockLiftRepository_ListByUserForAdmin_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -1172,7 +1034,7 @@ func (_c *MockLiftRepository_ListVerifiedByUser_Call) RunAndReturn(run func(ctx 
 }
 
 // ListVideoCheckLogsForAdmin provides a mock function for the type MockLiftRepository
-func (_mock *MockLiftRepository) ListVideoCheckLogsForAdmin(ctx context.Context, outcome string, sort string, limit int32, offset int64) ([]entity.LiftVideoCheckLogForAdmin, error) {
+func (_mock *MockLiftRepository) ListVideoCheckLogsForAdmin(ctx context.Context, outcome string, sort string, limit int32, offset int64) ([]entity.LiftVideoCheckLogForAdmin, int, entity.LiftVideoCheckLogCounts, error) {
 	ret := _mock.Called(ctx, outcome, sort, limit, offset)
 
 	if len(ret) == 0 {
@@ -1180,8 +1042,10 @@ func (_mock *MockLiftRepository) ListVideoCheckLogsForAdmin(ctx context.Context,
 	}
 
 	var r0 []entity.LiftVideoCheckLogForAdmin
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, int32, int64) ([]entity.LiftVideoCheckLogForAdmin, error)); ok {
+	var r1 int
+	var r2 entity.LiftVideoCheckLogCounts
+	var r3 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, int32, int64) ([]entity.LiftVideoCheckLogForAdmin, int, entity.LiftVideoCheckLogCounts, error)); ok {
 		return returnFunc(ctx, outcome, sort, limit, offset)
 	}
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, int32, int64) []entity.LiftVideoCheckLogForAdmin); ok {
@@ -1191,12 +1055,22 @@ func (_mock *MockLiftRepository) ListVideoCheckLogsForAdmin(ctx context.Context,
 			r0 = ret.Get(0).([]entity.LiftVideoCheckLogForAdmin)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string, int32, int64) error); ok {
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string, int32, int64) int); ok {
 		r1 = returnFunc(ctx, outcome, sort, limit, offset)
 	} else {
-		r1 = ret.Error(1)
+		r1 = ret.Get(1).(int)
 	}
-	return r0, r1
+	if returnFunc, ok := ret.Get(2).(func(context.Context, string, string, int32, int64) entity.LiftVideoCheckLogCounts); ok {
+		r2 = returnFunc(ctx, outcome, sort, limit, offset)
+	} else {
+		r2 = ret.Get(2).(entity.LiftVideoCheckLogCounts)
+	}
+	if returnFunc, ok := ret.Get(3).(func(context.Context, string, string, int32, int64) error); ok {
+		r3 = returnFunc(ctx, outcome, sort, limit, offset)
+	} else {
+		r3 = ret.Error(3)
+	}
+	return r0, r1, r2, r3
 }
 
 // MockLiftRepository_ListVideoCheckLogsForAdmin_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ListVideoCheckLogsForAdmin'
@@ -1247,12 +1121,12 @@ func (_c *MockLiftRepository_ListVideoCheckLogsForAdmin_Call) Run(run func(ctx c
 	return _c
 }
 
-func (_c *MockLiftRepository_ListVideoCheckLogsForAdmin_Call) Return(liftVideoCheckLogForAdmins []entity.LiftVideoCheckLogForAdmin, err error) *MockLiftRepository_ListVideoCheckLogsForAdmin_Call {
-	_c.Call.Return(liftVideoCheckLogForAdmins, err)
+func (_c *MockLiftRepository_ListVideoCheckLogsForAdmin_Call) Return(logs []entity.LiftVideoCheckLogForAdmin, total int, counts entity.LiftVideoCheckLogCounts, err error) *MockLiftRepository_ListVideoCheckLogsForAdmin_Call {
+	_c.Call.Return(logs, total, counts, err)
 	return _c
 }
 
-func (_c *MockLiftRepository_ListVideoCheckLogsForAdmin_Call) RunAndReturn(run func(ctx context.Context, outcome string, sort string, limit int32, offset int64) ([]entity.LiftVideoCheckLogForAdmin, error)) *MockLiftRepository_ListVideoCheckLogsForAdmin_Call {
+func (_c *MockLiftRepository_ListVideoCheckLogsForAdmin_Call) RunAndReturn(run func(ctx context.Context, outcome string, sort string, limit int32, offset int64) ([]entity.LiftVideoCheckLogForAdmin, int, entity.LiftVideoCheckLogCounts, error)) *MockLiftRepository_ListVideoCheckLogsForAdmin_Call {
 	_c.Call.Return(run)
 	return _c
 }
