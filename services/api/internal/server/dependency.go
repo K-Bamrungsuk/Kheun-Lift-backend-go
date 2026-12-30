@@ -87,7 +87,7 @@ func newDependency(appConfig config.Config, pool *pgxpool.Pool) dependency {
 
 	// Leaderboard
 	leaderboardRepository := leaderboardrepository.New(pool)
-	leaderboardUsecase := leaderboardusecase.New(leaderboardRepository, exerciseRepository, weightClassRepository)
+	leaderboardUsecase := leaderboardusecase.New(leaderboardRepository, weightClassRepository)
 	leaderboardHandler := leaderboardhandler.New(leaderboardUsecase)
 
 	// Auth

@@ -2,9 +2,11 @@ package leaderboard_test
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 
 	"kheun-Lift-backend-go/services/api/internal/domain/entity"
+	"kheun-Lift-backend-go/services/api/internal/domain/errs"
 	"kheun-Lift-backend-go/services/api/internal/domain/repository/mocks"
 	leaderboardusecase "kheun-Lift-backend-go/services/api/internal/usecase/leaderboard"
 
@@ -40,19 +42,12 @@ func TestTopPercent(t *testing.T) {
 				standing.Me = &entity.LeaderboardEntry{Rank: test.rank}
 			}
 			leaderboardRepository := mocks.NewMockLeaderboardRepository(t)
-			exerciseRepository := mocks.NewMockExerciseRepository(t)
 			weightClassRepository := mocks.NewMockWeightClassRepository(t)
-			exerciseRepository.EXPECT().Exists(mock.Anything, int32(1)).Return(true, nil)
-			leaderboardRepository.EXPECT().List(mock.Anything, int32(1), (*int32)(nil), (*string)(nil), int32(1)).Return(nil, nil)
+			leaderboardRepository.EXPECT().List(mock.Anything, int32(1), (*int32)(nil), (*string)(nil), int32(1), 7).Return(nil, standing, nil)
 			weightClassRepository.EXPECT().FindByProfile(mock.Anything, gender, bodyWeight).Return(entity.WeightClass{ID: 3}, nil)
-			// A fresh slice per call, so one method cannot see what the other filled in.
-			leaderboardRepository.EXPECT().Standings(mock.Anything, mock.Anything, mock.Anything, mock.Anything, 7).RunAndReturn(
-				func(context.Context, *int32, *int32, *string, int) ([]entity.Standing, error) {
-					return []entity.Standing{standing}, nil
-				},
-			)
+			leaderboardRepository.EXPECT().Standings(mock.Anything, mock.Anything, mock.Anything, mock.Anything, 7).Return([]entity.Standing{standing}, nil)
 
-			usecase := leaderboardusecase.New(leaderboardRepository, exerciseRepository, weightClassRepository)
+			usecase := leaderboardusecase.New(leaderboardRepository, weightClassRepository)
 			_, listed, err := usecase.List(context.Background(), 1, nil, nil, 1, 7)
 			require.NoError(t, err)
 			mine, err := usecase.MyStandings(context.Background(), 7, &gender, &bodyWeight)
@@ -61,6 +56,33 @@ func TestTopPercent(t *testing.T) {
 
 			assert.Equal(t, test.want, listed.TopPercent)
 			assert.Equal(t, test.want, mine[0].TopPercent)
+		})
+	}
+}
+
+func TestListWeightClassErrors(t *testing.T) {
+	weightClassID, female := int32(3), "female"
+	var men entity.Standing
+	require.NoError(t, json.Unmarshal([]byte(`{"weightClass": {"id": 3, "gender": "male"}}`), &men))
+
+	tests := []struct {
+		name     string
+		standing entity.Standing
+		want     error
+	}{
+		{name: "no such class", want: errs.ErrWeightClassNotFound},
+		{name: "class of the other gender", standing: men, want: errs.ErrWeightClassGenderMismatch},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			leaderboardRepository := mocks.NewMockLeaderboardRepository(t)
+			leaderboardRepository.EXPECT().List(mock.Anything, int32(1), &weightClassID, &female, int32(1), 7).Return(nil, test.standing, nil)
+
+			usecase := leaderboardusecase.New(leaderboardRepository, mocks.NewMockWeightClassRepository(t))
+			_, _, err := usecase.List(context.Background(), 1, &weightClassID, &female, 1, 7)
+
+			assert.ErrorIs(t, err, test.want)
 		})
 	}
 }

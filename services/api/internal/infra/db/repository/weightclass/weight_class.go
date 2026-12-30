@@ -32,15 +32,6 @@ func (store *Repository) List(ctx context.Context, gender string) ([]entity.Weig
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[entity.WeightClass])
 }
 
-func (store *Repository) FindGenderByID(ctx context.Context, id int32) (string, error) {
-	var gender string
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.FindWeightClassGender, id).Scan(&gender)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return "", errs.ErrWeightClassNotFound
-	}
-	return gender, err
-}
-
 func (store *Repository) FindByProfile(ctx context.Context, gender string, bodyWeight float64) (entity.WeightClass, error) {
 	weightClass, err := db.QueryOne[entity.WeightClass](ctx, store.pool, queries.FindUserWeightClass, gender, bodyWeight)
 	if errors.Is(err, pgx.ErrNoRows) {
