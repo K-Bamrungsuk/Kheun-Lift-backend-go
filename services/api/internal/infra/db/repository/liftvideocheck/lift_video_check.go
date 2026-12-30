@@ -82,21 +82,21 @@ func (store *Repository) AutoRejectedBefore(ctx context.Context, userID int, vid
 
 // Admin only
 
-func (store *Repository) StatsForAdmin(ctx context.Context) (entity.LiftVideoCheckStats, error) {
-	var stats entity.LiftVideoCheckStats
-	err := db.Executor(ctx, store.pool).QueryRow(ctx, queries.CountLiftVideoCheckResultsForAdmin).Scan(
-		&stats.Flagged.Lifts, &stats.Flagged.Verified, &stats.Flagged.Rejected, &stats.Flagged.Pending,
-		&stats.Unflagged.Lifts, &stats.Unflagged.Verified, &stats.Unflagged.Rejected, &stats.Unflagged.Pending,
-		&stats.AutoRejected, &stats.Overturned, &stats.Missed, &stats.CantOpen, &stats.Failed, &stats.Waiting,
-		&stats.Unclear.OutOf, &stats.Unclear.Exercise, &stats.Unclear.Reps, &stats.Unclear.Weight, &stats.Unclear.SpotterTouch,
-	)
-	if err != nil {
-		return entity.LiftVideoCheckStats{}, err
-	}
-	rows, err := db.Executor(ctx, store.pool).Query(ctx, queries.CountLiftVideoCheckFlagsForAdmin)
-	if err != nil {
-		return entity.LiftVideoCheckStats{}, err
-	}
-	stats.Flags, err = pgx.CollectRows(rows, pgx.RowToStructByPos[entity.LiftVideoCheckFlagStats])
+func (store *Repository) StatsForAdmin(ctx context.Context) (stats entity.LiftVideoCheckStats, err error) {
+	// One batch, so the page waits for one database round trip.
+	batch := &pgx.Batch{}
+	batch.Queue(queries.CountLiftVideoCheckResultsForAdmin).QueryRow(func(row pgx.Row) error {
+		return row.Scan(
+			&stats.Flagged.Lifts, &stats.Flagged.Verified, &stats.Flagged.Rejected, &stats.Flagged.Pending,
+			&stats.Unflagged.Lifts, &stats.Unflagged.Verified, &stats.Unflagged.Rejected, &stats.Unflagged.Pending,
+			&stats.AutoRejected, &stats.Overturned, &stats.Missed, &stats.CantOpen, &stats.Failed, &stats.Waiting,
+			&stats.Unclear.OutOf, &stats.Unclear.Exercise, &stats.Unclear.Reps, &stats.Unclear.Weight, &stats.Unclear.SpotterTouch,
+		)
+	})
+	batch.Queue(queries.CountLiftVideoCheckFlagsForAdmin).Query(func(rows pgx.Rows) error {
+		stats.Flags, err = pgx.CollectRows(rows, pgx.RowToStructByPos[entity.LiftVideoCheckFlagStats])
+		return err
+	})
+	err = db.Executor(ctx, store.pool).SendBatch(ctx, batch).Close()
 	return stats, err
 }

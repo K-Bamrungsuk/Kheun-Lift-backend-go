@@ -14,14 +14,12 @@ type LiftRepository interface {
 
 	// ListForAdmin returns one page and the counts. The status counts ignore query and cover every lift that is not deleted.
 	ListForAdmin(ctx context.Context, query entity.LiftQueryForAdmin, limit int32, offset int64) (lifts []entity.LiftForAdmin, counts entity.LiftStatusCounts, weightClassCounts []entity.WeightClassCount, err error)
-	// ListByUserForAdmin returns newest first; status is all, deleted or a lift status, and only the first two include deleted lifts.
-	ListByUserForAdmin(ctx context.Context, userID int, status string, limit int32, offset int64) ([]entity.LiftForAdmin, error)
-	// CountByUserForAdmin returns the total for status, and counts that ignore it.
-	CountByUserForAdmin(ctx context.Context, userID int, status string) (total int, counts entity.UserLiftCounts, err error)
-	// ListVideoCheckLogsForAdmin includes deleted lifts; sort is newest or oldest, outcome is all, checked, auto_rejected or failed.
-	ListVideoCheckLogsForAdmin(ctx context.Context, outcome, sort string, limit int32, offset int64) ([]entity.LiftVideoCheckLogForAdmin, error)
-	// CountVideoCheckLogsForAdmin returns the total for outcome, and counts that ignore it.
-	CountVideoCheckLogsForAdmin(ctx context.Context, outcome string) (total int, counts entity.LiftVideoCheckLogCounts, err error)
+	// ListByUserForAdmin returns one page, newest first, the total for status, and counts that ignore it.
+	// status is all, deleted or a lift status, and only the first two include deleted lifts.
+	ListByUserForAdmin(ctx context.Context, userID int, status string, limit int32, offset int64) (lifts []entity.LiftForAdmin, total int, counts entity.UserLiftCounts, err error)
+	// ListVideoCheckLogsForAdmin returns one page, the total for outcome, and counts that ignore it. It includes deleted lifts;
+	// sort is newest or oldest, outcome is all, checked, auto_rejected or failed.
+	ListVideoCheckLogsForAdmin(ctx context.Context, outcome, sort string, limit int32, offset int64) (logs []entity.LiftVideoCheckLogForAdmin, total int, counts entity.LiftVideoCheckLogCounts, err error)
 	LockStatus(ctx context.Context, id int32) (string, error)
 	// UpdateStatus takes a nil reviewer when no admin decided.
 	UpdateStatus(ctx context.Context, id int32, status string, rejectCategory, rejectReason *string, reviewerID *int) (entity.LiftForAdmin, error)

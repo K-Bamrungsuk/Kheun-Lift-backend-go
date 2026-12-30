@@ -157,11 +157,7 @@ func (usecase *Usecase) ListForAdmin(ctx context.Context, query entity.LiftQuery
 
 func (usecase *Usecase) ListByUserForAdmin(ctx context.Context, userID int, status string, page int32) (entity.LiftPageForAdmin, error) {
 	offset := int64(page-1) * pageSize
-	lifts, err := usecase.liftRepository.ListByUserForAdmin(ctx, userID, status, pageSize, offset)
-	if err != nil {
-		return entity.LiftPageForAdmin{}, err
-	}
-	total, counts, err := usecase.liftRepository.CountByUserForAdmin(ctx, userID, status)
+	lifts, total, counts, err := usecase.liftRepository.ListByUserForAdmin(ctx, userID, status, pageSize, offset)
 	if err != nil {
 		return entity.LiftPageForAdmin{}, err
 	}
@@ -170,11 +166,7 @@ func (usecase *Usecase) ListByUserForAdmin(ctx context.Context, userID int, stat
 
 func (usecase *Usecase) ListVideoCheckLogsForAdmin(ctx context.Context, outcome, sort string, page int32) (entity.LiftVideoCheckLogPage, error) {
 	offset := int64(page-1) * pageSize
-	logs, err := usecase.liftRepository.ListVideoCheckLogsForAdmin(ctx, outcome, sort, pageSize, offset)
-	if err != nil {
-		return entity.LiftVideoCheckLogPage{}, err
-	}
-	total, counts, err := usecase.liftRepository.CountVideoCheckLogsForAdmin(ctx, outcome)
+	logs, total, counts, err := usecase.liftRepository.ListVideoCheckLogsForAdmin(ctx, outcome, sort, pageSize, offset)
 	if err != nil {
 		return entity.LiftVideoCheckLogPage{}, err
 	}
