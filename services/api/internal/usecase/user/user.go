@@ -108,6 +108,10 @@ func (usecase *Usecase) DeleteProfileImage(ctx context.Context, userID int) erro
 	if err := usecase.profileImageStorage.Delete(ctx, userID); err != nil {
 		return err
 	}
+
+	// Detached from the R2 budget and the request: the photo is gone, so its link must go too even if the client leaves.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+	defer cancel()
 	return usecase.userRepository.ClearProfileImage(ctx, userID)
 }
 

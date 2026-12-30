@@ -71,7 +71,8 @@ func (handler *Handler) UploadProfileImage(c *gin.Context) {
 func (handler *Handler) DeleteProfileImage(c *gin.Context) {
 	session := middleware.CurrentSession(c)
 
-	ctx, cancel := context.WithTimeout(c.Request.Context(), 15*time.Second)
+	// Detached from the request: R2 may delete the photo even if the client leaves, so the link must follow.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(c.Request.Context()), 15*time.Second)
 	defer cancel()
 
 	err := handler.userUsecase.DeleteProfileImage(ctx, session.User.ID)
