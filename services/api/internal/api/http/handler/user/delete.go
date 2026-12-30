@@ -15,7 +15,7 @@ import (
 
 func (handler *Handler) DeleteMe(c *gin.Context) {
 	session := middleware.CurrentSession(c)
-	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(c.Request.Context()), 5*time.Second)
 	defer cancel()
 
 	err := handler.userUsecase.DeleteAccount(ctx, session.User.ID)
