@@ -10,50 +10,34 @@ import (
 
 type Usecase struct {
 	leaderboardRepository repository.LeaderboardRepository
-	exerciseRepository    repository.ExerciseRepository
 	weightClassRepository repository.WeightClassRepository
 }
 
 func New(
 	leaderboardRepository repository.LeaderboardRepository,
-	exerciseRepository repository.ExerciseRepository,
 	weightClassRepository repository.WeightClassRepository,
 ) *Usecase {
 	return &Usecase{
 		leaderboardRepository: leaderboardRepository,
-		exerciseRepository:    exerciseRepository,
 		weightClassRepository: weightClassRepository,
 	}
 }
 
 func (usecase *Usecase) List(ctx context.Context, exerciseID int32, weightClassID *int32, gender *string, page int32, userID int) ([]entity.LeaderboardEntry, entity.Standing, error) {
-	exists, err := usecase.exerciseRepository.Exists(ctx, exerciseID)
+	// The list is one page of 100, so total and the user's own entry are in the standing.
+	entries, standing, err := usecase.leaderboardRepository.List(ctx, exerciseID, weightClassID, gender, page, userID)
 	if err != nil {
 		return nil, entity.Standing{}, err
 	}
-	if !exists {
-		return nil, entity.Standing{}, errs.ErrExerciseNotFound
-	}
+	// The standing carries the class, so checking it takes no query of its own.
 	if weightClassID != nil {
-		classGender, err := usecase.weightClassRepository.FindGenderByID(ctx, *weightClassID)
-		if err != nil {
-			return nil, entity.Standing{}, err
+		if standing.WeightClass == nil {
+			return nil, entity.Standing{}, errs.ErrWeightClassNotFound
 		}
-		if gender != nil && *gender != classGender {
+		if gender != nil && *gender != standing.WeightClass.Gender {
 			return nil, entity.Standing{}, errs.ErrWeightClassGenderMismatch
 		}
 	}
-
-	entries, err := usecase.leaderboardRepository.List(ctx, exerciseID, weightClassID, gender, page)
-	if err != nil {
-		return nil, entity.Standing{}, err
-	}
-	// The list is one page of 100, so total and the user's own entry come from a separate query.
-	standings, err := usecase.leaderboardRepository.Standings(ctx, &exerciseID, weightClassID, gender, userID)
-	if err != nil {
-		return nil, entity.Standing{}, err
-	}
-	standing := standings[0] // exercise was validated, so one row
 	standing.TopPercent = topPercent(standing)
 	return entries, standing, nil
 }

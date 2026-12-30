@@ -9,10 +9,6 @@ const FindUserWeightClass = `
 	LIMIT 1
 `
 
-const FindWeightClassGender = `
-	SELECT "gender" FROM "WeightClasses" WHERE "id" = $1
-`
-
 const ListWeightClasses = `
 	SELECT "id", "gender", "name", "minWeight", "maxWeight"
 	FROM "WeightClasses"

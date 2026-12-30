@@ -213,31 +213,37 @@ func (_m *MockLeaderboardRepository) EXPECT() *MockLeaderboardRepository_Expecte
 }
 
 // List provides a mock function for the type MockLeaderboardRepository
-func (_mock *MockLeaderboardRepository) List(ctx context.Context, exerciseID int32, weightClassID *int32, gender *string, page int32) ([]entity.LeaderboardEntry, error) {
-	ret := _mock.Called(ctx, exerciseID, weightClassID, gender, page)
+func (_mock *MockLeaderboardRepository) List(ctx context.Context, exerciseID int32, weightClassID *int32, gender *string, page int32, userID int) ([]entity.LeaderboardEntry, entity.Standing, error) {
+	ret := _mock.Called(ctx, exerciseID, weightClassID, gender, page, userID)
 
 	if len(ret) == 0 {
 		panic("no return value specified for List")
 	}
 
 	var r0 []entity.LeaderboardEntry
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int32, *int32, *string, int32) ([]entity.LeaderboardEntry, error)); ok {
-		return returnFunc(ctx, exerciseID, weightClassID, gender, page)
+	var r1 entity.Standing
+	var r2 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int32, *int32, *string, int32, int) ([]entity.LeaderboardEntry, entity.Standing, error)); ok {
+		return returnFunc(ctx, exerciseID, weightClassID, gender, page, userID)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int32, *int32, *string, int32) []entity.LeaderboardEntry); ok {
-		r0 = returnFunc(ctx, exerciseID, weightClassID, gender, page)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int32, *int32, *string, int32, int) []entity.LeaderboardEntry); ok {
+		r0 = returnFunc(ctx, exerciseID, weightClassID, gender, page, userID)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).([]entity.LeaderboardEntry)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, int32, *int32, *string, int32) error); ok {
-		r1 = returnFunc(ctx, exerciseID, weightClassID, gender, page)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, int32, *int32, *string, int32, int) entity.Standing); ok {
+		r1 = returnFunc(ctx, exerciseID, weightClassID, gender, page, userID)
 	} else {
-		r1 = ret.Error(1)
+		r1 = ret.Get(1).(entity.Standing)
 	}
-	return r0, r1
+	if returnFunc, ok := ret.Get(2).(func(context.Context, int32, *int32, *string, int32, int) error); ok {
+		r2 = returnFunc(ctx, exerciseID, weightClassID, gender, page, userID)
+	} else {
+		r2 = ret.Error(2)
+	}
+	return r0, r1, r2
 }
 
 // MockLeaderboardRepository_List_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'List'
@@ -251,11 +257,12 @@ type MockLeaderboardRepository_List_Call struct {
 //   - weightClassID *int32
 //   - gender *string
 //   - page int32
-func (_e *MockLeaderboardRepository_Expecter) List(ctx any, exerciseID any, weightClassID any, gender any, page any) *MockLeaderboardRepository_List_Call {
-	return &MockLeaderboardRepository_List_Call{Call: _e.mock.On("List", ctx, exerciseID, weightClassID, gender, page)}
+//   - userID int
+func (_e *MockLeaderboardRepository_Expecter) List(ctx any, exerciseID any, weightClassID any, gender any, page any, userID any) *MockLeaderboardRepository_List_Call {
+	return &MockLeaderboardRepository_List_Call{Call: _e.mock.On("List", ctx, exerciseID, weightClassID, gender, page, userID)}
 }
 
-func (_c *MockLeaderboardRepository_List_Call) Run(run func(ctx context.Context, exerciseID int32, weightClassID *int32, gender *string, page int32)) *MockLeaderboardRepository_List_Call {
+func (_c *MockLeaderboardRepository_List_Call) Run(run func(ctx context.Context, exerciseID int32, weightClassID *int32, gender *string, page int32, userID int)) *MockLeaderboardRepository_List_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -277,23 +284,28 @@ func (_c *MockLeaderboardRepository_List_Call) Run(run func(ctx context.Context,
 		if args[4] != nil {
 			arg4 = args[4].(int32)
 		}
+		var arg5 int
+		if args[5] != nil {
+			arg5 = args[5].(int)
+		}
 		run(
 			arg0,
 			arg1,
 			arg2,
 			arg3,
 			arg4,
+			arg5,
 		)
 	})
 	return _c
 }
 
-func (_c *MockLeaderboardRepository_List_Call) Return(leaderboardEntrys []entity.LeaderboardEntry, err error) *MockLeaderboardRepository_List_Call {
-	_c.Call.Return(leaderboardEntrys, err)
+func (_c *MockLeaderboardRepository_List_Call) Return(entries []entity.LeaderboardEntry, standing entity.Standing, err error) *MockLeaderboardRepository_List_Call {
+	_c.Call.Return(entries, standing, err)
 	return _c
 }
 
-func (_c *MockLeaderboardRepository_List_Call) RunAndReturn(run func(ctx context.Context, exerciseID int32, weightClassID *int32, gender *string, page int32) ([]entity.LeaderboardEntry, error)) *MockLeaderboardRepository_List_Call {
+func (_c *MockLeaderboardRepository_List_Call) RunAndReturn(run func(ctx context.Context, exerciseID int32, weightClassID *int32, gender *string, page int32, userID int) ([]entity.LeaderboardEntry, entity.Standing, error)) *MockLeaderboardRepository_List_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -3763,72 +3775,6 @@ func (_c *MockWeightClassRepository_FindByProfile_Call) Return(weightClass entit
 }
 
 func (_c *MockWeightClassRepository_FindByProfile_Call) RunAndReturn(run func(ctx context.Context, gender string, bodyWeight float64) (entity.WeightClass, error)) *MockWeightClassRepository_FindByProfile_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
-// FindGenderByID provides a mock function for the type MockWeightClassRepository
-func (_mock *MockWeightClassRepository) FindGenderByID(ctx context.Context, id int32) (string, error) {
-	ret := _mock.Called(ctx, id)
-
-	if len(ret) == 0 {
-		panic("no return value specified for FindGenderByID")
-	}
-
-	var r0 string
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int32) (string, error)); ok {
-		return returnFunc(ctx, id)
-	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int32) string); ok {
-		r0 = returnFunc(ctx, id)
-	} else {
-		r0 = ret.Get(0).(string)
-	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, int32) error); ok {
-		r1 = returnFunc(ctx, id)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// MockWeightClassRepository_FindGenderByID_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'FindGenderByID'
-type MockWeightClassRepository_FindGenderByID_Call struct {
-	*mock.Call
-}
-
-// FindGenderByID is a helper method to define mock.On call
-//   - ctx context.Context
-//   - id int32
-func (_e *MockWeightClassRepository_Expecter) FindGenderByID(ctx any, id any) *MockWeightClassRepository_FindGenderByID_Call {
-	return &MockWeightClassRepository_FindGenderByID_Call{Call: _e.mock.On("FindGenderByID", ctx, id)}
-}
-
-func (_c *MockWeightClassRepository_FindGenderByID_Call) Run(run func(ctx context.Context, id int32)) *MockWeightClassRepository_FindGenderByID_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 context.Context
-		if args[0] != nil {
-			arg0 = args[0].(context.Context)
-		}
-		var arg1 int32
-		if args[1] != nil {
-			arg1 = args[1].(int32)
-		}
-		run(
-			arg0,
-			arg1,
-		)
-	})
-	return _c
-}
-
-func (_c *MockWeightClassRepository_FindGenderByID_Call) Return(s string, err error) *MockWeightClassRepository_FindGenderByID_Call {
-	_c.Call.Return(s, err)
-	return _c
-}
-
-func (_c *MockWeightClassRepository_FindGenderByID_Call) RunAndReturn(run func(ctx context.Context, id int32) (string, error)) *MockWeightClassRepository_FindGenderByID_Call {
 	_c.Call.Return(run)
 	return _c
 }
