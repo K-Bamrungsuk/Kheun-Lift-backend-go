@@ -15,6 +15,7 @@ type Usecase struct {
 	exerciseRepository       repository.ExerciseRepository
 	weightClassRepository    repository.WeightClassRepository
 	liftVideoCheckRepository repository.LiftVideoCheckRepository
+	achievementRepository    repository.AchievementRepository
 	wakeVideoCheck           func() // nil when videos are not checked
 }
 
@@ -25,6 +26,7 @@ func New(
 	exerciseRepository repository.ExerciseRepository,
 	weightClassRepository repository.WeightClassRepository,
 	liftVideoCheckRepository repository.LiftVideoCheckRepository,
+	achievementRepository repository.AchievementRepository,
 	wakeVideoCheck func(),
 ) *Usecase {
 	return &Usecase{
@@ -34,6 +36,7 @@ func New(
 		exerciseRepository:       exerciseRepository,
 		weightClassRepository:    weightClassRepository,
 		liftVideoCheckRepository: liftVideoCheckRepository,
+		achievementRepository:    achievementRepository,
 		wakeVideoCheck:           wakeVideoCheck,
 	}
 }
@@ -185,6 +188,7 @@ type UpdateStatusInput struct {
 	RejectReason   *string
 }
 
+// UpdateStatus unlocks the owner's new achievements when it verifies a lift. Revoking takes none back.
 // The row lock stops two admins from reviewing the same lift at once.
 func (usecase *Usecase) UpdateStatus(ctx context.Context, id int32, input UpdateStatusInput) (entity.LiftForAdmin, error) {
 	switch [2]string{input.CurrentStatus, input.Status} {
@@ -203,7 +207,18 @@ func (usecase *Usecase) UpdateStatus(ctx context.Context, id int32, input Update
 			return errs.ErrLiftStatusChanged
 		}
 		updated, err = usecase.liftRepository.UpdateStatus(ctx, id, input.Status, input.RejectCategory, input.RejectReason, &input.ReviewerID)
-		return err
+		if err != nil || input.Status != "verified" {
+			return err
+		}
+		lifts, err := usecase.liftRepository.ListVerifiedByUser(ctx, updated.UserID)
+		if err != nil {
+			return err
+		}
+		rules, err := usecase.achievementRepository.ListRules(ctx)
+		if err != nil {
+			return err
+		}
+		return usecase.achievementRepository.Unlock(ctx, updated.UserID, entity.ReachedAchievements(rules, lifts))
 	})
 	if err != nil {
 		return entity.LiftForAdmin{}, err

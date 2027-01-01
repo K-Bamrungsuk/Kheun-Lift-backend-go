@@ -1,6 +1,7 @@
 package route
 
 import (
+	achievementhandler "kheun-Lift-backend-go/services/api/internal/api/http/handler/achievement"
 	authhandler "kheun-Lift-backend-go/services/api/internal/api/http/handler/auth"
 	exercisehandler "kheun-Lift-backend-go/services/api/internal/api/http/handler/exercise"
 	"kheun-Lift-backend-go/services/api/internal/api/http/handler/healthcheck"
@@ -15,6 +16,7 @@ import (
 
 // Handlers holds every handler, built in server/dependency.go.
 type Handlers struct {
+	Achievement *achievementhandler.Handler
 	Auth        *authhandler.Handler
 	Exercise    *exercisehandler.Handler
 	Leaderboard *leaderboardhandler.Handler
@@ -60,6 +62,7 @@ func Setup(
 	// Profile and weight classes
 	protected.GET("/users/me", handlers.User.GetMe)
 	protected.GET("/users/:id", handlers.User.GetByID)
+	protected.GET("/users/:id/achievements", handlers.Achievement.ListByUser)
 	protected.GET("/weight-classes", handlers.WeightClass.List)
 	protected.PATCH("/users/me", handlers.User.UpdateMe)
 	protected.POST("/users/me/profile-image", handlers.User.UploadProfileImage)
