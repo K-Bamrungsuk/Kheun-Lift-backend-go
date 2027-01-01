@@ -3,6 +3,7 @@ package server
 import (
 	"log"
 
+	achievementhandler "kheun-Lift-backend-go/services/api/internal/api/http/handler/achievement"
 	authhandler "kheun-Lift-backend-go/services/api/internal/api/http/handler/auth"
 	exercisehandler "kheun-Lift-backend-go/services/api/internal/api/http/handler/exercise"
 	leaderboardhandler "kheun-Lift-backend-go/services/api/internal/api/http/handler/leaderboard"
@@ -26,6 +27,7 @@ import (
 	weightclassrepository "kheun-Lift-backend-go/services/api/internal/infra/db/repository/weightclass"
 	"kheun-Lift-backend-go/services/api/internal/infra/email"
 	"kheun-Lift-backend-go/services/api/internal/infra/r2"
+	achievementusecase "kheun-Lift-backend-go/services/api/internal/usecase/achievement"
 	authusecase "kheun-Lift-backend-go/services/api/internal/usecase/auth"
 	exerciseusecase "kheun-Lift-backend-go/services/api/internal/usecase/exercise"
 	leaderboardusecase "kheun-Lift-backend-go/services/api/internal/usecase/leaderboard"
@@ -72,6 +74,8 @@ func newDependency(appConfig config.Config, pool *pgxpool.Pool) dependency {
 
 	// Achievement
 	achievementRepository := achievementrepository.New(pool)
+	achievementUsecase := achievementusecase.New(achievementRepository)
+	achievementHandler := achievementhandler.New(achievementUsecase)
 
 	// Lift
 	liftRepository := liftrepository.New(pool)
@@ -117,6 +121,7 @@ func newDependency(appConfig config.Config, pool *pgxpool.Pool) dependency {
 		sessionFinder:        authUsecase,
 		liftVideoCheckWorker: liftVideoCheckWorker,
 		handlers: route.Handlers{
+			Achievement: achievementHandler,
 			Auth:        authHandler,
 			Exercise:    exerciseHandler,
 			Leaderboard: leaderboardHandler,
