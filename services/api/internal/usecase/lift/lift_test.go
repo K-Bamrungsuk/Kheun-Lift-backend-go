@@ -63,7 +63,7 @@ func TestCreate(t *testing.T) {
 				}).Return(entity.Lift{ID: 9}, nil)
 			}
 
-			usecase := liftusecase.New(transactor, liftRepository, userRepository, exerciseRepository, weightClassRepository, nil, nil)
+			usecase := liftusecase.New(transactor, liftRepository, userRepository, exerciseRepository, weightClassRepository, nil, nil, nil)
 			lift, err := usecase.Create(context.Background(), 7, input)
 
 			assert.ErrorIs(t, err, test.wantErr)
@@ -103,10 +103,17 @@ func TestUpdateStatus(t *testing.T) {
 			if test.wantUpdate {
 				reviewerID := 7
 				liftRepository.EXPECT().UpdateStatus(mock.Anything, int32(4), test.status, &category, &reason, &reviewerID).
-					Return(entity.LiftForAdmin{Lift: entity.Lift{ID: 4}}, nil)
+					Return(entity.LiftForAdmin{Lift: entity.Lift{ID: 4, UserID: 5}}, nil)
+			}
+			// No Unlock expectation for the other statuses: the mock fails the test if they touch achievements.
+			achievementRepository := mocks.NewMockAchievementRepository(t)
+			if test.wantUpdate && test.status == "verified" {
+				liftRepository.EXPECT().ListVerifiedByUser(mock.Anything, 5).Return([]entity.Lift{{ExerciseID: 1, Weight: 100}}, nil)
+				achievementRepository.EXPECT().ListRules(mock.Anything).Return([]entity.AchievementRule{{AchievementID: 9, Metric: "lift_count", Threshold: 1}}, nil)
+				achievementRepository.EXPECT().Unlock(mock.Anything, 5, []int{9}).Return(nil)
 			}
 
-			usecase := liftusecase.New(transactor, liftRepository, mocks.NewMockUserRepository(t), mocks.NewMockExerciseRepository(t), mocks.NewMockWeightClassRepository(t), nil, nil)
+			usecase := liftusecase.New(transactor, liftRepository, mocks.NewMockUserRepository(t), mocks.NewMockExerciseRepository(t), mocks.NewMockWeightClassRepository(t), nil, achievementRepository, nil)
 			lift, err := usecase.UpdateStatus(context.Background(), 4, liftusecase.UpdateStatusInput{
 				ReviewerID: 7, CurrentStatus: test.seen, Status: test.status, RejectCategory: &category, RejectReason: &reason,
 			})
@@ -126,7 +133,7 @@ func TestUpdateStatusNotAllowed(t *testing.T) {
 	for _, pair := range pairs {
 		t.Run(pair[0]+" to "+pair[1], func(t *testing.T) {
 			// The mocks expect no calls, so any database access fails the test.
-			usecase := liftusecase.New(mocks.NewMockTransactor(t), mocks.NewMockLiftRepository(t), mocks.NewMockUserRepository(t), mocks.NewMockExerciseRepository(t), mocks.NewMockWeightClassRepository(t), nil, nil)
+			usecase := liftusecase.New(mocks.NewMockTransactor(t), mocks.NewMockLiftRepository(t), mocks.NewMockUserRepository(t), mocks.NewMockExerciseRepository(t), mocks.NewMockWeightClassRepository(t), nil, nil, nil)
 			_, err := usecase.UpdateStatus(context.Background(), 4, liftusecase.UpdateStatusInput{CurrentStatus: pair[0], Status: pair[1]})
 			assert.ErrorIs(t, err, errs.ErrLiftStatusNotAllowed)
 		})

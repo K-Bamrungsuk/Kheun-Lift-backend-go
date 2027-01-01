@@ -76,7 +76,18 @@ const CountLiftsByStatusForAdmin = `
 const CountLiftsByWeightClassForAdmin = `SELECT ` + weightClassCountColumnsForAdmin + `
 	FROM "Lifts" l` + liftJoinsForAdmin + `WHERE ` + liftFilterForAdmin + weightClassCountGroupForAdmin
 
-const LockLiftStatus = `SELECT "status" FROM "Lifts" WHERE "id" = $1 AND "deletedAt" IS NULL FOR UPDATE`
+// Locks the owner too, so two lifts of one user verified at the same time see each other when achievements are unlocked.
+// The owner goes first, the order a weight class change locks in.
+const LockLiftStatus = `
+	WITH owner AS (
+		SELECT "id" FROM "Users" WHERE "id" = (SELECT "userId" FROM "Lifts" WHERE "id" = $1) FOR UPDATE
+	)
+	SELECT l."status"
+	FROM owner
+	JOIN "Lifts" l ON l."userId" = owner."id"
+	WHERE l."id" = $1 AND l."deletedAt" IS NULL
+	FOR UPDATE OF l
+`
 
 const UpdateLiftStatus = `
 	WITH updated AS (
