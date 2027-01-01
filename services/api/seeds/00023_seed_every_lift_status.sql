@@ -1,5 +1,5 @@
 -- Development fixtures only, never run against production: every password is password123, the admin's too.
--- Written for the schema as of migration 00020. Accounts, all @seed.example.com:
+-- Written for the schema as of migration 00023. Accounts, all @seed.example.com:
 --   admin: reviews the lifts and can open /admin
 --   newcomer: just signed up, no profile and no lifts
 --   m83_001, f84plus_042, ...: 110 lifters in each of the 16 weight classes, so every leaderboard has more than 100 rows
@@ -133,6 +133,27 @@ CROSS JOIN LATERAL (
     SELECT CASE WHEN auto_rejected THEN checked_at WHEN status <> 'pending' THEN created_at + interval '1 day' END AS reviewed_at,
            CASE WHEN deleted THEN created_at + interval '2 days' END AS deleted_at
 ) AS r;
+
+-- These lifts never went through the API, so unlock here. Measures the same metrics as internal/domain/entity/achievement.go.
+INSERT INTO "UserAchievements" ("userId", "achievementId", "unlockedAt")
+WITH best AS (
+    SELECT user_id, exercise_id, count(*) AS lifts, max(weight) AS weight, max(weight / body_weight) AS ratio,
+           max(created_at) + interval '1 day' AS reviewed_at
+    FROM seed_lifts
+    WHERE status = 'verified' AND NOT deleted
+    GROUP BY user_id, exercise_id
+), progress AS (
+    SELECT user_id, 'weight' AS metric, exercise_id, weight AS value, reviewed_at FROM best
+    UNION ALL
+    SELECT user_id, 'bodyweight_ratio', exercise_id, ratio, reviewed_at FROM best
+    UNION ALL
+    SELECT user_id, 'lift_count', NULL, sum(lifts), max(reviewed_at) FROM best GROUP BY user_id
+    UNION ALL
+    SELECT user_id, 'total', NULL, sum(weight), max(reviewed_at) FROM best GROUP BY user_id HAVING count(*) = 3
+)
+SELECT p.user_id, a."id", p.reviewed_at
+FROM progress p
+JOIN "Achievements" a ON a."metric" = p.metric AND a."exerciseId" IS NOT DISTINCT FROM p.exercise_id AND p.value >= a."threshold";
 
 INSERT INTO "LiftVideoChecks"
     ("liftId", "status", "attempts", "nextAttemptAt", "errorCode", "flags", "observation", "model", "promptVersion",
