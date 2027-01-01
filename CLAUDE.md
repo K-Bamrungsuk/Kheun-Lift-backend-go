@@ -111,6 +111,12 @@ is not enough, then wait for approval.
   Retired lifts keep their `status`, so they still show and count as personal records. Every lift carries `retiredAt`
   except leaderboard entries. `POST /lifts` skips retired lifts in the duplicate check, but answers 409 when one of
   them, deleted or not, has the same exercise and video.
+- `GET /users/:id/achievements` returns `{achievements: [{id, name, description, unlockedAt}], total}`: only the unlocked
+  ones, newest first, while `total` counts them all. The names of the locked ones are never sent; the frontend shows `???`.
+  An unknown id has none. The rules are rows in `"Achievements"`: it unlocks when `metric` (`lift_count`, `weight`,
+  `bodyweight_ratio` or `total`) reaches `threshold`, so a new one is a migration with one INSERT. Only a new metric needs code,
+  in `internal/domain/entity/achievement.go`. Rows go into `"UserAchievements"` when an admin verifies a lift, from the owner's
+  verified lifts that are not deleted, retired ones included. They are kept for good: deleting or revoking a lift takes none back.
 - `POST /auth/register/verify` needs `termsAccepted: true` (400 otherwise) and stores the time in
   `Users.termsAcceptedAt`. It is NULL for older accounts and no endpoint returns it. The agreement text lives in the frontend.
 - Profile photos sit in a public R2 bucket. Their key is an HMAC of the user id with `PROFILE_IMAGE_KEY_SECRET` (required
