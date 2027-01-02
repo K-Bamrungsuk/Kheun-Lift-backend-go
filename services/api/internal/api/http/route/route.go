@@ -65,6 +65,7 @@ func Setup(
 	protected.GET("/users/:id/achievements", handlers.Achievement.ListByUser)
 	protected.GET("/weight-classes", handlers.WeightClass.List)
 	protected.PATCH("/users/me", handlers.User.UpdateMe)
+	protected.PATCH("/users/me/achievements", handlers.Achievement.UpdateShown)
 	protected.POST("/users/me/profile-image", handlers.User.UploadProfileImage)
 	protected.DELETE("/users/me/profile-image", handlers.User.DeleteProfileImage)
 	protected.DELETE("/users/me", handlers.User.DeleteMe)
