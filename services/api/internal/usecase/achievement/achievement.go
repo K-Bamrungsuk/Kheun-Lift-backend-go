@@ -23,3 +23,7 @@ func (usecase *Usecase) ListByUser(ctx context.Context, userID int) (entity.User
 	unlocked := slices.DeleteFunc(all, func(achievement entity.Achievement) bool { return achievement.UnlockedAt == nil })
 	return entity.UserAchievements{Achievements: unlocked, Total: total}, err
 }
+
+func (usecase *Usecase) UpdateShown(ctx context.Context, userID int, achievementIDs []int) error {
+	return usecase.achievementRepository.UpdateShown(ctx, userID, achievementIDs)
+}
