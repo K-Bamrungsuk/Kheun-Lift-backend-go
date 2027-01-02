@@ -6,6 +6,10 @@ import (
 	"kheun-Lift-backend-go/services/api/internal/domain/entity"
 )
 
+type UpdateShownRequest struct {
+	ShownIDs []int `json:"shownIds"`
+}
+
 type AchievementResponse struct {
 	ID          int        `json:"id"`
 	Name        string     `json:"name"`

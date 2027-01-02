@@ -32,6 +32,11 @@ func (store *Repository) ListByUser(ctx context.Context, userID int) ([]entity.A
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[entity.Achievement])
 }
 
+func (store *Repository) UpdateShown(ctx context.Context, userID int, achievementIDs []int) error {
+	_, err := db.Executor(ctx, store.pool).Exec(ctx, queries.UpdateShownAchievements, userID, achievementIDs)
+	return err
+}
+
 func (store *Repository) Unlock(ctx context.Context, userID int, achievementIDs []int) error {
 	_, err := db.Executor(ctx, store.pool).Exec(ctx, queries.UnlockAchievements, userID, achievementIDs)
 	return err
